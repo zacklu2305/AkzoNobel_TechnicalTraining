@@ -1,0 +1,3809 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="narrative">
+<meta name="design-style" content="showroom">
+<title>Kỹ thuật phun sơn — Hướng dẫn tương tác toàn diện | Spraying Techniques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Liquid Glass Canvas & Surfaces */
+  --background: #eef2fb;
+  --surface-glass: rgba(255, 255, 255, 0.55);
+  --surface-nav: rgba(255, 255, 255, 0.65);
+  --surface-nested: rgba(255, 255, 255, 0.54);
+  --surface-nested-strong: rgba(255, 255, 255, 0.65);
+  --surface-nested-subtle: rgba(255, 255, 255, 0.48);
+  --surface-track: rgba(0, 34, 122, 0.08);
+  --surface-canvas: #f8faff;
+  --surface-panel-dark: #1d2433;
+
+  /* 2. Ink & Typography Colors */
+  --on-surface: #1d1d1f;
+  --on-surface-secondary: #525257;
+  --on-surface-muted: #646469;
+  --on-surface-subtle: #86868b;
+
+  /* 3. Borders & Glass Specular Highlights */
+  --border-glass-hi: rgba(255, 255, 255, 0.88);
+  --border-glass-lo: rgba(255, 255, 255, 0.36);
+  --border-hairline: rgba(0, 0, 0, 0.07);
+  --border-input: rgba(0, 0, 0, 0.14);
+
+  /* 4. Accent & Interactive Tokens */
+  --primary: #00227A;
+  --primary-hover: #0a35a3;
+  --on-primary: #ffffff;
+  --primary-container: rgba(0, 34, 122, 0.10);
+  --focus: #00227A;
+
+  /* 5. Status Colors */
+  --positive: #34c759;
+  --positive-soft: rgba(52, 199, 89, 0.14);
+  --positive-text: #15692c;
+  --error: #ff3b30;
+  --error-soft: rgba(255, 59, 48, 0.13);
+  --error-text: #b21c14;
+  --warning: #ff9500;
+  --warning-soft: rgba(255, 149, 0, 0.15);
+  --warning-text: #8f4900;
+
+  /* 6. Static Soft Glow Blobs */
+  --blob-navy: rgba(0, 34, 122, 0.30);
+  --blob-cobalt: rgba(61, 107, 220, 0.25);
+  --blob-sky: rgba(143, 176, 255, 0.30);
+
+  /* 7. Chart & Data Series Palette */
+  --data-1: #005192;
+  --data-2: #E0457A;
+  --data-3: #542C97;
+  --data-4: #008BC5;
+  --data-5: #A8269A;
+  --data-6: #000394;
+
+  /* 8. Effects */
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --nested-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  --paint-mist: rgba(0, 81, 146, 0.22);
+  --paint-core: rgba(0, 34, 122, 0.72);
+  --metal-base: #cfd7e6;
+  --metal-stroke: #8e9bb3;
+
+  /* 9. Fonts */
+  --font-headline: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-label: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* 10. Type Scale */
+  --display-size: clamp(1.85rem, 1.35rem + 2vw, 2.75rem);
+  --headline-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.65rem);
+  --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --body-size: 0.8125rem;
+  --label-size: 0.6875rem;
+
+  /* 11. Radii */
+  --radius-card: 24px;
+  --radius-inner: 16px;
+  --radius-input: 12px;
+  --radius-pill: 9999px;
+
+  /* 12. Spacing Scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.25rem;
+  --space-2xl: 3rem;
+
+  /* 13. Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-ui: 150ms;
+}
+
+/* Base Reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  scroll-behavior: smooth;
+}
+body {
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.6;
+  color: var(--on-surface);
+  background-color: var(--background);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea { font-family: inherit; }
+
+/* Static Soft Glow Background Blobs (Never Animated) */
+.ambient-blobs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.blob {
+  position: absolute;
+  border-radius: var(--radius-pill);
+  filter: blur(85px);
+}
+.blob-navy {
+  width: 520px;
+  height: 520px;
+  top: -140px;
+  left: -120px;
+  background: var(--blob-navy);
+}
+.blob-cobalt {
+  width: 480px;
+  height: 480px;
+  top: 28%;
+  right: -140px;
+  background: var(--blob-cobalt);
+}
+.blob-sky {
+  width: 580px;
+  height: 440px;
+  bottom: -160px;
+  left: 24%;
+  background: var(--blob-sky);
+}
+
+/* Page Container */
+.page-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-lg) var(--space-2xl);
+  display: grid;
+  gap: var(--space-lg);
+}
+.page-shell * { min-width: 0; }
+
+/* Blur Surface #1: Floating Sticky Top Navbar (12px from top) */
+.floating-nav {
+  position: sticky;
+  top: 12px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--surface-nav);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--glass-shadow);
+  border-top: 1px solid var(--border-glass-hi);
+  border-left: 1px solid var(--border-glass-hi);
+  border-right: 1px solid var(--border-glass-lo);
+  border-bottom: 1px solid var(--border-glass-lo);
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
+  color: var(--on-surface);
+  white-space: nowrap;
+}
+.nav-brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--on-surface-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+.nav-pill:hover {
+  background: var(--primary-container);
+  color: var(--primary);
+}
+.nav-pill.active {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+.progress-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0 var(--space-md);
+  height: 34px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-nested-strong);
+  border: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+.progress-mini-bar {
+  width: 44px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-track);
+  overflow: hidden;
+}
+.progress-mini-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  transition: width var(--dur-ui) ease;
+}
+
+/* Bilingual Toggle */
+.lang-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-track);
+  border: 1px solid var(--border-hairline);
+}
+.lang-btn {
+  min-height: 28px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--on-surface-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+.lang-btn.active {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+/* Blur Surface #2: Main Section Glass Cards */
+.glass-card {
+  border-radius: var(--radius-card);
+  background: var(--surface-glass);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--glass-shadow);
+  border-top: 1px solid var(--border-glass-hi);
+  border-left: 1px solid var(--border-glass-hi);
+  border-right: 1px solid var(--border-glass-lo);
+  border-bottom: 1px solid var(--border-glass-lo);
+  padding: var(--space-xl);
+  display: grid;
+  gap: var(--space-lg);
+}
+
+/* Nested Plain Translucent Elements (NO nested blur) */
+.nested-box {
+  border-radius: var(--radius-inner);
+  background: var(--surface-nested);
+  border: 1px solid var(--border-hairline);
+  padding: var(--space-lg);
+  box-shadow: var(--nested-shadow);
+}
+.nested-box-strong {
+  border-radius: var(--radius-inner);
+  background: var(--surface-nested-strong);
+  border: 1px solid var(--border-hairline);
+  padding: var(--space-lg);
+}
+.nested-callout {
+  border-radius: var(--radius-inner);
+  background: var(--surface-nested-subtle);
+  border: 1px solid var(--border-hairline);
+  border-left: 4px solid var(--primary);
+  padding: var(--space-md) var(--space-lg);
+}
+
+/* Typography Hierarchy */
+.micro-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--on-surface-muted);
+  margin: 0;
+}
+.mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--on-surface);
+  margin: 0;
+}
+h1 {
+  font-size: var(--display-size);
+  line-height: 1.1;
+}
+h2 {
+  font-size: var(--headline-size);
+  line-height: 1.2;
+}
+h3 {
+  font-size: var(--subhead-size);
+  line-height: 1.3;
+}
+p {
+  margin: 0;
+  color: var(--on-surface-secondary);
+  max-width: 70ch;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--border-hairline);
+}
+.section-title-group {
+  display: grid;
+  gap: var(--space-xs);
+}
+.section-lead {
+  color: var(--on-surface-secondary);
+  font-size: 0.875rem;
+  max-width: 66ch;
+}
+
+/* Focus Rings */
+:focus-visible {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Buttons & Pills */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease, transform var(--dur-ui) ease;
+}
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-nested-strong);
+  color: var(--on-surface);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+.btn-secondary:hover {
+  background: var(--on-primary);
+  border-color: var(--primary);
+}
+.btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.pill-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-nested);
+  color: var(--on-surface-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+.pill-tab:hover {
+  background: var(--primary-container);
+  color: var(--primary);
+}
+.pill-tab.active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+/* Badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.status-ok { background: var(--positive-soft); color: var(--positive-text); }
+.status-warn { background: var(--warning-soft); color: var(--warning-text); }
+.status-err { background: var(--error-soft); color: var(--error-text); }
+.status-info { background: var(--primary-container); color: var(--primary); }
+
+/* Grids */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.grid-asymmetric {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: var(--space-lg);
+}
+
+/* Hero Metrics & Cycle Stepper */
+.hero-header {
+  display: grid;
+  gap: var(--space-md);
+}
+.metric-tile {
+  border-radius: var(--radius-inner);
+  background: var(--surface-nested);
+  border: 1px solid var(--border-hairline);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+}
+.metric-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.cycle-track {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+.cycle-step-btn {
+  display: grid;
+  gap: var(--space-xs);
+  text-align: left;
+  padding: var(--space-md);
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-nested);
+  cursor: pointer;
+  min-height: 44px;
+  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+.cycle-step-btn:hover {
+  background: var(--surface-nested-strong);
+  border-color: var(--primary);
+}
+.cycle-step-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.cycle-step-btn.active .micro-label,
+.cycle-step-btn.active .step-title {
+  color: var(--on-primary);
+}
+.step-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+/* Checklist Items */
+.checklist-list {
+  display: grid;
+  gap: var(--space-sm);
+}
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-inner);
+  background: var(--surface-nested);
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+  min-height: 44px;
+  text-align: left;
+  transition: background-color var(--dur-ui) ease;
+}
+.check-item:hover { background: var(--surface-nested-strong); }
+.check-box {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-input);
+  background: var(--on-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+.check-item.checked .check-box {
+  background: var(--positive);
+  border-color: var(--positive);
+  color: var(--on-primary);
+}
+.check-item.checked .check-title {
+  text-decoration: line-through;
+  color: var(--on-surface-muted);
+}
+
+/* Flipcards */
+.flipcard {
+  perspective: 900px;
+  min-height: 175px;
+  cursor: pointer;
+}
+.flipcard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 175px;
+  transform-style: preserve-3d;
+  transition: transform 320ms var(--ease-out);
+}
+.flipcard.flipped .flipcard-inner {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius-inner);
+  background: var(--surface-nested-strong);
+  border: 1px solid var(--border-hairline);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.flip-back {
+  transform: rotateY(180deg);
+  background: var(--primary-container);
+  border-color: var(--primary);
+}
+
+/* Inputs, Selects & Sliders */
+.control-group {
+  display: grid;
+  gap: 6px;
+}
+.control-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.styled-select, .styled-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 36px 0 var(--space-md);
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border-input);
+  background: var(--surface-nested-strong);
+  color: var(--on-surface);
+  font-size: var(--body-size);
+  transition: border-color var(--dur-ui) ease;
+}
+.styled-select:focus, .styled-input:focus {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--primary-container);
+  outline: none;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-track);
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  border: 2px solid var(--on-primary);
+  box-shadow: var(--nested-shadow);
+  cursor: pointer;
+  transition: transform var(--dur-ui) ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+}
+
+/* Canvases & Visualizers */
+.sim-canvas-wrap {
+  border-radius: var(--radius-inner);
+  background: var(--surface-canvas);
+  border: 1px solid var(--border-hairline);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+}
+canvas.sim-canvas {
+  width: 100%;
+  height: auto;
+  min-height: 180px;
+  max-height: 260px;
+  display: block;
+  border-radius: var(--radius-input);
+  background: var(--surface-nested-strong);
+  border: 1px solid var(--border-hairline);
+}
+
+/* Progress Bars */
+.linear-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-track);
+  overflow: hidden;
+}
+.linear-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  transition: width var(--dur-ui) ease, background-color var(--dur-ui) ease;
+}
+
+/* Defect Gallery & Inspector */
+.defect-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.defect-card {
+  text-align: left;
+  border-radius: var(--radius-inner);
+  background: var(--surface-nested);
+  border: 1px solid var(--border-hairline);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+.defect-card:hover {
+  background: var(--surface-nested-strong);
+  border-color: var(--primary);
+}
+.defect-card.selected {
+  background: var(--surface-nested-strong);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-container);
+}
+.defect-svg-thumb {
+  width: 100%;
+  height: 92px;
+  border-radius: var(--radius-input);
+  background: var(--surface-canvas);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+}
+
+/* Comparison Table */
+.table-wrap {
+  border-radius: var(--radius-inner);
+  background: var(--surface-nested);
+  border: 1px solid var(--border-hairline);
+  overflow-x: auto;
+}
+table.glass-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+.glass-table th {
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--label-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--on-surface-muted);
+  border-bottom: 1px solid var(--border-hairline);
+  white-space: nowrap;
+}
+.glass-table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--border-hairline);
+  color: var(--on-surface-secondary);
+  vertical-align: middle;
+}
+.glass-table tr:last-child td { border-bottom: 0; }
+.glass-table tbody tr {
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease;
+}
+.glass-table tbody tr:hover { background: var(--primary-container); }
+
+/* Horizontal Quiz Track */
+.quiz-viewport {
+  overflow: hidden;
+  border-radius: var(--radius-inner);
+}
+.quiz-track {
+  display: flex;
+  transition: transform 280ms var(--ease-out);
+  width: 100%;
+}
+.quiz-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  padding: var(--space-xs);
+  display: grid;
+  gap: var(--space-md);
+}
+.quiz-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-md);
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-nested);
+  color: var(--on-surface);
+  cursor: pointer;
+  min-height: 48px;
+  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+.quiz-option:hover {
+  background: var(--surface-nested-strong);
+  border-color: var(--primary);
+}
+.quiz-option.opt-correct {
+  background: var(--positive-soft);
+  border-color: var(--positive);
+}
+.quiz-option.opt-partial {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+}
+.quiz-letter {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-track);
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.75rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.quiz-option.opt-correct .quiz-letter {
+  background: var(--positive);
+  color: var(--on-primary);
+}
+.quiz-option.opt-partial .quiz-letter {
+  background: var(--warning);
+  color: var(--on-primary);
+}
+
+/* Accordion */
+.accordion-item {
+  border-radius: var(--radius-inner);
+  background: var(--surface-nested);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+}
+.accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--on-surface);
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+.accordion-body {
+  padding: 0 var(--space-md) var(--space-md);
+  color: var(--on-surface-secondary);
+  display: none;
+}
+.accordion-item.open .accordion-body { display: block; }
+
+/* Footer */
+.site-footer {
+  border-radius: var(--radius-card);
+  background: var(--surface-nested);
+  border: 1px solid var(--border-hairline);
+  padding: var(--space-lg) var(--space-xl);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 900px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3, .defect-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-asymmetric, .grid-2 { grid-template-columns: 1fr; }
+  .cycle-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .page-shell { padding: var(--space-sm) var(--space-sm) var(--space-xl); }
+  .glass-card { padding: var(--space-md); }
+  .floating-nav {
+    border-radius: var(--radius-inner);
+    flex-wrap: wrap;
+    padding: var(--space-sm);
+  }
+  .nav-links { order: 3; width: 100%; }
+  .grid-4, .grid-3, .defect-grid, .cycle-track { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Static Ambient Soft Glow Blobs (Never Animated) -->
+<div class="ambient-blobs" aria-hidden="true">
+  <div class="blob blob-navy"></div>
+  <div class="blob blob-cobalt"></div>
+  <div class="blob blob-sky"></div>
+</div>
+
+<div class="page-shell">
+
+  <!-- Sticky Glass Navbar (12px from top) -->
+  <nav class="floating-nav" aria-label="Điều hướng chính">
+    <div class="nav-brand">
+      <div class="nav-brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 14h8l4-5h4v4l-4 1v5H4v-5z"/>
+          <path d="M19 6l2-2M20 9h2M19 12l2 2"/>
+        </svg>
+      </div>
+      <span data-i18n="nav_brand">Kỹ thuật phun sơn</span>
+    </div>
+
+    <div class="nav-links" id="nav-links">
+      <a class="nav-pill active" href="#sec-cycle" data-section="sec-cycle" data-i18n="nav_1">01 Chu trình</a>
+      <a class="nav-pill" href="#sec-surface" data-section="sec-surface" data-i18n="nav_2">02 Bề mặt</a>
+      <a class="nav-pill" href="#sec-viscosity" data-section="sec-viscosity" data-i18n="nav_3">03 Độ nhớt</a>
+      <a class="nav-pill" href="#sec-setup" data-section="sec-setup" data-i18n="nav_4">04 Thiết bị</a>
+      <a class="nav-pill" href="#sec-technique" data-section="sec-technique" data-i18n="nav_5">05 Kỹ thuật</a>
+      <a class="nav-pill" href="#sec-defects" data-section="sec-defects" data-i18n="nav_6">06 Xử lý lỗi</a>
+      <a class="nav-pill" href="#sec-quiz" data-section="sec-quiz" data-i18n="nav_quiz">Kiểm tra</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="progress-capsule" title="Tiến độ hoàn thành">
+        <span data-i18n="nav_progress">Tiến độ</span>
+        <div class="progress-mini-bar"><div class="progress-mini-fill" id="overall-progress-fill"></div></div>
+        <span class="mono-num" id="overall-progress-pct">0%</span>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" id="btn-lang-vi" onclick="setLanguage('vi')">VI</button>
+        <button type="button" class="lang-btn" id="btn-lang-en" onclick="setLanguage('en')">EN</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO & SECTION 1: SPRAYING CYCLE -->
+  <section class="glass-card" id="sec-cycle">
+    <header class="hero-header">
+      <p class="micro-label" data-i18n="hero_eyebrow">HUẤN LUYỆN KỸ THUẬT • SỔ TAY THỰC HÀNH</p>
+      <h1 data-i18n="hero_title">Kỹ thuật phun sơn công nghiệp</h1>
+      <p class="section-lead" data-i18n="hero_lead">
+        Làm chủ toàn bộ quy trình phun sơn đạt chuẩn kỹ thuật: từ xử lý bề mặt nền, đo độ nhớt, hiệu chỉnh súng phun khí nén đến kiểm soát chuyển động tay và chẩn đoán 9 lỗi màng sơn phổ biến.
+      </p>
+    </header>
+
+    <div class="grid-4">
+      <div class="metric-tile">
+        <span class="micro-label" data-i18n="kpi_dist_label">KHOẢNG CÁCH PHUN</span>
+        <span class="metric-value">15–20 cm</span>
+        <span data-i18n="kpi_dist_sub">Khoảng cách chuẩn từ đầu béc đến vật sơn</span>
+      </div>
+      <div class="metric-tile">
+        <span class="micro-label" data-i18n="kpi_angle_label">GÓC PHUN CHUẨN</span>
+        <span class="metric-value">90°</span>
+        <span data-i18n="kpi_angle_sub">Vuông góc tuyệt đối với bề mặt cần phủ</span>
+      </div>
+      <div class="metric-tile">
+        <span class="micro-label" data-i18n="kpi_overlap_label">ĐỘ CHỒNG LỚP</span>
+        <span class="metric-value">50%</span>
+        <span data-i18n="kpi_overlap_sub">Chồng mí một nửa vệt phun mỗi lượt</span>
+      </div>
+      <div class="metric-tile">
+        <span class="micro-label" data-i18n="kpi_visc_label">ĐỘ NHỚT MỤC TIÊU</span>
+        <span class="metric-value">16–22 s</span>
+        <span data-i18n="kpi_visc_sub">Thời gian chảy cốc đo chuẩn (DIN 4 / Zahn #2)</span>
+      </div>
+    </div>
+
+    <div class="nested-box" style="display: grid; gap: var(--space-md);">
+      <div class="control-row-head">
+        <div>
+          <p class="micro-label" data-i18n="cycle_label">MÔ HÌNH TƯƠNG TÁC 01 • CHU TRÌNH PHUN SƠN 5 BƯỚC</p>
+          <h3 data-i18n="cycle_heading">Khám phá từng công đoạn trong chu trình phun sơn</h3>
+        </div>
+        <span class="status-badge status-info" id="cycle-step-badge">1 / 5</span>
+      </div>
+
+      <div class="cycle-track" id="cycle-track">
+        <button type="button" class="cycle-step-btn active" onclick="selectCycleStep(0)">
+          <span class="micro-label">01</span>
+          <span class="step-title" data-i18n="cyc_1_t">Chuẩn bị bề mặt</span>
+        </button>
+        <button type="button" class="cycle-step-btn" onclick="selectCycleStep(1)">
+          <span class="micro-label">02</span>
+          <span class="step-title" data-i18n="cyc_2_t">Pha sơn & Độ nhớt</span>
+        </button>
+        <button type="button" class="cycle-step-btn" onclick="selectCycleStep(2)">
+          <span class="micro-label">03</span>
+          <span class="step-title" data-i18n="cyc_3_t">Điều chỉnh súng phun</span>
+        </button>
+        <button type="button" class="cycle-step-btn" onclick="selectCycleStep(3)">
+          <span class="micro-label">04</span>
+          <span class="step-title" data-i18n="cyc_4_t">Kỹ thuật phun sơn</span>
+        </button>
+        <button type="button" class="cycle-step-btn" onclick="selectCycleStep(4)">
+          <span class="micro-label">05</span>
+          <span class="step-title" data-i18n="cyc_5_t">Kiểm tra & Hoàn thiện</span>
+        </button>
+      </div>
+
+      <div class="nested-callout" id="cycle-detail-panel"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: SURFACE PREPARATION -->
+  <section class="glass-card" id="sec-surface">
+    <div class="section-header">
+      <div class="section-title-group">
+        <p class="micro-label" data-i18n="sec2_eyebrow">CÔNG ĐOẠN 02 • XỬ LÝ BỀ MẶT TRƯỚC KHI SƠN</p>
+        <h2 data-i18n="sec2_title">Nền sạch, nhám đều và phẳng mịn quyết định 70% độ bám dính</h2>
+        <p class="section-lead" data-i18n="sec2_lead">
+          Bề mặt còn dầu mỡ, bụi mài hoặc vết nứt sẽ lập tức gây bong tróc, mắt cá hoặc phồng rộp. Thực hiện đầy đủ 8 bước kiểm soát chất lượng nền và chọn đúng cấp độ giấy nhám theo vật liệu.
+        </p>
+      </div>
+      <div class="status-badge status-warn" id="prep-score-badge">0 / 8</div>
+    </div>
+
+    <div class="grid-asymmetric">
+      <!-- Interactive 1: 8-Step Surface Prep Checklist -->
+      <div class="nested-box" style="display: grid; gap: var(--space-md);">
+        <div class="control-row-head">
+          <div>
+            <p class="micro-label" data-i18n="prep_check_label">BẢNG KIỂM TRA THỰC HÀNH</p>
+            <h3 data-i18n="prep_check_title">8 bước xử lý bề mặt chuẩn</h3>
+          </div>
+          <div style="display: flex; gap: var(--space-xs);">
+            <button type="button" class="pill-tab" onclick="toggleAllPrep(true)" data-i18n="btn_check_all">Đánh dấu hết</button>
+            <button type="button" class="pill-tab" onclick="toggleAllPrep(false)" data-i18n="btn_reset">Đặt lại</button>
+          </div>
+        </div>
+        <div class="linear-bar"><div class="linear-fill" id="prep-progress-fill" style="width: 0%;"></div></div>
+        <div class="checklist-list" id="prep-checklist"></div>
+      </div>
+
+      <!-- Interactive 2: Substrate & Grit Advisor -->
+      <div class="nested-box" style="display: grid; gap: var(--space-md); align-content: start;">
+        <div>
+          <p class="micro-label" data-i18n="grit_label">CỐ VẤN ĐỘ NHÁM & DUNG MÔI</p>
+          <h3 data-i18n="grit_title">Tra cứu cấp giấy nhám theo vật liệu nền</h3>
+        </div>
+
+        <div class="control-group">
+          <label class="micro-label" for="substrate-select" data-i18n="grit_sub_lbl">LOẠI VẬT LIỆU NỀN</label>
+          <select id="substrate-select" class="styled-select" onchange="updateGritAdvisor()">
+            <option value="steel" data-i18n="sub_steel">Kim loại trần / Thép</option>
+            <option value="oldpaint" data-i18n="sub_oldpaint">Lớp sơn cũ cần dặm vá</option>
+            <option value="filler" data-i18n="sub_filler">Vùng mới trám bả / Chất làm đầy</option>
+            <option value="plastic" data-i18n="sub_plastic">Nhựa kỹ thuật / Composite</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="micro-label" for="condition-select" data-i18n="grit_cond_lbl">TÌNH TRẠNG BỀ MẶT HIỆN TẠI</label>
+          <select id="condition-select" class="styled-select" onchange="updateGritAdvisor()">
+            <option value="rough" data-i18n="cond_rough">Gỉ nhẹ / Bong tróc / Trầy xước sâu</option>
+            <option value="moderate" data-i18n="cond_mod">Khá phẳng, cần tạo độ nhám bám dính</option>
+          </select>
+        </div>
+
+        <div class="nested-callout" id="grit-result-box"></div>
+      </div>
+    </div>
+
+    <!-- Interactive 3: 4 Flipcards for Surface Prep Operations -->
+    <div>
+      <p class="micro-label" style="margin-bottom: var(--space-sm);" data-i18n="flip_hint">NHẤP VÀO TỪNG THẺ ĐỂ LẬT XEM CHI TIẾT KỸ THUẬT</p>
+      <div class="grid-4" id="prep-flipcards"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: VISCOSITY & PAINT PREPARATION -->
+  <section class="glass-card" id="sec-viscosity">
+    <div class="section-header">
+      <div class="section-title-group">
+        <p class="micro-label" data-i18n="sec3_eyebrow">CÔNG ĐOẠN 03 • ĐỘ NHỚT & PHA CHẾ SƠN</p>
+        <h2 data-i18n="sec3_title">Kiểm soát độ nhớt chính xác bằng cốc đo và tỷ lệ dung môi</h2>
+        <p class="section-lead" data-i18n="sec3_lead">
+          Pha sơn đúng tỷ lệ và khuấy đều giúp hạt sơn đồng nhất. Độ nhớt thay đổi mạnh theo nhiệt độ môi trường và lượng dung môi pha loãng — điều chỉnh trực tiếp để xem tác động lên thời gian chảy cốc DIN 4.
+        </p>
+      </div>
+      <span class="status-badge status-ok" id="visc-status-badge">19.2 s — Đạt chuẩn</span>
+    </div>
+
+    <div class="grid-asymmetric">
+      <!-- Interactive 1: Viscosity Cup Flow Simulator -->
+      <div class="nested-box" style="display: grid; gap: var(--space-md);">
+        <div class="control-row-head">
+          <div>
+            <p class="micro-label" data-i18n="visc_sim_lbl">MÔ PHỎNG CỐC ĐO ĐỘ NHỚT (DIN 4 / ZAHN #2)</p>
+            <h3 data-i18n="visc_sim_title">Thử nghiệm tỷ lệ dung môi & nhiệt độ</h3>
+          </div>
+          <button type="button" class="pill-tab" onclick="presetViscosityOptimal()" data-i18n="btn_optimal">Thông số chuẩn</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="control-group">
+            <div class="control-row-head">
+              <label class="micro-label" for="slider-thinner" data-i18n="lbl_thinner">TỶ LỆ DUNG MÔI PHA LOÃNG</label>
+              <span class="mono-num" id="val-thinner">15%</span>
+            </div>
+            <input type="range" id="slider-thinner" min="0" max="35" step="1" value="15" oninput="updateViscositySim()">
+          </div>
+
+          <div class="control-group">
+            <div class="control-row-head">
+              <label class="micro-label" for="slider-temp" data-i18n="lbl_temp">NHIỆT ĐỘ MÔI TRƯỜNG</label>
+              <span class="mono-num" id="val-temp">25°C</span>
+            </div>
+            <input type="range" id="slider-temp" min="15" max="35" step="1" value="25" oninput="updateViscositySim()">
+          </div>
+        </div>
+
+        <div class="sim-canvas-wrap">
+          <svg id="visc-cup-svg" viewBox="0 0 460 190" width="100%" height="190" role="img" aria-label="Viscosity cup simulation diagram"></svg>
+          <div class="nested-callout" id="visc-diagnosis"></div>
+        </div>
+      </div>
+
+      <!-- Interactive 2: Multi-Series Temperature-Viscosity Chart -->
+      <div class="nested-box" style="display: grid; gap: var(--space-md); align-content: start;">
+        <div>
+          <p class="micro-label" data-i18n="visc_chart_lbl">BIỂU ĐỒ ĐẶC TÍNH ĐỘ NHỚT</p>
+          <h3 data-i18n="visc_chart_title">Thời gian chảy (s) theo nhiệt độ & % dung môi</h3>
+        </div>
+        <svg id="visc-chart-svg" viewBox="0 0 420 245" width="100%" height="245" role="img" aria-label="Viscosity dilution chart"></svg>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-md); font-size: 0.75rem;">
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:3px;background:var(--data-3);display:inline-block;"></span><span class="mono-num">15°C</span></span>
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:3px;background:var(--data-1);display:inline-block;"></span><span class="mono-num">25°C</span></span>
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:3px;background:var(--data-2);display:inline-block;"></span><span class="mono-num">35°C</span></span>
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:8px;background:var(--positive-soft);border:1px solid var(--positive);display:inline-block;"></span><span data-i18n="chart_band">Vùng chuẩn (16–22s)</span></span>
+        </div>
+        <p style="font-size: 0.78rem;" data-i18n="visc_mix_note">
+          Lưu ý pha sơn: Luôn khuấy đều từ đáy thùng lên, lọc qua lưới lọc sơn (125–190 µm) trước khi đổ vào cốc súng phun để tránh cặn gây tắc béc.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: PRE-SPRAY SETUP & EQUIPMENT CONFIGURATION -->
+  <section class="glass-card" id="sec-setup">
+    <div class="section-header">
+      <div class="section-title-group">
+        <p class="micro-label" data-i18n="sec4_eyebrow">CÔNG ĐOẠN 04 • CHUẨN BỊ & CẤU HÌNH SÚNG PHUN</p>
+        <h2 data-i18n="sec4_title">Cân bằng áp suất khí, lưu lượng sơn và kiểm tra tia phun thử</h2>
+        <p class="section-lead" data-i18n="sec4_lead">
+          Trước khi phun lên sản phẩm thật, phải thông sạch vòi phun, hiệu chỉnh bộ 3 thông số trên súng và phun thử lên tấm bìa kiểm tra hình dạng chùm tia (Oval chuẩn thay vì hình đậu phộng hoặc hình điếu xì gà).
+        </p>
+      </div>
+      <span class="status-badge status-ok" id="fan-status-badge">Oval chuẩn</span>
+    </div>
+
+    <div class="grid-asymmetric">
+      <!-- Interactive 1: Spray Pattern Simulator -->
+      <div class="nested-box" style="display: grid; gap: var(--space-md);">
+        <div class="control-row-head">
+          <div>
+            <p class="micro-label" data-i18n="fan_sim_lbl">MÔ PHỎNG TẤM PHUN THỬ (TEST PATTERN)</p>
+            <h3 data-i18n="fan_sim_title">Hiệu chỉnh súng phun HVLP theo thời gian thực</h3>
+          </div>
+          <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;">
+            <button type="button" class="pill-tab" onclick="setFanPreset('optimal')" data-i18n="btn_optimal">Chuẩn</button>
+            <button type="button" class="pill-tab" onclick="setFanPreset('split')" data-i18n="btn_split">Tách 2 đầu</button>
+            <button type="button" class="pill-tab" onclick="setFanPreset('clog')" data-i18n="btn_clog">Nghẹt nắp khí</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="control-group">
+            <div class="control-row-head">
+              <label class="micro-label" for="slider-pressure" data-i18n="lbl_pressure">ÁP SUẤT KHÍ</label>
+              <span class="mono-num" id="val-pressure">2.0 bar</span>
+            </div>
+            <input type="range" id="slider-pressure" min="0.8" max="3.5" step="0.1" value="2.0" oninput="updateFanSimulator()">
+          </div>
+
+          <div class="control-group">
+            <div class="control-row-head">
+              <label class="micro-label" for="slider-fluid" data-i18n="lbl_fluid">LƯU LƯỢNG SƠN</label>
+              <span class="mono-num" id="val-fluid">65%</span>
+            </div>
+            <input type="range" id="slider-fluid" min="20" max="100" step="5" value="65" oninput="updateFanSimulator()">
+          </div>
+
+          <div class="control-group">
+            <div class="control-row-head">
+              <label class="micro-label" for="slider-fan" data-i18n="lbl_fan">ĐỘ XÒE TIA</label>
+              <span class="mono-num" id="val-fan">75%</span>
+            </div>
+            <input type="range" id="slider-fan" min="15" max="100" step="5" value="75" oninput="updateFanSimulator()">
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);flex-wrap:wrap;">
+          <label style="display:inline-flex;align-items:center;gap:var(--space-sm);cursor:pointer;font-size:0.8125rem;">
+            <input type="checkbox" id="chk-dirty-cap" onchange="updateFanSimulator()" style="width:18px;height:18px;accent-color:var(--primary);">
+            <span data-i18n="lbl_dirty_cap">Mô phỏng lỗ nắp khí bị bám sơn khô (lệch tia)</span>
+          </label>
+          <span class="mono-num" id="atomization-readout" style="font-size:0.75rem;color:var(--primary);">Atomization: 28 µm | Eff: 68%</span>
+        </div>
+
+        <div class="sim-canvas-wrap">
+          <canvas id="fan-canvas" class="sim-canvas" width="560" height="240"></canvas>
+          <div class="nested-callout" id="fan-diagnosis"></div>
+        </div>
+      </div>
+
+      <!-- Interactive 2: Gun Anatomy & Trial Run Steps -->
+      <div class="nested-box" style="display: grid; gap: var(--space-md); align-content: start;">
+        <div>
+          <p class="micro-label" data-i18n="anat_lbl">CẤU TẠO ĐIỀU CHỈNH SÚNG PHUN</p>
+          <h3 data-i18n="anat_title">Nhấp chọn bộ phận để xem nguyên tắc hiệu chỉnh</h3>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:var(--space-xs);" id="gun-part-tabs">
+          <button type="button" class="pill-tab active" onclick="selectGunPart(0)" data-i18n="part_cap">Nắp khí (Air Cap)</button>
+          <button type="button" class="pill-tab" onclick="selectGunPart(1)" data-i18n="part_nozzle">Kim & Béc</button>
+          <button type="button" class="pill-tab" onclick="selectGunPart(2)" data-i18n="part_fan">Van chỉnh xòe</button>
+          <button type="button" class="pill-tab" onclick="selectGunPart(3)" data-i18n="part_fluid">Van chỉnh sơn</button>
+          <button type="button" class="pill-tab" onclick="selectGunPart(4)" data-i18n="part_reg">Đồng hồ áp suất</button>
+        </div>
+
+        <svg viewBox="0 0 400 185" width="100%" height="185" style="background:var(--surface-canvas);border-radius:var(--radius-input);border:1px solid var(--border-hairline);" role="img" aria-label="Spray gun diagram">
+          <!-- Gun Body -->
+          <path d="M90 62 L245 62 L255 88 L175 90 L165 155 L132 155 L142 90 L90 88 Z" fill="var(--metal-base)" stroke="var(--metal-stroke)" stroke-width="2"/>
+          <!-- Cup -->
+          <path d="M185 20 L235 20 L225 62 L195 62 Z" fill="var(--surface-nested-strong)" stroke="var(--primary)" stroke-width="2"/>
+          <!-- Air Cap (0) -->
+          <rect id="svg-part-0" x="245" y="57" width="22" height="36" rx="4" fill="var(--primary)" style="cursor:pointer" onclick="selectGunPart(0)"/>
+          <!-- Nozzle (1) -->
+          <circle id="svg-part-1" cx="272" cy="75" r="7" fill="var(--data-4)" style="cursor:pointer" onclick="selectGunPart(1)"/>
+          <!-- Fan knob (2) -->
+          <circle id="svg-part-2" cx="85" cy="64" r="10" fill="var(--data-3)" style="cursor:pointer" onclick="selectGunPart(2)"/>
+          <!-- Fluid knob (3) -->
+          <circle id="svg-part-3" cx="85" cy="88" r="10" fill="var(--data-2)" style="cursor:pointer" onclick="selectGunPart(3)"/>
+          <!-- Regulator (4) -->
+          <circle id="svg-part-4" cx="148" cy="162" r="13" fill="var(--data-1)" stroke="var(--on-primary)" stroke-width="2" style="cursor:pointer" onclick="selectGunPart(4)"/>
+          <!-- Spray Cone -->
+          <polygon points="278,75 385,35 385,115" fill="var(--paint-mist)"/>
+          <line x1="278" y1="75" x2="385" y2="75" stroke="var(--primary)" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <!-- Labels -->
+          <text x="256" y="48" font-size="10" font-family="var(--font-mono)" fill="var(--on-surface)" text-anchor="middle">01/02</text>
+          <text x="65" y="67" font-size="10" font-family="var(--font-mono)" fill="var(--on-surface)" text-anchor="end">03</text>
+          <text x="65" y="92" font-size="10" font-family="var(--font-mono)" fill="var(--on-surface)" text-anchor="end">04</text>
+          <text x="170" y="166" font-size="10" font-family="var(--font-mono)" fill="var(--on-surface)">05</text>
+        </svg>
+
+        <div class="nested-callout" id="gun-part-detail"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: SPRAY APPLICATION METHODOLOGY -->
+  <section class="glass-card" id="sec-technique">
+    <div class="section-header">
+      <div class="section-title-group">
+        <p class="micro-label" data-i18n="sec5_eyebrow">CÔNG ĐOẠN 05 • KỸ THUẬT PHUN SƠN THỰC HÀNH</p>
+        <h2 data-i18n="sec5_title">Giữ khoảng cách 15–20 cm, góc 90°, di chuyển đều tay và phun nhiều lớp mỏng</h2>
+        <p class="section-lead" data-i18n="sec5_lead">
+          Thao tác cổ tay lắc vòng cung làm lớp sơn mỏng ở hai đầu và dày ở giữa. Hãy thử điều chỉnh khoảng cách, góc nghiêng, tốc độ tay và độ chồng lớp để quan sát profile màng sơn trên mặt cắt vật liệu.
+        </p>
+      </div>
+      <span class="status-badge status-ok" id="tech-status-badge">Độ đồng đều: 96%</span>
+    </div>
+
+    <!-- Interactive 1: Gun Distance, Angle & Speed Simulator -->
+    <div class="nested-box" style="display: grid; gap: var(--space-md);">
+      <div class="control-row-head">
+        <div>
+          <p class="micro-label" data-i18n="tech_sim_lbl">MÔ PHỎNG KHOẢNG CÁCH, GÓC PHUN & TỐC ĐỘ TAY</p>
+          <h3 data-i18n="tech_sim_title">Phòng thí nghiệm thao tác súng phun 2D</h3>
+        </div>
+        <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;">
+          <button type="button" class="btn-primary" id="btn-animate-pass" onclick="togglePassAnimation()" data-i18n="btn_anim_pass">Chạy mô phỏng đường phun</button>
+          <button type="button" class="btn-secondary" onclick="applyOptimalTechnique()" data-i18n="btn_apply_opt">Đặt thông số chuẩn</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="control-group">
+          <div class="control-row-head">
+            <label class="micro-label" for="slider-dist" data-i18n="lbl_dist">KHOẢNG CÁCH (CM)</label>
+            <span class="mono-num" id="val-dist">18 cm</span>
+          </div>
+          <input type="range" id="slider-dist" min="8" max="34" step="1" value="18" oninput="updateTechniqueSim()">
+        </div>
+
+        <div class="control-group">
+          <div class="control-row-head">
+            <label class="micro-label" for="slider-angle" data-i18n="lbl_angle">GÓC PHUN (°)</label>
+            <span class="mono-num" id="val-angle">90°</span>
+          </div>
+          <input type="range" id="slider-angle" min="60" max="120" step="1" value="90" oninput="updateTechniqueSim()">
+        </div>
+
+        <div class="control-group">
+          <div class="control-row-head">
+            <label class="micro-label" for="slider-speed" data-i18n="lbl_speed">TỐC ĐỘ DI CHUYỂN</label>
+            <span class="mono-num" id="val-speed">35 cm/s</span>
+          </div>
+          <input type="range" id="slider-speed" min="15" max="65" step="5" value="35" oninput="updateTechniqueSim()">
+        </div>
+
+        <div class="control-group">
+          <div class="control-row-head">
+            <label class="micro-label" for="slider-overlap" data-i18n="lbl_overlap">CHỒNG LỚP (%)</label>
+            <span class="mono-num" id="val-overlap">50%</span>
+          </div>
+          <input type="range" id="slider-overlap" min="15" max="75" step="5" value="50" oninput="updateTechniqueSim()">
+        </div>
+      </div>
+
+      <div class="sim-canvas-wrap">
+        <canvas id="tech-canvas" class="sim-canvas" width="900" height="240"></canvas>
+        <div class="nested-callout" id="tech-diagnosis"></div>
+      </div>
+    </div>
+
+    <!-- Interactive 2: Multi-Thin Layers vs Single Thick Coat Comparison -->
+    <div class="nested-box" style="display: grid; gap: var(--space-md);">
+      <div class="control-row-head">
+        <div>
+          <p class="micro-label" data-i18n="coat_comp_lbl">SO SÁNH CHIẾN LƯỢC PHỦ SƠN</p>
+          <h3 data-i18n="coat_comp_title">Phun nhiều lớp mỏng (Flash-off) so với phun một lớp dày</h3>
+        </div>
+        <div style="display:flex;gap:var(--space-xs);">
+          <button type="button" class="pill-tab active" id="btn-coat-multi" onclick="selectCoatMode('multi')" data-i18n="btn_coat_multi">2–3 lớp mỏng + Chờ khô (Chuẩn)</button>
+          <button type="button" class="pill-tab" id="btn-coat-thick" onclick="selectCoatMode('thick')" data-i18n="btn_coat_thick">1 lớp dày (Nguy cơ lỗi)</button>
+        </div>
+      </div>
+
+      <div class="grid-2" id="coat-comparison-body"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: TROUBLESHOOTING GUIDE (9 DEFECTS) -->
+  <section class="glass-card" id="sec-defects">
+    <div class="section-header">
+      <div class="section-title-group">
+        <p class="micro-label" data-i18n="sec6_eyebrow">CÔNG ĐOẠN 06 • CHẨN ĐOÁN & XỬ LÝ SỰ CỐ MÀNG SƠN</p>
+        <h2 data-i18n="sec6_title">Hướng dẫn trực quan 9 lỗi phun sơn thường gặp & giải pháp khắc phục</h2>
+        <p class="section-lead" data-i18n="sec6_lead">
+          Chọn từng loại lỗi bên dưới để quan sát cấu trúc mặt cắt vi mô, nguyên nhân gốc rễ, biện pháp phòng ngừa và quy trình xử lý sửa chữa chuẩn.
+        </p>
+      </div>
+      <span class="status-badge status-info" id="defect-count-badge">9 / 9</span>
+    </div>
+
+    <!-- Filter Pills + Symptom Finder -->
+    <div class="grid-asymmetric">
+      <div style="display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center;" id="defect-filter-bar">
+        <button type="button" class="pill-tab active" onclick="filterDefects('all')" data-i18n="flt_all">Tất cả (9)</button>
+        <button type="button" class="pill-tab" onclick="filterDefects('texture')" data-i18n="flt_texture">Kết cấu bề mặt</button>
+        <button type="button" class="pill-tab" onclick="filterDefects('film')" data-i18n="flt_film">Khuyết tật màng sơn</button>
+        <button type="button" class="pill-tab" onclick="filterDefects('gun')" data-i18n="flt_gun">Lỗi súng & tia phun</button>
+      </div>
+
+      <div class="control-group">
+        <label class="micro-label" for="symptom-finder" data-i18n="sym_finder_lbl">TRA CỨU NHANH THEO DẤU HIỆU QUAN SÁT</label>
+        <select id="symptom-finder" class="styled-select" onchange="jumpToSymptom(this.value)">
+          <option value="" data-i18n="sym_opt_default">-- Chọn hiện tượng thực tế đang gặp --</option>
+          <option value="orange_peel" data-i18n="sym_opt_1">Bề mặt lồi lõm sần sùi giống vỏ cam</option>
+          <option value="sags_runs" data-i18n="sym_opt_2">Sơn chảy thành giọt hoặc rèm dọc xuống dưới</option>
+          <option value="dry_spray" data-i18n="sym_opt_3">Màng sơn nhám ráp như giấy nhám, xỉn màu</option>
+          <option value="blistering" data-i18n="sym_opt_4">Nổi phồng rộp hoặc bong bóng khí dưới màng sơn</option>
+          <option value="fish_eyes" data-i18n="sym_opt_5">Xuất hiện các hố tròn lõm sâu lộ lớp nền</option>
+          <option value="pinholes" data-i18n="sym_opt_6">Lỗ li ti như đầu kim châm trên bề mặt sơn</option>
+          <option value="blushing" data-i18n="sym_opt_7">Lớp sơn bóng bị mờ đục trắng sữa khi trời ẩm</option>
+          <option value="clogging" data-i18n="sym_opt_8">Súng phun giật cục, tia sơn bị ngắt quãng</option>
+          <option value="uneven_pattern" data-i18n="sym_opt_9">Vệt phun lệch một bên hoặc tách đôi hình đậu phộng</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Visual Defect Grid + Detailed Inspector -->
+    <div class="grid-asymmetric">
+      <div class="defect-grid" id="defect-grid"></div>
+      <div class="nested-box-strong" id="defect-inspector" style="display:grid;gap:var(--space-md);align-content:start;"></div>
+    </div>
+
+    <!-- Interactive Defect Comparison Matrix Table -->
+    <div style="display:grid;gap:var(--space-sm);">
+      <p class="micro-label" data-i18n="matrix_lbl">BẢNG MA TRẬN SO SÁNH NGUYÊN NHÂN GỐC RỄ (NHẤP HÀNG ĐỂ XEM CHI TIẾT)</p>
+      <div class="table-wrap">
+        <table class="glass-table" id="defect-matrix-table"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: INTERACTIVE KNOWLEDGE QUIZ (5 QUESTIONS, HORIZONTAL TRACK) -->
+  <section class="glass-card" id="sec-quiz">
+    <div class="section-header">
+      <div class="section-title-group">
+        <p class="micro-label" data-i18n="quiz_eyebrow">KIỂM TRA ĐÁNH GIÁ KỸ THUẬT</p>
+        <h2 data-i18n="quiz_title">Bài kiểm tra năng lực kỹ thuật viên phun sơn</h2>
+        <p class="section-lead" data-i18n="quiz_lead">
+          Mỗi câu hỏi gồm 3 phương án (1 đáp án đúng hoàn toàn, 2 phương án đúng một phần / dễ nhầm lẫn). Chọn đáp án để xem phân tích chi tiết cho từng lựa chọn.
+        </p>
+      </div>
+      <div class="progress-capsule" id="quiz-score-capsule">
+        <span data-i18n="quiz_score_lbl">Điểm</span>
+        <span class="mono-num" id="quiz-score-text">0 / 5</span>
+      </div>
+    </div>
+
+    <!-- Horizontal Step Dots & Progress -->
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);flex-wrap:wrap;">
+      <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;" id="quiz-step-dots"></div>
+      <span class="mono-num" id="quiz-q-counter" style="font-size:0.8125rem;color:var(--on-surface-secondary);">1 / 5</span>
+    </div>
+
+    <!-- Horizontal Sliding Track -->
+    <div class="quiz-viewport">
+      <div class="quiz-track" id="quiz-track"></div>
+    </div>
+
+    <!-- Prev / Next / Reset Navigation -->
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);flex-wrap:wrap;padding-top:var(--space-sm);border-top:1px solid var(--border-hairline);">
+      <button type="button" class="btn-secondary" id="btn-quiz-prev" onclick="moveQuiz(-1)" data-i18n="quiz_prev">Câu trước</button>
+      <div style="display:flex;gap:var(--space-sm);">
+        <button type="button" class="btn-secondary" id="btn-quiz-reset" onclick="resetQuiz(this)" data-i18n="quiz_reset">Làm lại bài thi</button>
+        <button type="button" class="btn-primary" id="btn-quiz-next" onclick="moveQuiz(1)" data-i18n="quiz_next">Câu tiếp theo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div style="display:grid;gap:4px;">
+      <strong style="font-size:0.875rem;color:var(--on-surface);">Developed by Zack Lu</strong>
+      <span style="font-size:0.78rem;color:var(--on-surface-secondary);" data-i18n="footer_src">
+        Nguồn nội dung: Tài liệu Huấn luyện kỹ thuật — Kỹ thuật phun sơn (Chu trình, Xử lý bề mặt, Độ nhớt, Chuẩn bị súng phun &amp; Xử lý lỗi).
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:var(--space-sm);">
+      <span class="status-badge status-info mono-num">VI / EN</span>
+    </div>
+  </footer>
+
+</div>
+
+<api-shim></api-shim>
+<script>
+/* ==========================================================================
+   STATE & BILINGUAL DICTIONARY
+   ========================================================================== */
+const APP_STATE = {
+  lang: 'vi',
+  cycleStep: 0,
+  prepChecked: [false, false, false, false, false, false, false, false],
+  flippedCards: [false, false, false, false],
+  thinner: 15,
+  temp: 25,
+  pressure: 2.0,
+  fluid: 65,
+  fan: 75,
+  dirtyCap: false,
+  gunPart: 0,
+  dist: 18,
+  angle: 90,
+  speed: 35,
+  overlap: 50,
+  coatMode: 'multi',
+  defectFilter: 'all',
+  selectedDefect: 'orange_peel',
+  quizIndex: 0,
+  quizAnswers: [null, null, null, null, null],
+  visitedSections: { 'sec-cycle': true }
+};
+
+let animFrameId = null;
+let animActive = false;
+let animProgress = 0;
+
+const I18N = {
+  vi: {
+    nav_brand: `Kỹ thuật phun sơn`,
+    nav_1: `01 Chu trình`,
+    nav_2: `02 Bề mặt`,
+    nav_3: `03 Độ nhớt`,
+    nav_4: `04 Thiết bị`,
+    nav_5: `05 Kỹ thuật`,
+    nav_6: `06 Xử lý lỗi`,
+    nav_quiz: `Kiểm tra`,
+    nav_progress: `Tiến độ`,
+    hero_eyebrow: `HUẤN LUYỆN KỸ THUẬT • SỔ TAY THỰC HÀNH`,
+    hero_title: `Kỹ thuật phun sơn công nghiệp`,
+    hero_lead: `Làm chủ toàn bộ quy trình phun sơn đạt chuẩn kỹ thuật: từ xử lý bề mặt nền, đo độ nhớt, hiệu chỉnh súng phun khí nén đến kiểm soát chuyển động tay và chẩn đoán 9 lỗi màng sơn phổ biến.`,
+    kpi_dist_label: `KHOẢNG CÁCH PHUN`,
+    kpi_dist_sub: `Khoảng cách chuẩn từ đầu béc đến vật sơn`,
+    kpi_angle_label: `GÓC PHUN CHUẨN`,
+    kpi_angle_sub: `Vuông góc tuyệt đối với bề mặt cần phủ`,
+    kpi_overlap_label: `ĐỘ CHỒNG LỚP`,
+    kpi_overlap_sub: `Chồng mí một nửa vệt phun mỗi lượt`,
+    kpi_visc_label: `ĐỘ NHỚT MỤC TIÊU`,
+    kpi_visc_sub: `Thời gian chảy cốc đo chuẩn (DIN 4 / Zahn #2)`,
+    cycle_label: `MÔ HÌNH TƯƠNG TÁC 01 • CHU TRÌNH PHUN SƠN 5 BƯỚC`,
+    cycle_heading: `Khám phá từng công đoạn trong chu trình phun sơn`,
+    cyc_1_t: `Chuẩn bị bề mặt`,
+    cyc_2_t: `Pha sơn & Độ nhớt`,
+    cyc_3_t: `Điều chỉnh súng phun`,
+    cyc_4_t: `Kỹ thuật phun sơn`,
+    cyc_5_t: `Kiểm tra & Hoàn thiện`,
+    sec2_eyebrow: `CÔNG ĐOẠN 02 • XỬ LÝ BỀ MẶT TRƯỚC KHI SƠN`,
+    sec2_title: `Nền sạch, nhám đều và phẳng mịn quyết định 70% độ bám dính`,
+    sec2_lead: `Bề mặt còn dầu mỡ, bụi mài hoặc vết nứt sẽ lập tức gây bong tróc, mắt cá hoặc phồng rộp. Thực hiện đầy đủ 8 bước kiểm soát chất lượng nền và chọn đúng cấp độ giấy nhám theo vật liệu.`,
+    prep_check_label: `BẢNG KIỂM TRA THỰC HÀNH`,
+    prep_check_title: `8 bước xử lý bề mặt chuẩn`,
+    btn_check_all: `Đánh dấu hết`,
+    btn_reset: `Đặt lại`,
+    grit_label: `CỐ VẤN ĐỘ NHÁM & DUNG MÔI`,
+    grit_title: `Tra cứu cấp giấy nhám theo vật liệu nền`,
+    grit_sub_lbl: `LOẠI VẬT LIỆU NỀN`,
+    sub_steel: `Kim loại trần / Thép`,
+    sub_oldpaint: `Lớp sơn cũ cần dặm vá`,
+    sub_filler: `Vùng mới trám bả / Chất làm đầy`,
+    sub_plastic: `Nhựa kỹ thuật / Composite`,
+    grit_cond_lbl: `TÌNH TRẠNG BỀ MẶT HIỆN TẠI`,
+    cond_rough: `Gỉ nhẹ / Bong tróc / Trầy xước sâu`,
+    cond_mod: `Khá phẳng, cần tạo độ nhám bám dính`,
+    flip_hint: `NHẤP VÀO TỪNG THẺ ĐỂ LẬT XEM CHI TIẾT KỸ THUẬT`,
+    sec3_eyebrow: `CÔNG ĐOẠN 03 • ĐỘ NHỚT & PHA CHẾ SƠN`,
+    sec3_title: `Kiểm soát độ nhớt chính xác bằng cốc đo và tỷ lệ dung môi`,
+    sec3_lead: `Pha sơn đúng tỷ lệ và khuấy đều giúp hạt sơn đồng nhất. Độ nhớt thay đổi mạnh theo nhiệt độ môi trường và lượng dung môi pha loãng — điều chỉnh trực tiếp để xem tác động lên thời gian chảy cốc DIN 4.`,
+    visc_sim_lbl: `MÔ PHỎNG CỐC ĐO ĐỘ NHỚT (DIN 4 / ZAHN #2)`,
+    visc_sim_title: `Thử nghiệm tỷ lệ dung môi & nhiệt độ`,
+    btn_optimal: `Thông số chuẩn`,
+    lbl_thinner: `TỶ LỆ DUNG MÔI PHA LOÃNG`,
+    lbl_temp: `NHIỆT ĐỘ MÔI TRƯỜNG`,
+    visc_chart_lbl: `BIỂU ĐỒ ĐẶC TÍNH ĐỘ NHỚT`,
+    visc_chart_title: `Thời gian chảy (s) theo nhiệt độ & % dung môi`,
+    chart_band: `Vùng chuẩn (16–22s)`,
+    visc_mix_note: `Lưu ý pha sơn: Luôn khuấy đều từ đáy thùng lên, lọc qua lưới lọc sơn (125–190 µm) trước khi đổ vào cốc súng phun để tránh cặn gây tắc béc.`,
+    sec4_eyebrow: `CÔNG ĐOẠN 04 • CHUẨN BỊ & CẤU HÌNH SÚNG PHUN`,
+    sec4_title: `Cân bằng áp suất khí, lưu lượng sơn và kiểm tra tia phun thử`,
+    sec4_lead: `Trước khi phun lên sản phẩm thật, phải thông sạch vòi phun, hiệu chỉnh bộ 3 thông số trên súng và phun thử lên tấm bìa kiểm tra hình dạng chùm tia (Oval chuẩn thay vì hình đậu phộng hoặc hình điếu xì gà).`,
+    fan_sim_lbl: `MÔ PHỎNG TẤM PHUN THỬ (TEST PATTERN)`,
+    fan_sim_title: `Hiệu chỉnh súng phun HVLP theo thời gian thực`,
+    btn_split: `Tách 2 đầu`,
+    btn_clog: `Nghẹt nắp khí`,
+    lbl_pressure: `ÁP SUẤT KHÍ`,
+    lbl_fluid: `LƯU LƯỢNG SƠN`,
+    lbl_fan: `ĐỘ XÒE TIA`,
+    lbl_dirty_cap: `Mô phỏng lỗ nắp khí bị bám sơn khô (lệch tia)`,
+    anat_lbl: `CẤU TẠO ĐIỀU CHỈNH SÚNG PHUN`,
+    anat_title: `Nhấp chọn bộ phận để xem nguyên tắc hiệu chỉnh`,
+    part_cap: `Nắp khí (Air Cap)`,
+    part_nozzle: `Kim & Béc`,
+    part_fan: `Van chỉnh xòe`,
+    part_fluid: `Van chỉnh sơn`,
+    part_reg: `Đồng hồ áp suất`,
+    sec5_eyebrow: `CÔNG ĐOẠN 05 • KỸ THUẬT PHUN SƠN THỰC HÀNH`,
+    sec5_title: `Giữ khoảng cách 15–20 cm, góc 90°, di chuyển đều tay và phun nhiều lớp mỏng`,
+    sec5_lead: `Thao tác cổ tay lắc vòng cung làm lớp sơn mỏng ở hai đầu và dày ở giữa. Hãy thử điều chỉnh khoảng cách, góc nghiêng, tốc độ tay và độ chồng lớp để quan sát profile màng sơn trên mặt cắt vật liệu.`,
+    tech_sim_lbl: `MÔ PHỎNG KHOẢNG CÁCH, GÓC PHUN & TỐC ĐỘ TAY`,
+    tech_sim_title: `Phòng thí nghiệm thao tác súng phun 2D`,
+    btn_anim_pass: `Chạy mô phỏng đường phun`,
+    btn_anim_stop: `Dừng mô phỏng`,
+    btn_apply_opt: `Đặt thông số chuẩn`,
+    lbl_dist: `KHOẢNG CÁCH (CM)`,
+    lbl_angle: `GÓC PHUN (°)`,
+    lbl_speed: `TỐC ĐỘ DI CHUYỂN`,
+    lbl_overlap: `CHỒNG LỚP (%)`,
+    coat_comp_lbl: `SO SÁNH CHIẾN LƯỢC PHỦ SƠN`,
+    coat_comp_title: `Phun nhiều lớp mỏng (Flash-off) so với phun một lớp dày`,
+    btn_coat_multi: `2–3 lớp mỏng + Chờ khô (Chuẩn)`,
+    btn_coat_thick: `1 lớp dày (Nguy cơ lỗi)`,
+    sec6_eyebrow: `CÔNG ĐOẠN 06 • CHẨN ĐOÁN & XỬ LÝ SỰ CỐ MÀNG SƠN`,
+    sec6_title: `Hướng dẫn trực quan 9 lỗi phun sơn thường gặp & giải pháp khắc phục`,
+    sec6_lead: `Chọn từng loại lỗi bên dưới để quan sát cấu trúc mặt cắt vi mô, nguyên nhân gốc rễ, biện pháp phòng ngừa và quy trình xử lý sửa chữa chuẩn.`,
+    flt_all: `Tất cả (9)`,
+    flt_texture: `Kết cấu bề mặt`,
+    flt_film: `Khuyết tật màng sơn`,
+    flt_gun: `Lỗi súng & tia phun`,
+    sym_finder_lbl: `TRA CỨU NHANH THEO DẤU HIỆU QUAN SÁT`,
+    sym_opt_default: `-- Chọn hiện tượng thực tế đang gặp --`,
+    sym_opt_1: `Bề mặt lồi lõm sần sùi giống vỏ cam`,
+    sym_opt_2: `Sơn chảy thành giọt hoặc rèm dọc xuống dưới`,
+    sym_opt_3: `Màng sơn nhám ráp như giấy nhám, xỉn màu`,
+    sym_opt_4: `Nổi phồng rộp hoặc bong bóng khí dưới màng sơn`,
+    sym_opt_5: `Xuất hiện các hố tròn lõm sâu lộ lớp nền`,
+    sym_opt_6: `Lỗ li ti như đầu kim châm trên bề mặt sơn`,
+    sym_opt_7: `Lớp sơn bóng bị mờ đục trắng sữa khi trời ẩm`,
+    sym_opt_8: `Súng phun giật cục, tia sơn bị ngắt quãng`,
+    sym_opt_9: `Vệt phun lệch một bên hoặc tách đôi hình đậu phộng`,
+    matrix_lbl: `BẢNG MA TRẬN SO SÁNH NGUYÊN NHÂN GỐC RỄ (NHẤP HÀNG ĐỂ XEM CHI TIẾT)`,
+    quiz_eyebrow: `KIỂM TRA ĐÁNH GIÁ KỸ THUẬT`,
+    quiz_title: `Bài kiểm tra năng lực kỹ thuật viên phun sơn`,
+    quiz_lead: `Mỗi câu hỏi gồm 3 phương án (1 đáp án đúng hoàn toàn, 2 phương án đúng một phần / dễ nhầm lẫn). Chọn đáp án để xem phân tích chi tiết cho từng lựa chọn.`,
+    quiz_score_lbl: `Điểm`,
+    quiz_prev: `Câu trước`,
+    quiz_next: `Câu tiếp theo`,
+    quiz_reset: `Làm lại bài thi`,
+    quiz_reset_arm: `Nhấn lại để xác nhận`,
+    footer_src: `Nguồn nội dung: Tài liệu Huấn luyện kỹ thuật — Kỹ thuật phun sơn (Chu trình, Xử lý bề mặt, Độ nhớt, Chuẩn bị súng phun & Xử lý lỗi).`
+  },
+  en: {
+    nav_brand: `Spraying Techniques`,
+    nav_1: `01 Cycle`,
+    nav_2: `02 Surface`,
+    nav_3: `03 Viscosity`,
+    nav_4: `04 Equipment`,
+    nav_5: `05 Technique`,
+    nav_6: `06 Troubleshooting`,
+    nav_quiz: `Quiz`,
+    nav_progress: `Progress`,
+    hero_eyebrow: `TECHNICAL TRAINING • INTERACTIVE HANDBOOK`,
+    hero_title: `Industrial Spraying Techniques`,
+    hero_lead: `Master the complete spray-coating workflow: from surface preparation, viscosity control, and gun calibration to consistent hand kinematics and visual troubleshooting of 9 common paint defects.`,
+    kpi_dist_label: `SPRAY DISTANCE`,
+    kpi_dist_sub: `Optimal nozzle-to-substrate standoff`,
+    kpi_angle_label: `SPRAY ANGLE`,
+    kpi_angle_sub: `Strictly perpendicular to the workpiece`,
+    kpi_overlap_label: `PASS OVERLAP`,
+    kpi_overlap_sub: `50% overlap on each adjacent pass`,
+    kpi_visc_label: `TARGET VISCOSITY`,
+    kpi_visc_sub: `Standard efflux cup time (DIN 4 / Zahn #2)`,
+    cycle_label: `INTERACTIVE MODULE 01 • 5-STAGE SPRAYING CYCLE`,
+    cycle_heading: `Explore each phase of the spray-painting cycle`,
+    cyc_1_t: `Surface Preparation`,
+    cyc_2_t: `Paint Mixing & Viscosity`,
+    cyc_3_t: `Gun Configuration`,
+    cyc_4_t: `Spray Application`,
+    cyc_5_t: `Inspection & Finishing`,
+    sec2_eyebrow: `STAGE 02 • PRE-SPRAY SURFACE PREPARATION`,
+    sec2_title: `A clean, evenly abraded, smooth base drives 70% of coating adhesion`,
+    sec2_lead: `Residual oil, sanding dust, or unfilled cracks trigger immediate peeling, fish eyes, or blistering. Complete the 8-step verification protocol and select the right abrasive grit for your substrate.`,
+    prep_check_label: `PRACTICAL VERIFICATION CHECKLIST`,
+    prep_check_title: `8-step surface preparation protocol`,
+    btn_check_all: `Mark all`,
+    btn_reset: `Reset`,
+    grit_label: `ABRASIVE & SOLVENT ADVISOR`,
+    grit_title: `Match sandpaper grit to substrate condition`,
+    grit_sub_lbl: `SUBSTRATE MATERIAL`,
+    sub_steel: `Bare Metal / Steel`,
+    sub_oldpaint: `Existing Paint / Spot Repair`,
+    sub_filler: `Body Filler / Putty Area`,
+    sub_plastic: `Engineering Plastic / Composite`,
+    grit_cond_lbl: `CURRENT SURFACE CONDITION`,
+    cond_rough: `Light rust / Peeling / Deep scratches`,
+    cond_mod: `Mostly flat, needs mechanical key`,
+    flip_hint: `CLICK ANY CARD TO FLIP AND INSPECT TECHNICAL DETAILS`,
+    sec3_eyebrow: `STAGE 03 • PAINT VISCOSITY & PREPARATION`,
+    sec3_title: `Control viscosity precisely using efflux cups and reducer ratios`,
+    sec3_lead: `Mixing to specification and stirring thoroughly guarantees homogeneous dispersion. Viscosity shifts sharply with ambient temperature and thinner % — adjust both controls to inspect DIN 4 cup flow behavior.`,
+    visc_sim_lbl: `VISCOSITY CUP FLOW SIMULATOR (DIN 4 / ZAHN #2)`,
+    visc_sim_title: `Test thinner dilution ratio & temperature`,
+    btn_optimal: `Optimal preset`,
+    lbl_thinner: `THINNER / REDUCER RATIO`,
+    lbl_temp: `AMBIENT TEMPERATURE`,
+    visc_chart_lbl: `VISCOSITY RESPONSE CURVE`,
+    visc_chart_title: `Efflux time (s) across temperature & dilution`,
+    chart_band: `Target window (16–22s)`,
+    visc_mix_note: `Mixing rule: Stir upward from the bottom of the can and strain through a 125–190 µm paint filter before filling the gun cup to prevent tip clogging.`,
+    sec4_eyebrow: `STAGE 04 • PRE-SPRAY SETUP & EQUIPMENT CONFIGURATION`,
+    sec4_title: `Balance air pressure, fluid delivery, and run a test-panel pattern check`,
+    sec4_lead: `Before spraying the workpiece, verify the nozzle is unobstructed, balance the 3 gun controls, and perform a trial spray on masking paper to verify a uniform oval fan instead of split or cigar shapes.`,
+    fan_sim_lbl: `TEST-PANEL SPRAY PATTERN SIMULATOR`,
+    fan_sim_title: `Real-time HVLP spray gun calibration`,
+    btn_split: `Split pattern`,
+    btn_clog: `Dirty air cap`,
+    lbl_pressure: `AIR PRESSURE`,
+    lbl_fluid: `FLUID DELIVERY`,
+    lbl_fan: `FAN WIDTH`,
+    lbl_dirty_cap: `Simulate dried paint blocking one air-cap horn hole (skewed fan)`,
+    anat_lbl: `SPRAY GUN CONTROL ANATOMY`,
+    anat_title: `Select a component to inspect calibration rules`,
+    part_cap: `Air Cap`,
+    part_nozzle: `Needle & Nozzle`,
+    part_fan: `Fan Valve`,
+    part_fluid: `Fluid Knob`,
+    part_reg: `Air Regulator`,
+    sec5_eyebrow: `STAGE 05 • SPRAY APPLICATION METHODOLOGY`,
+    sec5_title: `Hold 15–20 cm standoff, 90° angle, steady hand speed, and multiple thin coats`,
+    sec5_lead: `Arcing your wrist makes paint thin at pass ends and flooded in the center. Adjust distance, gun angle, hand speed, and overlap below to observe real-time film thickness uniformity.`,
+    tech_sim_lbl: `DISTANCE, ANGLE & HAND-SPEED SIMULATOR`,
+    tech_sim_title: `2D spray kinematics & film-build lab`,
+    btn_anim_pass: `Animate spray pass`,
+    btn_anim_stop: `Stop animation`,
+    btn_apply_opt: `Apply optimal values`,
+    lbl_dist: `DISTANCE (CM)`,
+    lbl_angle: `GUN ANGLE (°)`,
+    lbl_speed: `HAND SPEED`,
+    lbl_overlap: `OVERLAP (%)`,
+    coat_comp_lbl: `APPLICATION STRATEGY COMPARISON`,
+    coat_comp_title: `Multiple thin coats (with flash-off) vs. single heavy coat`,
+    btn_coat_multi: `2–3 thin coats + Flash-off (Standard)`,
+    btn_coat_thick: `1 heavy coat (High defect risk)`,
+    sec6_eyebrow: `STAGE 06 • VISUAL TROUBLESHOOTING GUIDE`,
+    sec6_title: `Diagnostic atlas of 9 common spraying defects, causes & solutions`,
+    sec6_lead: `Select any defect card below to inspect its cross-sectional film structure, root causes, prevention parameters, and step-by-step repair procedure.`,
+    flt_all: `All (9)`,
+    flt_texture: `Surface Texture`,
+    flt_film: `Film Defects`,
+    flt_gun: `Gun & Pattern`,
+    sym_finder_lbl: `SYMPTOM-BASED QUICK DIAGNOSTIC`,
+    sym_opt_default: `-- Select the visual symptom you observe --`,
+    sym_opt_1: `Bumpy, dimpled surface resembling an orange peel`,
+    sym_opt_2: `Paint dripping or curtain-like vertical runs`,
+    sym_opt_3: `Rough, sandy, dull matte finish lacking flow`,
+    sym_opt_4: `Raised blisters or trapped air pockets under the film`,
+    sym_opt_5: `Circular craters exposing the bare substrate beneath`,
+    sym_opt_6: `Tiny pinprick holes scattered across the cured coat`,
+    sym_opt_7: `Milky, cloudy white haze appearing in humid weather`,
+    sym_opt_8: `Gun spitting intermittently or stopping fluid flow`,
+    sym_opt_9: `Skewed spray fan or split peanut-shaped pattern`,
+    matrix_lbl: `ROOT-CAUSE COMPARISON MATRIX (CLICK ANY ROW TO INSPECT)`,
+    quiz_eyebrow: `TECHNICAL COMPETENCY ASSESSMENT`,
+    quiz_title: `Spraying Technician Knowledge Check`,
+    quiz_lead: `Each question has 3 options (1 fully correct, 2 partially correct or plausible distractors). Select an option to read tailored technical feedback for every choice.`,
+    quiz_score_lbl: `Score`,
+    quiz_prev: `Previous`,
+    quiz_next: `Next`,
+    quiz_reset: `Restart quiz`,
+    quiz_reset_arm: `Click again to confirm`,
+    footer_src: `Source attribution: Technical Training Manual — Spraying Techniques (Spray Cycle, Surface Prep, Viscosity, Gun Setup & Defect Troubleshooting).`
+  }
+};
+
+/* ==========================================================================
+   DATA: CYCLE, PREP, FLIPCARDS, GUN PARTS, DEFECTS, QUIZ
+   ========================================================================== */
+const CYCLE_DATA = [
+  {
+    vi: {
+      title: `Bước 1: Chuẩn bị bề mặt`,
+      summary: `Quyết định trực tiếp độ bám dính và độ phẳng nền.`,
+      bullets: [
+        `Làm sạch bề mặt: Loại bỏ bụi bẩn, dầu mỡ và tạp chất bằng dung môi sạch.`,
+        `Chà nhám: Tạo độ nhám cơ học giúp màng sơn bám chặt hơn và loại bỏ lớp sơn cũ bong tróc.`,
+        `Làm sạch lần cuối: Lau sạch bụi mài bằng khăn sạch không xơ và dung môi trước khi đưa vào buồng phun.`
+      ]
+    },
+    en: {
+      title: `Stage 1: Surface Preparation`,
+      summary: `Directly governs mechanical adhesion and base smoothness.`,
+      bullets: [
+        `Clean surface: Strip dirt, grease, oils, and contaminants using clean solvent.`,
+        `Sanding: Create controlled surface roughness for mechanical keying and remove flaking old coatings.`,
+        `Final wipe: Clean remaining sanding dust with a lint-free cloth and degreaser before spraying.`
+      ]
+    }
+  },
+  {
+    vi: {
+      title: `Bước 2: Pha sơn & Kiểm tra độ nhớt`,
+      summary: `Đảm bảo sơn tơi mịn và đồng nhất trước khi nạp cốc.`,
+      bullets: [
+        `Pha sơn đúng tỷ lệ: Tuân thủ chính xác tỷ lệ sơn gốc, chất đóng rắn và dung môi theo hướng dẫn kỹ thuật.`,
+        `Khuấy đều & Đo độ nhớt: Khuấy đều từ đáy lên để hạt màu phân tán đồng nhất và kiểm tra thời gian chảy qua cốc đo độ nhớt.`
+      ]
+    },
+    en: {
+      title: `Stage 2: Paint Mixing & Viscosity`,
+      summary: `Ensures homogeneous dispersion and proper atomization.`,
+      bullets: [
+        `Accurate mixing ratio: Measure base paint, hardener, and thinner strictly to manufacturer datasheet ratios.`,
+        `Thorough stirring & Viscosity check: Stir uniformly from bottom up and verify target efflux time with a viscosity cup.`
+      ]
+    }
+  },
+  {
+    vi: {
+      title: `Bước 3: Điều chỉnh súng phun`,
+      summary: `Cân bằng khí nén và tia phun thử trước khi sơn thật.`,
+      bullets: [
+        `Áp suất khí: Cài đặt áp suất khí nén tại đồng hồ chân súng đúng dải khuyến cáo (thường 1.8–2.2 bar với HVLP).`,
+        `Kiểm tra vòi phun: Đảm bảo béc và nắp khí không tắc nghẽn, phun thử lên tấm bìa để xác nhận vệt tia đều hình Oval.`
+      ]
+    },
+    en: {
+      title: `Stage 3: Spray Gun Configuration`,
+      summary: `Balances atomizing air and verifies fan symmetry before application.`,
+      bullets: [
+        `Air pressure: Set gun-inlet regulator to recommended pressure (typically 1.8–2.2 bar for HVLP).`,
+        `Nozzle & pattern check: Verify unobstructed nozzle holes and spray a test pattern to confirm an even oval fan.`
+      ]
+    }
+  },
+  {
+    vi: {
+      title: `Bước 4: Kỹ thuật phun sơn`,
+      summary: `Kiểm soát hình học đường phun và tốc độ phủ lớp mỏng.`,
+      bullets: [
+        `Khoảng cách phun: Duy trì ổn định 15–20 cm từ đầu súng đến bề mặt.`,
+        `Góc phun: Giữ thân súng vuông góc 90° với bề mặt trong suốt hành trình.`,
+        `Di chuyển đều tay: Đi đường ngang/dọc mượt, chồng mí 50%, không dừng lại tại một điểm.`,
+        `Lớp sơn mỏng: Phun từng lớp mỏng đều và chờ lớp trước se khô (flash-off) trước khi phủ lớp tiếp theo.`
+      ]
+    },
+    en: {
+      title: `Stage 4: Spray Application Technique`,
+      summary: `Controls spray geometry, pass speed, and layered film build.`,
+      bullets: [
+        `Distance: Maintain a constant 15–20 cm standoff from gun tip to substrate.`,
+        `Gun angle: Keep the spray gun strictly perpendicular (90°) throughout each pass.`,
+        `Steady movement: Move smoothly left-to-right or top-to-bottom with 50% overlap; never pause mid-pass.`,
+        `Thin layers: Apply multiple thin coats, allowing proper flash-off drying before the next coat.`
+      ]
+    }
+  },
+  {
+    vi: {
+      title: `Bước 5: Kiểm tra & Hoàn thiện`,
+      summary: `Đánh giá quang học bề mặt và xử lý cục bộ nếu có lỗi.`,
+      bullets: [
+        `Kiểm tra bề mặt: Soi dưới ánh sáng chéo sau khi phun để phát hiện chảy sơn, da cam, hạt bụi hoặc vùng thiếu sơn.`,
+        `Sửa chữa: Nếu xuất hiện lỗi, tuyệt đối chờ màng sơn khô hoàn toàn rồi mới chà nhám nhẹ làm phẳng và phun dặm lại.`
+      ]
+    },
+    en: {
+      title: `Stage 5: Inspection & Finishing`,
+      summary: `Optical quality check and controlled spot remediation.`,
+      bullets: [
+        `Surface inspection: Inspect under raking light for sags, orange peel, dry spray, or thin spots.`,
+        `Remediation: If defects occur, allow full cure before lightly wet-sanding flat and re-spraying.`
+      ]
+    }
+  }
+];
+
+const PREP_STEPS = [
+  {
+    vi: { t: `1. Kiểm tra đánh giá bề mặt`, d: `Soi kiểm tra vết nứt, lỗ hổng, rỉ sét, dầu mỡ hoặc lớp sơn cũ bong tróc.` },
+    en: { t: `1. Inspect surface condition`, d: `Check for cracks, pinholes, dirt, grease, or flaking old paint layers.` }
+  },
+  {
+    vi: { t: `2. Làm sạch bằng dung môi (Acetone)`, d: `Dùng khăn sạch thấm acetone/chất tẩy dầu lau sạch dầu mỡ và tạp chất.` },
+    en: { t: `2. Degrease with solvent (Acetone)`, d: `Wipe with a clean cloth dampened with acetone/degreaser to strip oils.` }
+  },
+  {
+    vi: { t: `3. Kiểm tra lại bề mặt sau lau`, d: `Đảm bảo không còn vệt dầu mỡ hoặc cặn bám sót lại trước khi chà nhám.` },
+    en: { t: `3. Re-inspect after solvent wipe`, d: `Verify zero remaining grease or film residue before abrasion.` }
+  },
+  {
+    vi: { t: `4. Chà nhám loại bỏ sơn cũ & tạo độ nhám`, d: `Chọn giấy nhám phù hợp để bóc lớp phủ không đều và tạo chân bám.` },
+    en: { t: `4. Sand off old paint & key surface`, d: `Use appropriate grit sandpaper to remove uneven layers and build adhesion key.` }
+  },
+  {
+    vi: { t: `5. Dùng máy chà nhám cho bề mặt lớn`, d: `Sử dụng máy chà nhám quỹ đạo khi cần xử lý diện tích rộng hoặc mài sâu.` },
+    en: { t: `5. Use power sander on large areas`, d: `Deploy an orbital sander on broad panels or deep leveling tasks.` }
+  },
+  {
+    vi: { t: `6. Quét sạch bụi bằng chổi mềm`, d: `Dùng bàn chải hoặc chổi lông mềm quét sạch hoàn toàn bụi mài sau chà nhám.` },
+    en: { t: `6. Brush away sanding dust`, d: `Use a soft brush or tack broom to clear loose sanding dust.` }
+  },
+  {
+    vi: { t: `7. Lau lại lần cuối bằng dung môi`, d: `Lau khăn sạch thấm dung môi để khử bụi mịn bám tĩnh điện còn sót.` },
+    en: { t: `7. Final solvent tack wipe`, d: `Wipe once more with clean cloth and solvent to remove fine residual dust.` }
+  },
+  {
+    vi: { t: `8. Trám khe khuyết tật & Chà nhám mịn`, d: `Dùng chất trám làm đầy vết nứt/lỗ hổng, đợi khô rồi chà nhám nhẹ phẳng mịn.` },
+    en: { t: `8. Fill defects & finish-sand smooth`, d: `Apply filler to cracks/pits, cure completely, and fine-sand flush.` }
+  }
+];
+
+const FLIPCARDS_DATA = [
+  {
+    vi: {
+      tag: `TẨY DẦU MỠ`,
+      front: `Lau dung môi hai bước (Two-Cloth Method)`,
+      hint: `Nhấp để xem kỹ thuật lau`,
+      backTitle: `Tránh kéo bẩn lan rộng`,
+      backBody: `Dùng một khăn thấm acetone/wax-grease remover để hòa tan dầu mỡ, ngay lập tức dùng khăn khô sạch thứ hai lau lại trước khi dung môi bay hơi.`
+    },
+    en: {
+      tag: `DEGREASING`,
+      front: `Two-Cloth Solvent Wipe Method`,
+      hint: `Click to inspect technique`,
+      backTitle: `Prevent smearing contaminants`,
+      backBody: `Apply acetone or wax-and-grease remover with one clean cloth, then immediately wipe dry with a second lint-free cloth before solvent flashes off.`
+    }
+  },
+  {
+    vi: {
+      tag: `CHÀ NHÁM`,
+      front: `Tại sao phải chà nhám trước khi tẩy bụi?`,
+      hint: `Nhấp để xem cơ chế bám dính`,
+      backTitle: `Tăng diện tích tiếp xúc cơ học`,
+      backBody: `Các rãnh nhám vi mô giúp tăng diện tích neo giữ màng sơn. Luôn tẩy dầu TRƯỚC khi chà nhám để không đẩy dầu mỡ ăn sâu vào vết xước.`
+    },
+    en: {
+      tag: `ABRASION`,
+      front: `Why degrease BEFORE sanding?`,
+      hint: `Click to inspect adhesion physics`,
+      backTitle: `Mechanical anchor profile`,
+      backBody: `Micro-scratches expand surface area for coating grip. Always degrease BEFORE sanding so abrasive paper does not grind oil deeper into pores.`
+    }
+  },
+  {
+    vi: {
+      tag: `TRÁM KHUYẾT TẬT`,
+      front: `Xử lý vết nứt và lỗ hổng bằng chất làm đầy`,
+      hint: `Nhấp để xem lưu ý đóng rắn`,
+      backTitle: `Chờ khô hoàn toàn mới chà nhám`,
+      backBody: `Trám mỏng từng lớp, đợi chất trám khe đóng rắn hoàn toàn rồi chà nhám nhẹ bằng khối chà phẳng (sanding block) để tránh lõm viền.`
+    },
+    en: {
+      tag: `SURFACE FILLING`,
+      front: `Repairing cracks and pinholes with filler`,
+      hint: `Click to inspect curing rule`,
+      backTitle: `Never sand uncured putty`,
+      backBody: `Apply filler thinly, let it cure completely, then sand flush using a flat sanding block so edges feather seamlessly without low spots.`
+    }
+  },
+  {
+    vi: {
+      tag: `LÀM SẠCH CUỐI`,
+      front: `Quét chổi mềm + Lau dung môi lần cuối`,
+      hint: `Nhấp để xem tiêu chuẩn sạch`,
+      backTitle: `Loại bỏ 100% bụi tĩnh điện`,
+      backBody: `Khí nén thổi bụi dễ mang theo hơi nước và dầu máy nén. Kết hợp quét chổi mềm và lau nhẹ khăn dung môi giúp nền sạch tuyệt đối.`
+    },
+    en: {
+      tag: `FINAL CLEAN`,
+      front: `Soft brush + Final solvent wipe`,
+      hint: `Click to inspect cleanliness standard`,
+      backTitle: `Eliminate electrostatic dust`,
+      backBody: `Compressed air blow-off can introduce compressor oil or moisture. Pairing a soft brush with a final clean solvent wipe ensures zero dust nibs.`
+    }
+  }
+];
+
+const GUN_PARTS_DATA = [
+  {
+    vi: { title: `01. Nắp khí (Air Cap)`, body: `Phân phối luồng khí nén chính và hai tai khí phụ (horns) để xé tơi sơn và ép chùm tia thành hình Oval. Nếu một lỗ khí phụ bị bít sơn khô, tia phun sẽ lập tức bị lệch về một phía.` },
+    en: { title: `01. Air Cap`, body: `Shapes compressed air around the fluid stream and through opposing horn holes to atomize paint into an oval fan. Dried paint blocking one horn hole immediately skews the spray fan.` }
+  },
+  {
+    vi: { title: `02. Kim & Béc phun (Fluid Needle & Nozzle)`, body: `Quyết định kích thước lỗ phun sơn (ví dụ 1.3–1.4 mm cho sơn phủ bóng/màu, 1.7–2.0 mm cho sơn lót đặc). Luôn kiểm tra đầu kim khít hoàn toàn để tránh rỉ giọt khi nhả cò.` },
+    en: { title: `02. Fluid Needle & Nozzle`, body: `Determines orifice size (e.g., 1.3–1.4 mm for base/clearcoats, 1.7–2.0 mm for high-build primers). Ensure needle seats cleanly to stop dripping when trigger is released.` }
+  },
+  {
+    vi: { title: `03. Van chỉnh độ xòe (Fan Pattern Valve)`, body: `Mở hết cỡ cho bề mặt rộng để đạt năng suất và độ đồng đều cao; khép bớt khi phun góc hẹp hoặc chi tiết ống nhỏ. Nếu mở xòe quá rộng mà thiếu sơn sẽ tạo tia tách 2 đầu (peanut).` },
+    en: { title: `03. Fan Pattern Control Valve`, body: `Open wide for broad panels; close partially for narrow edges or tubing. Opening fan width too far without sufficient fluid or air causes a split peanut pattern.` }
+  },
+  {
+    vi: { title: `04. Van chỉnh lưu lượng sơn (Fluid Knob)`, body: `Giới hạn hành trình lùi của kim phun. Thường vặn mở khoảng 2.5–3 vòng từ vị trí đóng hoàn toàn, sau đó cân đối với áp suất khí trên tấm phun thử.` },
+    en: { title: `04. Fluid Delivery Knob`, body: `Limits needle travel distance. Typically set 2.5–3 turns open from fully seated, then balanced against air pressure on a test-spray card.` }
+  },
+  {
+    vi: { title: `05. Bộ điều áp chân súng (Air Regulator)`, body: `Đo chính xác áp suất động ngay tại chuôi súng khi bóp cò hoàn toàn (thường 1.8–2.2 bar cho HVLP). Không chỉ dựa vào đồng hồ tại máy nén vì đường ống dài gây sụt áp.` },
+    en: { title: `05. Gun-Inlet Air Regulator`, body: `Measures dynamic pressure directly at the gun inlet with trigger pulled (typically 1.8–2.2 bar for HVLP). Never rely solely on wall gauges due to hose pressure drop.` }
+  }
+];
+
+const DEFECTS_DATA = [
+  {
+    id: `orange_peel`,
+    cat: `texture`,
+    factors: { pressure: `Thấp / Cao`, distance: `Quá xa`, viscosity: `Quá đặc`, prep: `Ít`, env: `Quá nóng` },
+    factorsEn: { pressure: `Low / High`, distance: `Too far`, viscosity: `Too thick`, prep: `Low`, env: `Too hot` },
+    vi: {
+      name: `Lỗi da cam (Orange Peel)`,
+      badge: `Kết cấu lồi lõm`,
+      summary: `Bề mặt màng sơn sau khô có gợn sóng sần sùi giống vỏ quả cam, làm giảm độ bóng và độ sâu phản chiếu.`,
+      causes: [
+        `Độ nhớt sơn quá đặc (thiếu dung môi) khiến hạt sơn không tự dàn phẳng được.`,
+        `Áp suất khí phun quá thấp làm hạt sơn xé không tơi, hoặc khoảng cách súng quá xa (> 25 cm).`,
+        `Dung môi bay hơi quá nhanh do nhiệt độ phòng phun quá nóng.`
+      ],
+      prevention: [
+        `Pha sơn đúng độ nhớt chuẩn (16–22s DIN 4) và dùng dung môi chậm khô khi trời nóng.`,
+        `Giữ khoảng cách súng 15–20 cm và cài đặt áp suất khí đủ xé tơi hạt sơn (1.8–2.2 bar).`
+      ],
+      remedy: `Chờ sơn khô hoàn toàn, chà nhám ướt mịn (P1500 → P2000) để làm phẳng đỉnh sóng rồi đánh bóng (compound/polish) hoặc phun lại lớp phủ bóng mỏng chuẩn.`
+    },
+    en: {
+      name: `Orange Peel`,
+      badge: `Dimpled texture`,
+      summary: `Cured paint surface exhibits wavy, dimpled peaks and valleys resembling orange skin, reducing gloss and image clarity.`,
+      causes: [
+        `Paint viscosity is too high (under-thinned), preventing droplets from flowing out smoothly.`,
+        `Atomizing air pressure is too low or gun distance exceeds 25 cm.`,
+        `Solvent flashes off too rapidly due to excessive booth heat.`
+      ],
+      prevention: [
+        `Adjust viscosity to 16–22s DIN 4 and select slower-evaporating thinner in warm conditions.`,
+        `Hold 15–20 cm gun distance with proper atomizing air pressure (1.8–2.2 bar).`
+      ],
+      remedy: `Allow complete curing, wet-sand flat with P1500 → P2000 grit, and machine-polish or re-apply a properly atomized topcoat.`
+    }
+  },
+  {
+    id: `sags_runs`,
+    cat: `film`,
+    factors: { pressure: `Thấp`, distance: `Quá gần`, viscosity: `Quá loãng`, prep: `Ít`, env: `Quá lạnh` },
+    factorsEn: { pressure: `Low`, distance: `Too close`, viscosity: `Too thin`, prep: `Low`, env: `Too cold` },
+    vi: {
+      name: `Lỗi chảy sơn (Sags / Runs)`,
+      badge: `Chảy giọt / rèm`,
+      summary: `Sơn ướt tích tụ quá dày tại một vùng, mất lực căng bề mặt và chảy xệ xuống theo trọng lực tạo rèm hoặc giọt.`,
+      causes: [
+        `Phun quá gần (< 12 cm), di chuyển tay quá chậm hoặc dừng súng tại một điểm.`,
+        `Pha sơn quá loãng (dư dung môi) hoặc phun một lớp quá dày mà không chờ flash-off.`,
+        `Nhiệt độ môi trường thấp làm dung môi bay hơi chậm.`
+      ],
+      prevention: [
+        `Giữ khoảng cách 15–20 cm, di chuyển tay đều và phun nhiều lớp mỏng cách nhau 5–10 phút.`,
+        `Kiểm soát độ nhớt đúng chuẩn và tiết chế van lưu lượng sơn.`
+      ],
+      remedy: `Tuyệt đối không lau khi sơn còn ướt. Chờ màng sơn khô cứng hoàn toàn, dùng dao cạo phẳng hoặc khối chà nhám (P800–P1500) san phẳng phần chảy rồi đánh bóng hoặc phun dặm.`
+    },
+    en: {
+      name: `Sags & Runs`,
+      badge: `Gravity drips`,
+      summary: `Excess wet film accumulates beyond surface tension limits and slides downward into curtains or teardrop runs.`,
+      causes: [
+        `Spraying too close (< 12 cm), moving too slowly, or pausing mid-pass.`,
+        `Over-thinned paint or applying one heavy coat without flash-off time.`,
+        `Cold booth air slows solvent evaporation.`
+      ],
+      prevention: [
+        `Maintain 15–20 cm standoff, steady pass speed, and multiple thin coats with 5–10 min flash-off.`,
+        `Verify cup viscosity and reduce fluid delivery knob if needed.`
+      ],
+      remedy: `Never wipe wet runs. Wait for full cure, shave/block-sand the high sag ridge flat (P800–P1500), then polish or spot-refinish.`
+    }
+  },
+  {
+    id: `dry_spray`,
+    cat: `texture`,
+    factors: { pressure: `Quá cao`, distance: `Quá xa`, viscosity: `Đặc`, prep: `Ít`, env: `Gió / Nóng` },
+    factorsEn: { pressure: `Too high`, distance: `Too far`, viscosity: `Thick`, prep: `Low`, env: `Hot / Drafty` },
+    vi: {
+      name: `Phun khô / Bụi sơn (Dry Spray)`,
+      badge: `Bề mặt nhám mờ`,
+      summary: `Hạt sơn bị khô ngay giữa không trung trước khi chạm bề mặt, tạo lớp phủ nhám ráp như bụi phấn, thiếu độ bóng.`,
+      causes: [
+        `Khoảng cách súng quá xa (> 25 cm) hoặc góc súng nghiêng xiên làm hạt sơn bay xa.`,
+        `Áp suất khí quá cao thổi bay dung môi quá nhanh trước khi hạt sơn bám nền.`,
+        `Di chuyển súng quá nhanh hoặc luồng gió trong phòng phun quá mạnh.`
+      ],
+      prevention: [
+        `Đưa súng về khoảng cách chuẩn 15–20 cm, giữ vuông góc 90° và tốc độ tay vừa phải.`,
+        `Giảm áp suất khí nén về đúng dải HVLP và dùng dung môi chậm bay hơi hơn.`
+      ],
+      remedy: `Chờ khô hoàn toàn, chà nhám mịn bằng P1000–P1500 để loại bỏ lớp hạt khô rời rạc, lau sạch bụi rồi phun lại lớp phủ ướt mỏng đạt chuẩn.`
+    },
+    en: {
+      name: `Dry Spray / Overspray`,
+      badge: `Sandy matte surface`,
+      summary: `Atomized droplets partially dry mid-air before hitting the panel, leaving a rough, dusty, low-gloss texture.`,
+      causes: [
+        `Excessive gun distance (> 25 cm) or severe gun tilt extending flight path.`,
+        `Excessive air pressure stripping solvent from droplets before impact.`,
+        `Hand speed too fast or strong cross-drafts in the booth.`
+      ],
+      prevention: [
+        `Return to 15–20 cm standoff, 90° angle, and controlled pass speed.`,
+        `Lower air pressure into HVLP range and use slower reducer.`
+      ],
+      remedy: `Let cure, sand away loose dry particles with P1000–P1500, tack-wipe clean, and apply a wet, properly overlapped coat.`
+    }
+  },
+  {
+    id: `blistering`,
+    cat: `film`,
+    factors: { pressure: `Bình thường`, distance: `Bình thường`, viscosity: `Bình thường`, prep: `Kém (Ẩm)`, env: `Ẩm cao` },
+    factorsEn: { pressure: `Normal`, distance: `Normal`, viscosity: `Normal`, prep: `Poor (Moisture)`, env: `High Humidity` },
+    vi: {
+      name: `Phồng rộp / Bọt khí (Blistering)`,
+      badge: `Phồng rộp màng`,
+      summary: `Các túi phồng chứa hơi ẩm, không khí hoặc dung môi bị kẹt bên dưới màng sơn đẩy lớp sơn tách khỏi nền.`,
+      causes: [
+        `Bề mặt nền chưa khô hoàn toàn sau khi rửa nước/chà nhám ướt hoặc còn hơi ẩm từ đường khí nén.`,
+        `Không có bẫy tách nước/dầu trên đường dây khí nén cấp vào súng.`,
+        `Sấy nhiệt quá gấp hoặc độ ẩm môi trường quá cao.`
+      ],
+      prevention: [
+        `Lắp đặt bộ tách nước và lọc dầu trên đường khí nén, xả nước bình nén khí hằng ngày.`,
+        `Đảm bảo vật sơn khô ráo tuyệt đối trước khi phun.`
+      ],
+      remedy: `Cạo bỏ hoàn toàn vùng sơn bị phồng rộp, chà nhám tới lớp nền chắc khỏe, sấy khô kỹ, xử lý sơn lót chống thấm rồi sơn phủ lại.`
+    },
+    en: {
+      name: `Blistering & Bubbles`,
+      badge: `Sub-film pockets`,
+      summary: `Raised dome blisters caused by trapped moisture, compressed-air water, or solvent vapor pushing the film off the substrate.`,
+      causes: [
+        `Substrate still damp from wet sanding or washing.`,
+        `Water/oil contamination in compressed air line due to missing air dryer/trap.`,
+        `Force-drying too rapidly or spraying in high ambient humidity.`
+      ],
+      prevention: [
+        `Install air-line water/oil separators and drain compressor tank daily.`,
+        `Verify substrate is completely dry before coating.`
+      ],
+      remedy: `Strip all blistered areas down to sound substrate, dry thoroughly, prime, and refinish.`
+    }
+  },
+  {
+    id: `fish_eyes`,
+    cat: `film`,
+    factors: { pressure: `Bình thường`, distance: `Bình thường`, viscosity: `Bình thường`, prep: `Rất kém (Dầu)`, env: `Bình thường` },
+    factorsEn: { pressure: `Normal`, distance: `Normal`, viscosity: `Normal`, prep: `Very Poor (Oil)`, env: `Normal` },
+    vi: {
+      name: `Lỗi mắt cá / Nhiễm bẩn (Fish Eyes)`,
+      badge: `Hố tròn lộ nền`,
+      summary: `Màng sơn co rút tạo thành các miệng hố tròn nhỏ có gờ nhô xung quanh, lộ rõ lớp nền bên dưới giống mắt cá.`,
+      causes: [
+        `Bề mặt nền còn sót dầu mỡ, sáp đánh bóng, mồ hôi tay hoặc silicone từ sản phẩm dưỡng bóng.`,
+        `Dầu bôi trơn từ máy nén khí lẫn vào dòng khí phun.`
+      ],
+      prevention: [
+        `Tẩy rửa kỹ bằng dung môi chuyên dụng (acetone / wax & grease remover) theo phương pháp 2 khăn sạch.`,
+        `Đeo găng tay sạch khi chạm vào bề mặt đã xử lý và kiểm tra bộ lọc dầu đường khí.`
+      ],
+      remedy: `Không cố phun đè lên mắt cá (lỗi sẽ lặp lại). Chờ khô, chà nhám sạch vùng lỗi, tẩy dầu mỡ thật kỹ bằng dung môi sạch rồi sơn lại (có thể thêm phụ gia chống mắt cá nếu cần).`
+    },
+    en: {
+      name: `Fish Eyes / Crater Contamination`,
+      badge: `Repelled craters`,
+      summary: `Surface tension pulls wet paint away from localized contaminants, leaving round craters exposing the base layer.`,
+      causes: [
+        `Residual oil, wax, fingerprints, or silicone aerosols on the substrate.`,
+        `Compressor oil mist entering the air supply line.`
+      ],
+      prevention: [
+        `Degrease thoroughly using clean acetone/solvent and the two-cloth wipe method.`,
+        `Wear clean gloves when handling prepped panels and inspect air-line oil filters.`
+      ],
+      remedy: `Never spray over fish eyes. Wait to cure, sand out the craters, thoroughly solvent-clean, and repaint.`
+    }
+  },
+  {
+    id: `pinholes`,
+    cat: `film`,
+    factors: { pressure: `Cao`, distance: `Gần`, viscosity: `Đặc`, prep: `Lỗ rỗ`, env: `Sấy quá nhanh` },
+    factorsEn: { pressure: `High`, distance: `Close`, viscosity: `Thick`, prep: `Porous`, env: `Fast flash` },
+    vi: {
+      name: `Lỗi lỗ kim (Pinholes / Solvent Pop)`,
+      badge: `Lỗ nhỏ li ti`,
+      summary: `Hàng loạt lỗ nhỏ như đầu kim châm xuyên thủng mặt màng sơn khi bọt khí hoặc hơi dung môi thoát ra muộn lúc bề mặt đã se cứng.`,
+      causes: [
+        `Phun lớp quá dày hoặc không đủ thời gian chờ khô (flash-off) giữa các lớp khiến dung môi bị nhốt bên dưới.`,
+        `Chà bả/chất trám khe còn lỗ rỗ siêu nhỏ không được bịt kín bằng sơn lót.`
+      ],
+      prevention: [
+        `Phun nhiều lớp mỏng đều, tôn trọng thời gian chờ se mặt giữa các lớp.`,
+        `Kiểm tra kỹ độ mịn lớp bả trám khe trước khi sơn phủ.`
+      ],
+      remedy: `Chà nhám loại bỏ toàn bộ lớp chứa lỗ kim (vì lỗ ăn sâu xuống dưới), xử lý bả/lót lấp kín lỗ rỗ rồi phun lại nhiều lớp mỏng.`
+    },
+    en: {
+      name: `Pinholes / Solvent Pop`,
+      badge: `Micro-pinpricks`,
+      summary: `Clusters of tiny pinprick holes punched through a skinned surface by late-escaping solvent vapor or micro-pores in filler.`,
+      causes: [
+        `Excessive film thickness or insufficient flash-off time trapping solvent beneath a dry skin.`,
+        `Micro-porosity in poorly compacted putty/body filler.`
+      ],
+      prevention: [
+        `Apply thin coats and observe full flash-off intervals between passes.`,
+        `Seal filler properly with primer-surfacer before topcoating.`
+      ],
+      remedy: `Sand down past the pinholed layer, seal pores with primer/filler, and re-apply thin coats.`
+    }
+  },
+  {
+    id: `blushing`,
+    cat: `film`,
+    factors: { pressure: `Cao`, distance: `Bình thường`, viscosity: `Loãng`, prep: `Bình thường`, env: `Ẩm > 75%` },
+    factorsEn: { pressure: `High`, distance: `Normal`, viscosity: `Thin`, prep: `Normal`, env: `Humidity > 75%` },
+    vi: {
+      name: `Lỗi mờ đục / Bạc màu (Blushing)`,
+      badge: `Mờ trắng sữa`,
+      summary: `Lớp sơn bóng hoặc sơn khô nhanh xuất hiện màng sương trắng đục mờ như mây ngay trong lúc dung môi bay hơi.`,
+      causes: [
+        `Độ ẩm không khí quá cao (> 75%) kết hợp với dung môi bay hơi quá nhanh làm nhiệt độ bề mặt tụt xuống dưới điểm sương, gây ngưng tụ hơi nước vào màng sơn ướt.`
+      ],
+      prevention: [
+        `Tránh phun khi trời mưa ẩm; kiểm soát điều hòa/hút ẩm buồng phun.`,
+        `Sử dụng dung môi pha sơn loại chậm bay hơi (Retarder / Slow thinner).`
+      ],
+      remedy: `Nếu mới chớm mờ nhẹ, phun phủ một lớp dung môi chậm khô (blush retarder) giúp hòa tan lại màng nhựa để hơi ẩm thoát ra. Trường hợp nặng phải chờ khô, chà nhám nhẹ và sơn lại trong điều kiện khô ráo.`
+    },
+    en: {
+      name: `Blushing / Milky Haze`,
+      badge: `Cloudy white cast`,
+      summary: `A milky, cloudy haze forms in fast-drying coatings as rapid solvent evaporation cools the surface below the dew point.`,
+      causes: [
+        `High ambient humidity (> 75%) paired with fast-evaporating thinner condenses atmospheric moisture directly into the wet paint.`
+      ],
+      prevention: [
+        `Avoid spraying during high-humidity rainstorms or dehumidify the booth.`,
+        `Blend in a slow-evaporating thinner or blush retarder.`
+      ],
+      remedy: `For mild blushing, mist a slow retarder coat to re-flow the resin and release moisture. Severe cases require sanding and recoating in dry air.`
+    }
+  },
+  {
+    id: `clogging`,
+    cat: `gun`,
+    factors: { pressure: `Bình thường`, distance: `Bình thường`, viscosity: `Quá đặc / Cặn`, prep: `Bình thường`, env: `Bình thường` },
+    factorsEn: { pressure: `Normal`, distance: `Normal`, viscosity: `Thick / Debris`, prep: `Normal`, env: `Normal` },
+    vi: {
+      name: `Lỗi tắc vòi phun (Clogging)`,
+      badge: `Súng giật cục`,
+      summary: `Tia sơn phun ra bị giật cục, bắn thành giọt lớn hoặc ngừng chảy hoàn toàn do đầu béc bị bít tắc.`,
+      causes: [
+        `Không lọc sơn trước khi đổ vào bình chứa; sơn có cặn vón cục hoặc màng sơn khô.`,
+        `Độ nhớt quá đặc vượt quá cỡ béc, hoặc vệ sinh súng cẩu thả sau lần phun trước.`
+      ],
+      prevention: [
+        `Luôn khuấy đều và lọc sơn qua phễu lọc trước khi phun; chọn cỡ béc phù hợp độ nhớt.`,
+        `Vệ sinh sạch sẽ nắp khí, béc và kim phun bằng dung môi ngay sau khi kết thúc.`
+      ],
+      remedy: `Ngừng phun ngay, xả áp khí, tháo nắp khí và béc ngâm rửa bằng dung môi sạch (chỉ dùng bàn chải lông mềm, tuyệt đối không dùng kim sắt chọc ngoáy làm hỏng lỗ béc).`
+    },
+    en: {
+      name: `Nozzle Clogging`,
+      badge: `Sputtering / Blocked`,
+      summary: `Fluid flow sputters, spits large droplets, or stops completely due to partial or full tip blockage.`,
+      causes: [
+        `Unstrained paint containing dried skin flakes or pigment agglomerates.`,
+        `Viscosity too thick for nozzle size, or poor gun cleaning after prior use.`
+      ],
+      prevention: [
+        `Always stir thoroughly and strain paint before filling cup; match nozzle bore to paint type.`,
+        `Clean air cap, tip, and needle immediately with solvent after every session.`
+      ],
+      remedy: `Stop spraying, release pressure, disassemble nozzle and soak in clean solvent using a soft brush (never poke orifices with metal wire).`
+    }
+  },
+  {
+    id: `uneven_pattern`,
+    cat: `gun`,
+    factors: { pressure: `Sai cân bằng`, distance: `Nghiêng súng`, viscosity: `Bình thường`, prep: `Bình thường`, env: `Bình thường` },
+    factorsEn: { pressure: `Imbalanced`, distance: `Tilted gun`, viscosity: `Normal`, prep: `Normal`, env: `Normal` },
+    vi: {
+      name: `Tia phun không đều (Uneven Pattern)`,
+      badge: `Lệch / Tách tia`,
+      summary: `Vệt phun thử trên bìa có hình quả chuối lệch một bên, hình số 8 tách đôi (đậu phộng) hoặc dồn cục ở tâm (điếu xì gà).`,
+      causes: [
+        `Sơn khô bám bít lỗ khí phụ một bên nắp khí gây lệch tia.`,
+        `Áp suất khí quá cao so với lượng sơn gây tách đôi tâm tia (split pattern); áp suất quá thấp gây tụ tâm.`,
+        `Cầm súng nghiêng góc không vuông góc 90° khi di chuyển.`
+      ],
+      prevention: [
+        `Luôn thực hiện bước phun thử (trial run) kiểm tra hình dạng Oval cân đối trước khi phun sản phẩm.`,
+        `Vệ sinh lỗ nắp khí và siết đúng ren béc phun.`
+      ],
+      remedy: `Xoay nắp khí 180° để kiểm tra tia có đảo chiều không (nếu đảo chiều là do bẩn nắp khí — cần ngâm rửa nắp khí; nếu không đổi chiều là do béc mòn hoặc lỏng). Hiệu chỉnh lại cân bằng van khí/sơn.`
+    },
+    en: {
+      name: `Uneven Spray Pattern`,
+      badge: `Skewed / Split fan`,
+      summary: `Test pattern shows a crescent curve skewed to one side, a split peanut shape, or a heavy-center cigar shape.`,
+      causes: [
+        `Dried paint clogging one horn hole in the air cap.`,
+        `Air pressure too high relative to fluid flow (split fan) or too low (heavy center).`,
+        `Tilting the spray gun away from 90° during passes.`
+      ],
+      prevention: [
+        `Always perform a test-card spray check before coating the workpiece.`,
+        `Keep air-cap horn ports spotless and nozzle seated tight.`
+      ],
+      remedy: `Rotate air cap 180°: if the skew flips direction, clean the air cap holes; if it stays on the same side, inspect/replace the fluid nozzle. Re-balance air vs. fluid knobs.`
+    }
+  }
+];
+
+const QUIZ_DATA = [
+  {
+    vi: {
+      q: `Trong quy trình xử lý bề mặt kim loại có vết dầu mỡ và cần chà nhám tạo độ bám, thứ tự thực hiện nào dưới đây là chuẩn kỹ thuật nhất?`,
+      opts: [
+        {
+          text: `Lau tẩy dầu mỡ bằng dung môi sạch trước → Chà nhám → Quét bụi mềm → Lau lại bằng dung môi lần cuối.`,
+          status: `correct`,
+          fb: `Chính xác hoàn toàn! Tẩy dầu mỡ trước ngăn không cho giấy nhám đẩy dầu ăn sâu vào rãnh xước; sau khi chà nhám phải quét bụi và lau dung môi lần cuối để loại bỏ 100% bụi mài.`
+        },
+        {
+          text: `Chà nhám trực tiếp để bóc lớp bẩn → Quét sạch bụi → Lau lại bằng acetone một lần duy nhất trước khi phun.`,
+          status: `partial`,
+          fb: `Đúng một phần: Việc quét bụi và lau acetone sau chà nhám là cần thiết, nhưng bỏ qua bước tẩy dầu mỡ TRƯỚC khi chà nhám sẽ làm dầu mỡ bị mài ép sâu vào khe kim loại, dễ gây lỗi mắt cá.`
+        },
+        {
+          text: `Lau tẩy dầu mỡ bằng acetone → Chà nhám bằng máy → Thổi khí nén áp suất cao rồi tiến hành phun sơn ngay.`,
+          status: `partial`,
+          fb: `Đúng một phần: Tẩy dầu trước khi chà nhám là đúng, nhưng chỉ thổi khí nén không lau lại bằng khăn sạch và dung môi có thể thổi hơi ẩm/dầu máy nén lên nền và không sạch hết bụi tĩnh điện.`
+        }
+      ]
+    },
+    en: {
+      q: `When preparing a greasy metal surface that requires sanding for adhesion, which sequence follows best technical practice?`,
+      opts: [
+        {
+          text: `Degrease with clean solvent first → Sand → Soft-brush dust → Final solvent wipe.`,
+          status: `correct`,
+          fb: `Fully correct! Degreasing before sanding stops abrasive paper from grinding oil into micro-scratches, and following up with brushing plus a final solvent wipe eliminates residual dust.`
+        },
+        {
+          text: `Sand directly to strip surface grime → Brush dust → Perform one acetone wipe right before spraying.`,
+          status: `partial`,
+          fb: `Partially correct: Brushing and wiping with acetone after sanding helps, but skipping degreasing BEFORE sanding grinds oils deeper into the substrate pores and risks fish eyes.`
+        },
+        {
+          text: `Degrease with acetone → Machine sand → Blow off with high-pressure compressed air and spray immediately.`,
+          status: `partial`,
+          fb: `Partially correct: Degreasing before sanding is right, yet relying solely on compressed air blow-off risks introducing moisture/compressor oil and leaves electrostatic dust without a final solvent wipe.`
+        }
+      ]
+    }
+  },
+  {
+    vi: {
+      q: `Khi kiểm tra vệt phun thử trên tấm bìa, kỹ thuật viên thấy vệt sơn có hình "đậu phộng" (tập trung đậm ở hai đầu trên dưới, bị thắt mỏng ở giữa). Nguyên nhân và cách chỉnh đúng nhất là gì?`,
+      opts: [
+        {
+          text: `Áp suất khí quá cao hoặc van xòe mở quá rộng so với lưu lượng sơn; cần giảm nhẹ áp suất khí hoặc mở thêm van sơn / khép bớt van xòe.`,
+          status: `correct`,
+          fb: `Chính xác hoàn toàn! Tia tách đôi (split pattern) xảy ra khi luồng khí xòe quá mạnh đẩy sơn dạt ra hai mép. Giảm áp suất khí hoặc tăng nhẹ lượng sơn/giảm độ xòe sẽ khôi phục vệt Oval đồng đều.`
+        },
+        {
+          text: `Sơn quá đặc chưa đạt độ nhớt; cần pha thêm thật nhiều dung môi để vệt phun tự động đầy lại ở phần giữa.`,
+          status: `partial`,
+          fb: `Đúng một phần: Kiểm tra độ nhớt luôn tốt, nhưng lỗi tách hai đầu chủ yếu là mất cân bằng giữa van khí/van xòe và lưu lượng sơn. Pha quá loãng sẽ gây chảy sơn mà không xử lý gốc rễ cài đặt súng.`
+        },
+        {
+          text: `Nắp khí bị tắc hoàn toàn; cần dùng kim thép nhỏ chọc thông các lỗ trên nắp khí và giữ nguyên áp suất cũ.`,
+          status: `partial`,
+          fb: `Đúng một phần: Lỗ nắp khí bẩn có thể làm biến dạng tia (thường gây lệch tia về một phía), nhưng tuyệt đối không dùng kim thép chọc vì sẽ làm xước biến dạng lỗ khí và lỗ béc.`
+        }
+      ]
+    },
+    en: {
+      q: `During a test-card spray check, the pattern looks like a "peanut" (heavy top and bottom ends, starved in the center). What is the most accurate diagnosis and fix?`,
+      opts: [
+        {
+          text: `Air pressure or fan width is too high relative to fluid flow; lower air pressure slightly, increase fluid flow, or narrow the fan valve.`,
+          status: `correct`,
+          fb: `Fully correct! A split pattern forms when excessive fan air blows atomized paint toward the outer edges. Re-balancing air pressure, fluid delivery, or fan width restores a uniform oval.`
+        },
+        {
+          text: `Paint viscosity is too high; add significantly more thinner so the middle of the spray fan fills itself in.`,
+          status: `partial`,
+          fb: `Partially correct: Checking viscosity is good practice, but a split peanut pattern is primarily an air-to-fluid gun balance issue. Over-thinning will trigger sags without fixing gun calibration.`
+        },
+        {
+          text: `The air cap is clogged; poke out the horn holes with a thin steel pin while keeping the same pressure settings.`,
+          status: `partial`,
+          fb: `Partially correct: Dirt in an air cap does distort fans (usually skewing asymmetrically), but poking orifices with steel pins permanently damages precision nozzles; always soak and soft-brush instead.`
+        }
+      ]
+    }
+  },
+  {
+    vi: {
+      q: `Thông số hình học thao tác nào giúp màng sơn đạt độ dày đồng đều nhất khi phun phủ bề mặt phẳng?`,
+      opts: [
+        {
+          text: `Khoảng cách 15–20 cm, giữ thân súng vuông góc 90° suốt hành trình, di chuyển đều tay song song và chồng mí 50% mỗi lượt.`,
+          status: `correct`,
+          fb: `Chính xác hoàn toàn! Cự ly 15–20 cm, góc 90° không lắc cổ tay và chồng mí 50% đảm bảo lượng sơn phân bổ đều tăm tắp trên toàn bộ bề mặt.`
+        },
+        {
+          text: `Khoảng cách 15–20 cm, giữ vuông góc ở tâm tấm nhưng hơi lắc cổ tay ở hai mép để giảm lượng sơn thừa ra ngoài.`,
+          status: `partial`,
+          fb: `Đúng một phần: Cự ly 15–20 cm là chuẩn, nhưng việc lắc/vẩy cổ tay làm khoảng cách tăng vọt ở hai đầu đường phun, gây phun khô ở mép và quá dày ở giữa.`
+        },
+        {
+          text: `Giữ súng vuông góc 90° và chồng mí 50%, nhưng đưa đầu súng sát gần 8–10 cm để tiết kiệm sơn bay hơi.`,
+          status: `partial`,
+          fb: `Đúng một phần: Góc 90° và chồng mí 50% là đúng chuẩn, nhưng khoảng cách quá gần (8–10 cm) làm áp lực gió thổi dạt màng sơn ướt, dễ gây chảy sơn và sóng sơn nặng.`
+        }
+      ]
+    },
+    en: {
+      q: `Which combination of application kinematics yields the most uniform film thickness across a flat panel?`,
+      opts: [
+        {
+          text: `15–20 cm standoff, holding the gun strictly perpendicular at 90° throughout parallel passes with 50% overlap.`,
+          status: `correct`,
+          fb: `Fully correct! Maintaining 15–20 cm distance, a locked 90° wrist, parallel travel, and 50% overlap ensures consistent wet film build from edge to edge.`
+        },
+        {
+          text: `15–20 cm standoff, perpendicular at the center, while flexing the wrist slightly at pass ends to minimize overspray.`,
+          status: `partial`,
+          fb: `Partially correct: 15–20 cm is the right distance, but flexing the wrist creates an arc that increases standoff at pass ends, leading to dry spray on edges and heavy buildup in the center.`
+        },
+        {
+          text: `90° perpendicular angle and 50% overlap, while holding the nozzle close at 8–10 cm to reduce material loss.`,
+          status: `partial`,
+          fb: `Partially correct: 90° angle and 50% overlap are spot-on, but spraying too close (8–10 cm) concentrates fluid excessively and causes runs, sags, and solvent entrapment.`
+        }
+      ]
+    }
+  },
+  {
+    vi: {
+      q: `Một bề mặt sơn bóng mới phun xong xuất hiện hàng loạt hố tròn nhỏ lộ nền (mắt cá) ở một góc, đồng thời có một vệt chảy sơn dọc ở cạnh dưới. Cách xử lý đúng là gì?`,
+      opts: [
+        {
+          text: `Chờ sơn khô hoàn toàn, chà nhám san phẳng vệt chảy và vùng mắt cá, tẩy dầu mỡ thật kỹ bằng dung môi sạch rồi phun lại nhiều lớp mỏng.`,
+          status: `correct`,
+          fb: `Chính xác hoàn toàn! Cả lỗi chảy sơn lẫn mắt cá đều buộc phải chờ khô hoàn toàn mới chà nhám; riêng vùng mắt cá bắt buộc tẩy sạch dầu/silicone tận gốc trước khi sơn lại.`
+        },
+        {
+          text: `Dùng khăn sạch thấm dung môi lau ngay vệt chảy khi sơn còn ướt, sau đó phun phủ thêm một lớp sơn dày đè lên vùng mắt cá cho kín.`,
+          status: `partial`,
+          fb: `Đúng một phần: Nhận ra cần xử lý vùng lỗi nhưng thao tác sai kỹ thuật — lau sơn ướt làm hỏng toàn bộ lớp phủ xung quanh và phun đè lên mắt cá sẽ tiếp tục tạo hố tròn vì dầu vẫn còn.`
+        },
+        {
+          text: `Chờ sơn khô hoàn toàn rồi chà nhám phẳng cả hai vị trí và tiến hành phun dặm lại ngay mà không cần dùng dung môi lau lại.`,
+          status: `partial`,
+          fb: `Đúng một phần: Đợi khô rồi chà nhám phẳng là đúng cho lỗi chảy sơn, nhưng bỏ qua bước tẩy dầu mỡ bằng dung môi trên vùng mắt cá sẽ khiến lớp sơn dặm lại tiếp tục bị mắt cá.`
+        }
+      ]
+    },
+    en: {
+      q: `A freshly coated gloss panel shows circular fish-eye craters in one corner and a vertical sag along the bottom edge. What is the proper remediation procedure?`,
+      opts: [
+        {
+          text: `Wait for full cure, sand both the sag and cratered area flat, thoroughly degrease with clean solvent, and re-spray thin coats.`,
+          status: `correct`,
+          fb: `Fully correct! Both sags and fish eyes must cure fully before sanding; additionally, the contaminated fish-eye zone must be strictly solvent-degreased before re-coating.`
+        },
+        {
+          text: `Wipe the wet sag off immediately with a solvent cloth, then spray an extra-heavy coat over the fish eyes to bridge the craters.`,
+          status: `partial`,
+          fb: `Partially correct: Addressing both defects is intended, but wiping wet paint ruins surrounding film and spraying heavy over fish eyes fails because surface oil still repels the new coat.`
+        },
+        {
+          text: `Allow full curing, block-sand both defects smooth, and immediately spot-spray without re-wiping with solvent.`,
+          status: `partial`,
+          fb: `Partially correct: Curing and block-sanding flat fixes the sag geometry, yet skipping a fresh solvent degrease on the fish-eye area leaves silicone/oil residue that will spoil the repair.`
+        }
+      ]
+    }
+  },
+  {
+    vi: {
+      q: `Trong ngày trời nồm ẩm (> 80%), bề mặt lớp sơn phủ nhanh khô bỗng xuất hiện hiện tượng mờ đục trắng sữa (Blushing). Giải pháp kỹ thuật nào hiệu quả nhất?`,
+      opts: [
+        {
+          text: `Giảm độ ẩm khu vực phun và pha thêm dung môi chậm bay hơi (Retarder) để tránh tụ ẩm dưới điểm sương trong lúc dung môi thoát ra.`,
+          status: `correct`,
+          fb: `Chính xác hoàn toàn! Blushing xảy ra do dung môi bay hơi quá nhanh làm lạnh bề mặt và ngưng tụ hơi ẩm không khí. Dùng dung môi chậm bay hơi kết hợp kiểm soát ẩm giúp giải quyết triệt để.`
+        },
+        {
+          text: `Tăng áp suất khí nén lên thật cao (> 3.2 bar) để thổi bay hơi ẩm bám trên bề mặt khi vừa phun xong.`,
+          status: `partial`,
+          fb: `Đúng một phần: Muốn đẩy ẩm đi nhưng tăng áp suất khí lại làm dung môi bay hơi nhanh hơn nữa, khiến bề mặt càng lạnh sâu và hiện tượng mờ đục (blushing) lẫn phun khô càng nặng hơn.`
+        },
+        {
+          text: `Phun một lớp dày hơn bình thường để giữ nhiệt cho màng sơn, giúp lớp sơn bóng lấp đi vết mờ trắng.`,
+          status: `partial`,
+          fb: `Đúng một phần: Giữ dung môi lâu hơn có ý đúng, nhưng phun quá dày không thay loại dung môi chậm khô sẽ nhốt hơi ẩm và dung môi bên trong gây lỗ kim (pinholes) và chảy sơn.`
+        }
+      ]
+    },
+    en: {
+      q: `On a humid day (> 80% RH), a fast-drying topcoat develops a milky white haze (blushing) right after spraying. Which technical solution addresses the root cause?`,
+      opts: [
+        {
+          text: `Dehumidify the spray area and switch to a slower-evaporating thinner / blush retarder so the film does not cool below the dew point.`,
+          status: `correct`,
+          fb: `Fully correct! Blushing happens when rapid solvent evaporation chills the wet film and condenses moisture. Slowing evaporation with retarder and controlling booth humidity solves the root cause.`
+        },
+        {
+          text: `Raise atomizing air pressure above 3.2 bar to blow airborne humidity away from the wet panel.`,
+          status: `partial`,
+          fb: `Partially correct: While reducing moisture exposure is the goal, high air pressure accelerates solvent evaporation, chilling the surface even further and worsening both blushing and dry spray.`
+        },
+        {
+          text: `Spray a much heavier single coat to retain warmth and gloss over the cloudy haze.`,
+          status: `partial`,
+          fb: `Partially correct: Extending open time is the right instinct, but spraying excessively thick without a slower thinner traps moisture and solvent inside, causing pinholes and sags.`
+        }
+      ]
+    }
+  }
+];
+
+/* ==========================================================================
+   HELPERS & TOKEN COLOR LOOKUP
+   ========================================================================== */
+function getCssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function getText(viStr, enStr) {
+  return APP_STATE.lang === 'vi' ? viStr : enStr;
+}
+
+function saveAppState() {
+  if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+    window.notebookAppApi.setAppState({
+      lang: APP_STATE.lang,
+      cycleStep: APP_STATE.cycleStep,
+      prepChecked: APP_STATE.prepChecked,
+      thinner: APP_STATE.thinner,
+      temp: APP_STATE.temp,
+      pressure: APP_STATE.pressure,
+      fluid: APP_STATE.fluid,
+      fan: APP_STATE.fan,
+      dirtyCap: APP_STATE.dirtyCap,
+      gunPart: APP_STATE.gunPart,
+      dist: APP_STATE.dist,
+      angle: APP_STATE.angle,
+      speed: APP_STATE.speed,
+      overlap: APP_STATE.overlap,
+      coatMode: APP_STATE.coatMode,
+      defectFilter: APP_STATE.defectFilter,
+      selectedDefect: APP_STATE.selectedDefect,
+      quizIndex: APP_STATE.quizIndex,
+      quizAnswers: APP_STATE.quizAnswers,
+      visitedSections: APP_STATE.visitedSections
+    }).catch(function() {});
+  }
+}
+
+/* ==========================================================================
+   LANGUAGE SWITCHER
+   ========================================================================== */
+function setLanguage(lang) {
+  APP_STATE.lang = lang === 'en' ? 'en' : 'vi';
+  document.documentElement.lang = APP_STATE.lang;
+
+  const btnVi = document.getElementById('btn-lang-vi');
+  const btnEn = document.getElementById('btn-lang-en');
+  if (btnVi) btnVi.classList.toggle('active', APP_STATE.lang === 'vi');
+  if (btnEn) btnEn.classList.toggle('active', APP_STATE.lang === 'en');
+
+  const dict = I18N[APP_STATE.lang];
+  const nodes = document.querySelectorAll('[data-i18n]');
+  nodes.forEach(function(el) {
+    const key = el.getAttribute('data-i18n');
+    if (key && dict[key] !== undefined) {
+      el.textContent = dict[key];
+    }
+  });
+
+  const btnAnim = document.getElementById('btn-animate-pass');
+  if (btnAnim) {
+    btnAnim.textContent = animActive ? dict.btn_anim_stop : dict.btn_anim_pass;
+  }
+
+  renderCycleDetail();
+  renderPrepChecklist();
+  updateGritAdvisor();
+  renderFlipcards();
+  updateViscositySim();
+  renderGunPartDetail();
+  updateFanSimulator();
+  updateTechniqueSim();
+  renderCoatComparison();
+  renderDefectGrid();
+  renderDefectInspector();
+  renderDefectMatrix();
+  renderQuiz();
+  saveAppState();
+}
+
+/* ==========================================================================
+   OVERALL PROGRESS & SCROLLSPY
+   ========================================================================== */
+function updateOverallProgress() {
+  const prepDone = APP_STATE.prepChecked.filter(Boolean).length;
+  const quizDone = APP_STATE.quizAnswers.filter(function(a) { return a !== null; }).length;
+  const secDone = Object.keys(APP_STATE.visitedSections).length;
+  const pct = Math.min(100, Math.round(((secDone / 7) * 40) + ((prepDone / 8) * 30) + ((quizDone / 5) * 30)));
+
+  const fill = document.getElementById('overall-progress-fill');
+  const lbl = document.getElementById('overall-progress-pct');
+  if (fill) fill.style.width = `${pct}%`;
+  if (lbl) lbl.textContent = `${pct}%`;
+}
+
+function initScrollSpy() {
+  const sections = document.querySelectorAll('section[id]');
+  if (!('IntersectionObserver' in window) || !sections.length) return;
+  const obs = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        APP_STATE.visitedSections[id] = true;
+        document.querySelectorAll('#nav-links .nav-pill').forEach(function(pill) {
+          pill.classList.toggle('active', pill.getAttribute('data-section') === id);
+        });
+        updateOverallProgress();
+      }
+    });
+  }, { threshold: 0.25 });
+  sections.forEach(function(sec) { obs.observe(sec); });
+}
+
+/* ==========================================================================
+   SECTION 1: CYCLE STEPPER
+   ========================================================================== */
+function selectCycleStep(idx) {
+  APP_STATE.cycleStep = idx;
+  const btns = document.querySelectorAll('#cycle-track .cycle-step-btn');
+  btns.forEach(function(b, i) { b.classList.toggle('active', i === idx); });
+  renderCycleDetail();
+  saveAppState();
+}
+
+function renderCycleDetail() {
+  const panel = document.getElementById('cycle-detail-panel');
+  const badge = document.getElementById('cycle-step-badge');
+  if (!panel) return;
+  const item = CYCLE_DATA[APP_STATE.cycleStep][APP_STATE.lang];
+  if (badge) badge.textContent = `${APP_STATE.cycleStep + 1} / 5`;
+
+  const lis = item.bullets.map(function(b) {
+    return `<li style="margin-bottom:4px;">${b}</li>`;
+  }).join('');
+
+  panel.innerHTML = `
+    <div style="display:grid;gap:6px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <h3>${item.title}</h3>
+        <span class="status-badge status-info">${item.summary}</span>
+      </div>
+      <ul style="margin:4px 0 0;padding-left:18px;color:var(--on-surface-secondary);">${lis}</ul>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   SECTION 2: SURFACE PREP CHECKLIST, GRIT ADVISOR & FLIPCARDS
+   ========================================================================== */
+function renderPrepChecklist() {
+  const wrap = document.getElementById('prep-checklist');
+  const badge = document.getElementById('prep-score-badge');
+  const fill = document.getElementById('prep-progress-fill');
+  if (!wrap) return;
+
+  const done = APP_STATE.prepChecked.filter(Boolean).length;
+  if (badge) {
+    badge.textContent = `${done} / 8`;
+    badge.className = `status-badge ${done === 8 ? 'status-ok' : done >= 4 ? 'status-info' : 'status-warn'}`;
+  }
+  if (fill) {
+    fill.style.width = `${(done / 8) * 100}%`;
+    fill.style.background = done === 8 ? 'var(--positive)' : 'var(--primary)';
+  }
+
+  wrap.innerHTML = PREP_STEPS.map(function(step, i) {
+    const s = step[APP_STATE.lang];
+    const isChecked = APP_STATE.prepChecked[i];
+    return `
+      <button type="button" class="check-item ${isChecked ? 'checked' : ''}" onclick="togglePrepStep(${i})">
+        <span class="check-box" aria-hidden="true">
+          ${isChecked ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+        </span>
+        <span style="display:grid;gap:2px;">
+          <span class="check-title" style="font-weight:600;font-size:0.8125rem;">${s.t}</span>
+          <span style="font-size:0.75rem;color:var(--on-surface-secondary);">${s.d}</span>
+        </span>
+      </button>
+    `;
+  }).join('');
+}
+
+function togglePrepStep(idx) {
+  APP_STATE.prepChecked[idx] = !APP_STATE.prepChecked[idx];
+  renderPrepChecklist();
+  updateOverallProgress();
+  saveAppState();
+}
+
+function toggleAllPrep(val) {
+  APP_STATE.prepChecked = APP_STATE.prepChecked.map(function() { return !!val; });
+  renderPrepChecklist();
+  updateOverallProgress();
+  saveAppState();
+}
+
+function updateGritAdvisor() {
+  const subEl = document.getElementById('substrate-select');
+  const condEl = document.getElementById('condition-select');
+  const box = document.getElementById('grit-result-box');
+  if (!subEl || !condEl || !box) return;
+
+  const sub = subEl.value;
+  const cond = condEl.value;
+  const rules = {
+    steel: {
+      rough: {
+        grit: `P80 → P180 → P320`,
+        vi: { tool: `Máy chà nhám quỹ đạo + giấy nhám P80–P180 hạ gỉ, hoàn thiện P320.`, solv: `Lau sạch bằng Acetone / chất tẩy dầu 2 lần trước khi sơn lót chống gỉ.` },
+        en: { tool: `Orbital sander P80–P180 to strip rust/scale, finish with P320.`, solv: `Two-cloth Acetone degrease before applying epoxy/etch primer.` }
+      },
+      moderate: {
+        grit: `P240 → P320`,
+        vi: { tool: `Chà nhám khô tạo chân bám đồng đều bằng P240–P320.`, solv: `Quét bụi mềm và lau dung môi tẩy dầu trước khi sơn lót.` },
+        en: { tool: `Dry sand with P240–P320 to build uniform mechanical anchor.`, solv: `Soft brush dust and final solvent wipe before priming.` }
+      }
+    },
+    oldpaint: {
+      rough: {
+        grit: `P120 → P240 → P400`,
+        vi: { tool: `Bóc mép sơn bong tróc bằng P120, vuốt mí phẳng bằng P240–P400.`, solv: `Dùng dung môi tẩy sáp/dầu chuyên dụng (tránh làm chảy sơn cũ).` },
+        en: { tool: `Strip peeling edges with P120, feather edges smoothly with P240–P400.`, solv: `Use wax-and-grease remover compatible with existing paint.` }
+      },
+      moderate: {
+        grit: `P400 → P600 (Khô) / P800 (Ướt)`,
+        vi: { tool: `Xước mờ tạo bám đều trên lớp sơn cũ còn tốt trước khi phun phủ.`, solv: `Lau sạch bụi và kiểm tra bề mặt không còn vết bóng trơn.` },
+        en: { tool: `Scuff-sand sound old finish uniformly to remove gloss before topcoat.`, solv: `Clean dust thoroughly and ensure zero shiny patches remain.` }
+      }
+    },
+    filler: {
+      rough: {
+        grit: `P120 → P220 → P320`,
+        vi: { tool: `Dùng khối chà phẳng (sanding block) san phẳng bả khô theo từng cấp nhám.`, solv: `Không rửa nước trực tiếp lên bả polyester; chỉ quét bụi và lau dung môi nhẹ.` },
+        en: { tool: `Block-sand cured filler flat step-by-step.`, solv: `Never wet-sand porous polyester filler; dry-brush and light-wipe only.` }
+      },
+      moderate: {
+        grit: `P240 → P400`,
+        vi: { tool: `Chà mịn hoàn thiện sau trám khe, kiểm tra bằng tay không còn gờ chuyển tiếp.`, solv: `Quét sạch bụi bằng chổi mềm và phủ sơn lót điền đầy.` },
+        en: { tool: `Finish-sand feathered edges smoothly with no tactile step.`, solv: `Soft-brush dust thoroughly and seal with primer-surfacer.` }
+      }
+    },
+    plastic: {
+      rough: {
+        grit: `P320 → P400`,
+        vi: { tool: `Chà nhẹ bằng nhám mịn hoặc miếng chà xước xám (scuff pad) tránh xù lông nhựa.`, solv: `Lau bằng chất tẩy chống tĩnh điện chuyên cho nhựa và phun lót bám nhựa.` },
+        en: { tool: `Light abrasion with P320–P400 or fine scuff pad to avoid fuzzing plastic.`, solv: `Clean with anti-static plastic prep cleaner and apply adhesion promoter.` }
+      },
+      moderate: {
+        grit: `P500 → P600`,
+        vi: { tool: `Tạo độ nhám siêu mịn đồng nhất trước lớp lót dẻo.`, solv: `Lau sạch bụi và không dùng acetone mạnh trên nhựa nhạy dung môi.` },
+        en: { tool: `Uniform fine scuff before flexible primer.`, solv: `Avoid harsh acetone on solvent-sensitive plastics; use dedicated prep wipe.` }
+      }
+    }
+  };
+
+  const r = rules[sub][cond];
+  const txt = r[APP_STATE.lang];
+  box.innerHTML = `
+    <div style="display:grid;gap:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span class="micro-label">${getText('CẤP NHÁM ĐỀ XUẤT', 'RECOMMENDED GRIT SEQUENCE')}</span>
+        <span class="status-badge status-info">${r.grit}</span>
+      </div>
+      <p style="font-size:0.8125rem;color:var(--on-surface);"><strong>${getText('Thao tác:', 'Procedure:')}</strong> ${txt.tool}</p>
+      <p style="font-size:0.8125rem;color:var(--on-surface-secondary);"><strong>${getText('Làm sạch:', 'Solvent & Clean:')}</strong> ${txt.solv}</p>
+    </div>
+  `;
+}
+
+function renderFlipcards() {
+  const wrap = document.getElementById('prep-flipcards');
+  if (!wrap) return;
+  wrap.innerHTML = FLIPCARDS_DATA.map(function(card, idx) {
+    const c = card[APP_STATE.lang];
+    const flipped = APP_STATE.flippedCards[idx] ? 'flipped' : '';
+    return `
+      <div class="flipcard ${flipped}" tabindex="0" role="button" aria-pressed="${APP_STATE.flippedCards[idx]}" onclick="toggleFlipcard(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFlipcard(${idx});}">
+        <div class="flipcard-inner">
+          <div class="flip-face">
+            <span class="micro-label">${c.tag}</span>
+            <h3 style="font-size:0.95rem;">${c.front}</h3>
+            <span style="font-size:0.75rem;color:var(--primary);font-weight:600;">${c.hint} &rarr;</span>
+          </div>
+          <div class="flip-face flip-back">
+            <span class="micro-label" style="color:var(--primary);">${c.backTitle}</span>
+            <p style="font-size:0.78rem;color:var(--on-surface);line-height:1.45;">${c.backBody}</p>
+            <span class="micro-label" style="color:var(--primary);">${getText('NHẤP ĐỂ LẬT LẠI', 'CLICK TO FLIP BACK')}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleFlipcard(idx) {
+  APP_STATE.flippedCards[idx] = !APP_STATE.flippedCards[idx];
+  renderFlipcards();
+}
+
+/* ==========================================================================
+   SECTION 3: VISCOSITY CUP SIMULATOR & CHART
+   ========================================================================== */
+function calcEffluxSeconds(thinnerPct, tempC) {
+  // Exponential thinning model anchored around 15% thinner @ 25C = ~18.8s DIN 4
+  const base = 36 * Math.exp(-0.043 * thinnerPct);
+  const tempFactor = 1 - ((tempC - 25) * 0.018);
+  return Math.max(9.5, Math.min(48, base * tempFactor));
+}
+
+function presetViscosityOptimal() {
+  const st = document.getElementById('slider-thinner');
+  const sp = document.getElementById('slider-temp');
+  if (st) st.value = 15;
+  if (sp) sp.value = 25;
+  updateViscositySim();
+}
+
+function updateViscositySim() {
+  const st = document.getElementById('slider-thinner');
+  const sp = document.getElementById('slider-temp');
+  if (!st || !sp) return;
+
+  APP_STATE.thinner = parseFloat(st.value);
+  APP_STATE.temp = parseFloat(sp.value);
+
+  const vt = document.getElementById('val-thinner');
+  const vtp = document.getElementById('val-temp');
+  if (vt) vt.textContent = `${APP_STATE.thinner}%`;
+  if (vtp) vtp.textContent = `${APP_STATE.temp}°C`;
+
+  const sec = calcEffluxSeconds(APP_STATE.thinner, APP_STATE.temp);
+  const secStr = sec.toFixed(1);
+  const badge = document.getElementById('visc-status-badge');
+  const diag = document.getElementById('visc-diagnosis');
+
+  let state = 'ok';
+  let statusTxt = '';
+  let diagHtml = '';
+
+  if (sec > 22.0) {
+    state = 'warn';
+    statusTxt = getText(`${secStr} s — Quá đặc`, `${secStr} s — Too Thick`);
+    diagHtml = getText(
+      `<strong>Nguy cơ da cam & tắc béc:</strong> Sơn chảy chậm (${secStr}s > 22s). Cần khuấy thêm dung môi theo từng bước 2–3% để đạt vùng chuẩn 16–22s.`,
+      `<strong>Orange peel & clogging risk:</strong> Slow efflux (${secStr}s > 22s). Stir in 2–3% additional thinner increments until reaching 16–22s.`
+    );
+  } else if (sec < 16.0) {
+    state = 'err';
+    statusTxt = getText(`${secStr} s — Quá loãng`, `${secStr} s — Too Thin`);
+    diagHtml = getText(
+      `<strong>Nguy cơ chảy sơn & kém che phủ:</strong> Sơn chảy quá nhanh (${secStr}s < 16s). Độ bền màng giảm và dễ chảy giọt trên mặt đứng.`,
+      `<strong>Sagging & low hiding risk:</strong> Fast efflux (${secStr}s < 16s). Over-dilution weakens film build and causes runs on vertical surfaces.`
+    );
+  } else {
+    state = 'ok';
+    statusTxt = getText(`${secStr} s — Đạt chuẩn`, `${secStr} s — Optimal`);
+    diagHtml = getText(
+      `<strong>Độ nhớt tối ưu (${secStr}s):</strong> Sơn xé tơi mịn ở áp suất HVLP chuẩn, dàn phẳng đều mà không bị chảy giọt.`,
+      `<strong>Optimal viscosity (${secStr}s):</strong> Atomizes cleanly at standard HVLP pressure and levels evenly without sagging.`
+    );
+  }
+
+  if (badge) {
+    badge.textContent = statusTxt;
+    badge.className = `status-badge ${state === 'ok' ? 'status-ok' : state === 'warn' ? 'status-warn' : 'status-err'}`;
+  }
+  if (diag) diag.innerHTML = diagHtml;
+
+  renderViscosityCupSVG(sec, state);
+  renderViscosityChartSVG();
+  saveAppState();
+}
+
+function renderViscosityCupSVG(sec, state) {
+  const svg = document.getElementById('visc-cup-svg');
+  if (!svg) return;
+  const streamWidth = Math.max(2.5, Math.min(10, 14 - sec * 0.3));
+  const streamColor = state === 'ok' ? 'var(--data-1)' : state === 'warn' ? 'var(--warning)' : 'var(--error)';
+  const breakY = state === 'warn' ? 132 : 168;
+
+  svg.innerHTML = `
+    <rect x="0" y="0" width="460" height="190" fill="var(--surface-canvas)"/>
+    <!-- Cup Stand & Cup -->
+    <line x1="55" y1="20" x2="55" y2="174" stroke="var(--on-surface-muted)" stroke-width="4" stroke-linecap="round"/>
+    <line x1="55" y1="54" x2="115" y2="54" stroke="var(--on-surface-muted)" stroke-width="3"/>
+    <path d="M110 34 L170 34 L165 80 L146 95 L134 95 L115 80 Z" fill="var(--metal-base)" stroke="var(--primary)" stroke-width="2"/>
+    <rect x="116" y="42" width="48" height="32" rx="3" fill="var(--data-1)" opacity="0.28"/>
+    <!-- Paint Stream -->
+    <line x1="140" y1="95" x2="140" y2="${breakY}" stroke="${streamColor}" stroke-width="${streamWidth}" stroke-linecap="round"/>
+    ${state === 'warn' ? `<circle cx="140" cy="148" r="4" fill="${streamColor}"/><circle cx="140" cy="165" r="3" fill="${streamColor}"/>` : ''}
+    <!-- Beaker -->
+    <path d="M112 135 L112 174 L168 174 L168 135" fill="none" stroke="var(--on-surface-muted)" stroke-width="2"/>
+    <rect x="114" y="156" width="52" height="16" fill="${streamColor}" opacity="0.25"/>
+    <!-- Digital Stopwatch & Scale -->
+    <rect x="215" y="24" width="220" height="142" rx="14" fill="var(--surface-nested-strong)" stroke="var(--border-hairline)"/>
+    <text x="235" y="48" font-size="10" font-family="var(--font-label)" font-weight="600" fill="var(--on-surface-muted)">DIN 4 EFFLUX READOUT</text>
+    <text x="235" y="92" font-size="34" font-family="var(--font-mono)" font-weight="700" fill="var(--primary)">${sec.toFixed(1)} s</text>
+    <text x="235" y="118" font-size="11" font-family="var(--font-body)" fill="var(--on-surface-secondary)">${getText('Dải mục tiêu: 16.0 – 22.0 giây', 'Target window: 16.0 – 22.0 sec')}</text>
+    <!-- Mini Target Gauge Bar -->
+    <rect x="235" y="134" width="180" height="10" rx="5" fill="var(--surface-track)"/>
+    <rect x="285" y="134" width="55" height="10" fill="var(--positive-soft)" stroke="var(--positive)" stroke-width="1"/>
+    <circle cx="${Math.max(240, Math.min(410, 235 + ((sec - 10) / 30) * 180))}" cy="139" r="6" fill="${streamColor}" stroke="var(--on-primary)" stroke-width="2"/>
+  `;
+}
+
+function renderViscosityChartSVG() {
+  const svg = document.getElementById('visc-chart-svg');
+  if (!svg) return;
+  const padL = 44, padR = 16, padT = 18, padB = 34;
+  const W = 420 - padL - padR;
+  const H = 245 - padT - padB;
+
+  function xPos(pct) { return padL + (pct / 35) * W; }
+  function yPos(sec) { return padT + H - ((Math.min(42, Math.max(8, sec)) - 8) / 34) * H; }
+
+  const temps = [
+    { t: 15, color: 'var(--data-3)' },
+    { t: 25, color: 'var(--data-1)' },
+    { t: 35, color: 'var(--data-2)' }
+  ];
+
+  const paths = temps.map(function(series) {
+    let d = '';
+    for (let p = 0; p <= 35; p += 5) {
+      const y = yPos(calcEffluxSeconds(p, series.t));
+      d += (p === 0 ? 'M' : 'L') + `${xPos(p).toFixed(1)},${y.toFixed(1)} `;
+    }
+    return `<path d="${d}" fill="none" stroke="${series.color}" stroke-width="2.5" stroke-linecap="round"/>`;
+  }).join('');
+
+  const curSec = calcEffluxSeconds(APP_STATE.thinner, APP_STATE.temp);
+  const cx = xPos(APP_STATE.thinner).toFixed(1);
+  const cy = yPos(curSec).toFixed(1);
+
+  const yBandTop = yPos(22).toFixed(1);
+  const yBandH = (yPos(16) - yPos(22)).toFixed(1);
+
+  let gridLines = '';
+  [10, 16, 22, 30, 40].forEach(function(val) {
+    const yy = yPos(val).toFixed(1);
+    gridLines += `<line x1="${padL}" y1="${yy}" x2="${420 - padR}" y2="${yy}" stroke="var(--border-hairline)" stroke-dasharray="3 3"/>`;
+    gridLines += `<text x="${padL - 8}" y="${parseFloat(yy) + 3}" font-size="10" font-family="var(--font-mono)" fill="var(--on-surface-muted)" text-anchor="end">${val}s</text>`;
+  });
+
+  let xLabels = '';
+  [0, 10, 15, 25, 35].forEach(function(val) {
+    const xx = xPos(val).toFixed(1);
+    xLabels += `<text x="${xx}" y="${245 - 10}" font-size="10" font-family="var(--font-mono)" fill="var(--on-surface-muted)" text-anchor="middle">${val}%</text>`;
+  });
+
+  svg.innerHTML = `
+    <rect x="0" y="0" width="420" height="245" rx="12" fill="var(--surface-canvas)"/>
+    <rect x="${padL}" y="${yBandTop}" width="${W}" height="${yBandH}" fill="var(--positive-soft)"/>
+    ${gridLines}
+    ${xLabels}
+    ${paths}
+    <line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + H}" stroke="var(--primary)" stroke-dasharray="3 3" stroke-width="1"/>
+    <circle cx="${cx}" cy="${cy}" r="6" fill="var(--primary)" stroke="var(--on-primary)" stroke-width="2"/>
+    <text x="${Math.min(340, parseFloat(cx) + 10)}" y="${Math.max(28, parseFloat(cy) - 8)}" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--primary)">${curSec.toFixed(1)}s</text>
+  `;
+}
+
+/* ==========================================================================
+   SECTION 4: SPRAY GUN FAN PATTERN SIMULATOR & ANATOMY
+   ========================================================================== */
+function setFanPreset(preset) {
+  const sp = document.getElementById('slider-pressure');
+  const sf = document.getElementById('slider-fluid');
+  const sfn = document.getElementById('slider-fan');
+  const chk = document.getElementById('chk-dirty-cap');
+  if (!sp || !sf || !sfn || !chk) return;
+
+  if (preset === 'optimal') {
+    sp.value = 2.0; sf.value = 65; sfn.value = 75; chk.checked = false;
+  } else if (preset === 'split') {
+    sp.value = 3.2; sf.value = 35; sfn.value = 95; chk.checked = false;
+  } else if (preset === 'clog') {
+    sp.value = 2.0; sf.value = 65; sfn.value = 75; chk.checked = true;
+  }
+  updateFanSimulator();
+}
+
+function updateFanSimulator() {
+  const sp = document.getElementById('slider-pressure');
+  const sf = document.getElementById('slider-fluid');
+  const sfn = document.getElementById('slider-fan');
+  const chk = document.getElementById('chk-dirty-cap');
+  if (!sp || !sf || !sfn || !chk) return;
+
+  APP_STATE.pressure = parseFloat(sp.value);
+  APP_STATE.fluid = parseFloat(sf.value);
+  APP_STATE.fan = parseFloat(sfn.value);
+  APP_STATE.dirtyCap = chk.checked;
+
+  const vp = document.getElementById('val-pressure');
+  const vf = document.getElementById('val-fluid');
+  const vfn = document.getElementById('val-fan');
+  if (vp) vp.textContent = `${APP_STATE.pressure.toFixed(1)} bar`;
+  if (vf) vf.textContent = `${APP_STATE.fluid}%`;
+  if (vfn) vfn.textContent = `${APP_STATE.fan}%`;
+
+  // Compute atomization & efficiency metrics
+  const dropletUm = Math.round(Math.max(14, Math.min(68, 48 - APP_STATE.pressure * 11 + APP_STATE.fluid * 0.14)));
+  const transferEff = Math.round(Math.max(38, Math.min(76, 78 - Math.max(0, APP_STATE.pressure - 2.0) * 16 - (APP_STATE.fan > 85 ? 5 : 0))));
+  const atomEl = document.getElementById('atomization-readout');
+  if (atomEl) {
+    atomEl.textContent = `${getText('Kích thước hạt', 'Droplet')}: ${dropletUm} µm | ${getText('Hiệu suất bám', 'Transfer Eff')}: ${transferEff}%`;
+  }
+
+  // Classify pattern shape
+  const splitIndex = (APP_STATE.pressure * 22 + APP_STATE.fan * 0.55) - APP_STATE.fluid;
+  const badge = document.getElementById('fan-status-badge');
+  const diag = document.getElementById('fan-diagnosis');
+
+  let kind = 'oval';
+  if (APP_STATE.dirtyCap) {
+    kind = 'skewed';
+  } else if (splitIndex > 48) {
+    kind = 'split';
+  } else if (APP_STATE.pressure < 1.4 || splitIndex < -8) {
+    kind = 'heavy_center';
+  } else if (APP_STATE.fan < 30) {
+    kind = 'spot';
+  }
+
+  if (badge && diag) {
+    if (kind === 'oval') {
+      badge.textContent = getText('Oval chuẩn', 'Balanced Oval');
+      badge.className = 'status-badge status-ok';
+      diag.innerHTML = getText(
+        `<strong>Tia phun thử đạt chuẩn:</strong> Hình Oval đối xứng, mật độ hạt sơn đồng đều từ tâm ra hai đầu. Sẵn sàng phun lên vật liệu.`,
+        `<strong>Optimal test pattern:</strong> Symmetrical oval fan with uniform droplet distribution from core to tips. Ready for production passes.`
+      );
+    } else if (kind === 'skewed') {
+      badge.textContent = getText('Lệch tia (Bẩn nắp khí)', 'Skewed (Dirty Cap)');
+      badge.className = 'status-badge status-err';
+      diag.innerHTML = getText(
+        `<strong>Chẩn đoán lệch tia:</strong> Một lỗ tai khí trên Air Cap bị nghẹt sơn khô khiến vệt phun cong lệch về một bên. Ngâm rửa nắp khí bằng dung môi sạch.`,
+        `<strong>Skewed fan diagnosis:</strong> Dried paint restricts one air-cap horn port, bending the fan to one side. Soak and soft-brush the air cap in clean solvent.`
+      );
+    } else if (kind === 'split') {
+      badge.textContent = getText('Tách tia (Hình đậu phộng)', 'Split Peanut Pattern');
+      badge.className = 'status-badge status-err';
+      diag.innerHTML = getText(
+        `<strong>Chẩn đoán tách 2 đầu:</strong> Áp suất khí hoặc độ xòe quá lớn so với lưu lượng sơn. Giảm áp suất khí xuống ~2.0 bar, mở thêm van sơn hoặc thu hẹp nhẹ van xòe.`,
+        `<strong>Split pattern diagnosis:</strong> Atomizing/fan air overwhelms fluid delivery. Lower pressure near 2.0 bar, open fluid knob, or slightly narrow fan valve.`
+      );
+    } else if (kind === 'heavy_center') {
+      badge.textContent = getText('Tụ tâm (Xì gà / Hạt to)', 'Heavy Center');
+      badge.className = 'status-badge status-warn';
+      diag.innerHTML = getText(
+        `<strong>Chẩn đoán tụ tâm:</strong> Áp suất khí thấp (${APP_STATE.pressure.toFixed(1)} bar) hoặc lưu lượng sơn quá lớn làm hạt sơn xé không tơi, dễ gây da cam và chảy tâm.`,
+        `<strong>Heavy-center diagnosis:</strong> Low air pressure (${APP_STATE.pressure.toFixed(1)} bar) or excessive fluid prevents full atomization, risking orange peel and center runs.`
+      );
+    } else {
+      badge.textContent = getText('Tia tròn hẹp (Spot)', 'Narrow Spot Fan');
+      badge.className = 'status-badge status-info';
+      diag.innerHTML = getText(
+        `<strong>Chế độ tia tròn hẹp:</strong> Phù hợp dặm chi tiết nhỏ hoặc góc khuất; nếu phun mảng phẳng lớn hãy mở rộng van xòe lên 70–85%.`,
+        `<strong>Spot mode:</strong> Ideal for narrow edges or touch-ups; open fan valve to 70–85% before spraying broad flat panels.`
+      );
+    }
+  }
+
+  drawFanCanvas(kind);
+  saveAppState();
+}
+
+function drawFanCanvas(kind) {
+  const canvas = document.getElementById('fan-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const cPrimary = getCssVar('--primary');
+  const cData1 = getCssVar('--data-1');
+  const cMuted = getCssVar('--on-surface-muted');
+  const cBorder = getCssVar('--border-hairline');
+
+  // Test cardboard paper background
+  ctx.fillStyle = getCssVar('--surface-nested-strong');
+  ctx.fillRect(30, 18, W - 60, H - 36);
+  ctx.strokeStyle = cBorder;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(30, 18, W - 60, H - 36);
+
+  // Center crosshair
+  ctx.strokeStyle = cBorder;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(W / 2, 24); ctx.lineTo(W / 2, H - 24);
+  ctx.moveTo(40, H / 2); ctx.lineTo(W - 40, H / 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Draw simulated spray deposit dots / lobes vertically
+  const fanHeight = 28 + (APP_STATE.fan / 100) * 68; // half-height
+  const centerX = W / 2;
+  const centerY = H / 2;
+
+  const numPts = 420;
+  for (let i = 0; i < numPts; i++) {
+    // deterministic pseudo-random scatter for crisp non-flickering render
+    const s1 = Math.sin(i * 12.9898) * 43758.5453;
+    const r1 = s1 - Math.floor(s1);
+    const s2 = Math.sin(i * 78.233) * 43758.5453;
+    const r2 = s2 - Math.floor(s2);
+
+    let yNorm = (r1 * 2 - 1); // -1 to 1
+    let xSpread = 22 + (1 - yNorm * yNorm) * 28;
+    let xOffset = 0;
+
+    if (kind === 'split') {
+      // Pinched waist in middle, swollen top and bottom
+      xSpread = 12 + Math.abs(yNorm) * 32;
+      if (Math.abs(yNorm) < 0.25 && r2 > 0.35) continue;
+    } else if (kind === 'heavy_center') {
+      yNorm = yNorm * 0.65;
+      xSpread = 16 + (1 - yNorm * yNorm) * 36;
+    } else if (kind === 'skewed') {
+      xOffset = (yNorm < 0 ? -1 : 1) * Math.abs(yNorm) * 28 + 18;
+      xSpread = 18 + (1 - Math.abs(yNorm)) * 20;
+    } else if (kind === 'spot') {
+      xSpread = 26 * Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
+    }
+
+    const px = centerX + xOffset + (r2 * 2 - 1) * xSpread;
+    const py = centerY + yNorm * fanHeight;
+    const radius = kind === 'heavy_center' ? 2.6 + r2 * 2.4 : 1.5 + r2 * 1.8;
+
+    ctx.beginPath();
+    ctx.arc(px, py, radius, 0, Math.PI * 2);
+    ctx.fillStyle = r2 > 0.35 ? cData1 : cPrimary;
+    ctx.globalAlpha = kind === 'heavy_center' ? 0.55 : 0.42;
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Profile distribution graph on the right side
+  const gx = W - 135;
+  ctx.fillStyle = cMuted;
+  ctx.font = '600 10px Inter, sans-serif';
+  ctx.fillText(getText('PHÂN BỐ ĐỘ DÀY', 'FILM PROFILE'), gx, 36);
+
+  ctx.strokeStyle = cPrimary;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let py = centerY - fanHeight; py <= centerY + fanHeight; py += 3) {
+    const yn = (py - centerY) / fanHeight;
+    let thickness = Math.max(0, 1 - Math.pow(Math.abs(yn), 2.4));
+    if (kind === 'split') thickness = 0.22 + 0.78 * Math.pow(Math.abs(yn), 1.4) * (1 - Math.pow(Math.abs(yn), 6));
+    if (kind === 'heavy_center') thickness = Math.exp(-yn * yn * 4.5);
+    const px = gx + thickness * 72;
+    if (py === centerY - fanHeight) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+}
+
+function selectGunPart(idx) {
+  APP_STATE.gunPart = idx;
+  const tabs = document.querySelectorAll('#gun-part-tabs .pill-tab');
+  tabs.forEach(function(t, i) { t.classList.toggle('active', i === idx); });
+  renderGunPartDetail();
+  saveAppState();
+}
+
+function renderGunPartDetail() {
+  const box = document.getElementById('gun-part-detail');
+  if (!box) return;
+  const p = GUN_PARTS_DATA[APP_STATE.gunPart][APP_STATE.lang];
+  box.innerHTML = `
+    <div style="display:grid;gap:6px;">
+      <h4 style="font-size:0.9rem;color:var(--primary);">${p.title}</h4>
+      <p style="font-size:0.8125rem;">${p.body}</p>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   SECTION 5: APPLICATION METHODOLOGY SIMULATOR & COAT COMPARISON
+   ========================================================================== */
+function applyOptimalTechnique() {
+  const sd = document.getElementById('slider-dist');
+  const sa = document.getElementById('slider-angle');
+  const ss = document.getElementById('slider-speed');
+  const so = document.getElementById('slider-overlap');
+  if (sd) sd.value = 18;
+  if (sa) sa.value = 90;
+  if (ss) ss.value = 35;
+  if (so) so.value = 50;
+  updateTechniqueSim();
+}
+
+function togglePassAnimation() {
+  animActive = !animActive;
+  const btn = document.getElementById('btn-animate-pass');
+  if (btn) btn.textContent = animActive ? I18N[APP_STATE.lang].btn_anim_stop : I18N[APP_STATE.lang].btn_anim_pass;
+  if (animActive) {
+    runTechniqueLoop();
+  } else {
+    cancelAnimationFrame(animFrameId);
+    drawTechniqueCanvas(0.5);
+  }
+}
+
+function runTechniqueLoop() {
+  if (!animActive) return;
+  animProgress = (animProgress + 0.0065) % 1;
+  drawTechniqueCanvas(animProgress);
+  animFrameId = requestAnimationFrame(runTechniqueLoop);
+}
+
+function updateTechniqueSim() {
+  const sd = document.getElementById('slider-dist');
+  const sa = document.getElementById('slider-angle');
+  const ss = document.getElementById('slider-speed');
+  const so = document.getElementById('slider-overlap');
+  if (!sd || !sa || !ss || !so) return;
+
+  APP_STATE.dist = parseInt(sd.value, 10);
+  APP_STATE.angle = parseInt(sa.value, 10);
+  APP_STATE.speed = parseInt(ss.value, 10);
+  APP_STATE.overlap = parseInt(so.value, 10);
+
+  const vd = document.getElementById('val-dist');
+  const va = document.getElementById('val-angle');
+  const vs = document.getElementById('val-speed');
+  const vo = document.getElementById('val-overlap');
+  if (vd) vd.textContent = `${APP_STATE.dist} cm`;
+  if (va) va.textContent = `${APP_STATE.angle}°`;
+  if (vs) vs.textContent = `${APP_STATE.speed} cm/s`;
+  if (vo) vo.textContent = `${APP_STATE.overlap}%`;
+
+  // Compute uniformity score
+  const distErr = APP_STATE.dist < 15 ? (15 - APP_STATE.dist) * 4 : APP_STATE.dist > 20 ? (APP_STATE.dist - 20) * 3.5 : 0;
+  const angErr = Math.abs(90 - APP_STATE.angle) * 1.4;
+  const spdErr = APP_STATE.speed < 25 ? (25 - APP_STATE.speed) * 1.6 : APP_STATE.speed > 45 ? (APP_STATE.speed - 45) * 1.5 : 0;
+  const ovlErr = Math.abs(50 - APP_STATE.overlap) * 0.9;
+  const score = Math.max(18, Math.round(100 - distErr - angErr - spdErr - ovlErr));
+
+  const badge = document.getElementById('tech-status-badge');
+  const diag = document.getElementById('tech-diagnosis');
+
+  if (badge) {
+    badge.textContent = `${getText('Độ đồng đều', 'Uniformity')}: ${score}%`;
+    badge.className = `status-badge ${score >= 85 ? 'status-ok' : score >= 60 ? 'status-warn' : 'status-err'}`;
+  }
+
+  if (diag) {
+    const warnings = [];
+    if (APP_STATE.dist < 15) warnings.push(getText(`Khoảng cách quá gần (${APP_STATE.dist} cm < 15 cm): sơn dồn ướt, nguy cơ chảy giọt cao.`, `Distance too close (${APP_STATE.dist} cm < 15 cm): excessive wet load, high sag risk.`));
+    if (APP_STATE.dist > 20) warnings.push(getText(`Khoảng cách quá xa (${APP_STATE.dist} cm > 20 cm): hạt sơn bay khô giữa chừng gây nhám mờ (dry spray).`, `Distance too far (${APP_STATE.dist} cm > 20 cm): mid-air drying causes rough dry spray.`));
+    if (Math.abs(90 - APP_STATE.angle) > 5) warnings.push(getText(`Góc phun lệch ${APP_STATE.angle}° so với chuẩn 90°: một phía màng sơn dày ướt, phía còn lại bị phun khô.`, `Gun tilted at ${APP_STATE.angle}° instead of 90°: uneven coat—wet edge on one side, dry spray on the other.`));
+    if (APP_STATE.speed < 25) warnings.push(getText(`Tốc độ tay quá chậm (${APP_STATE.speed} cm/s): tích tụ sơn quá dày gây chảy sơn.`, `Hand speed too slow (${APP_STATE.speed} cm/s): over-application causes runs.`));
+    if (APP_STATE.speed > 45) warnings.push(getText(`Tốc độ tay quá nhanh (${APP_STATE.speed} cm/s): màng sơn mỏng thiếu độ phủ và dễ sọc vằn.`, `Hand speed too fast (${APP_STATE.speed} cm/s): starved film and striping.`));
+    if (Math.abs(50 - APP_STATE.overlap) > 10) warnings.push(getText(`Độ chồng lớp ${APP_STATE.overlap}% lệch chuẩn 50%: dễ tạo vệt sọc đậm nhạt giữa các đường phun.`, `Overlap at ${APP_STATE.overlap}% deviates from 50%: causes visible striping between passes.`));
+
+    if (warnings.length === 0) {
+      diag.innerHTML = getText(
+        `<strong>Thông số thao tác chuẩn xác:</strong> Khoảng cách 15–20 cm, góc 90°, tốc độ đều tay và chồng lớp 50% tạo màng sơn phẳng mịn đồng nhất.`,
+        `<strong>Optimal application parameters:</strong> 15–20 cm distance, 90° perpendicular angle, steady speed, and 50% overlap produce a smooth, uniform coat.`
+      );
+    } else {
+      diag.innerHTML = `<strong>${getText('Cảnh báo kỹ thuật:', 'Technical alert:')}</strong> ` + warnings.join(' ');
+    }
+  }
+
+  if (!animActive) drawTechniqueCanvas(0.5);
+  saveAppState();
+}
+
+function drawTechniqueCanvas(progress) {
+  const canvas = document.getElementById('tech-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const cPrimary = getCssVar('--primary');
+  const cData1 = getCssVar('--data-1');
+  const cData4 = getCssVar('--data-4');
+  const cPositive = getCssVar('--positive');
+  const cWarn = getCssVar('--warning');
+  const cErr = getCssVar('--error');
+  const cMuted = getCssVar('--on-surface-muted');
+
+  // Substrate base panel at bottom
+  const panelY = H - 52;
+  ctx.fillStyle = getCssVar('--metal-base');
+  ctx.fillRect(60, panelY, W - 120, 18);
+  ctx.strokeStyle = getCssVar('--metal-stroke');
+  ctx.strokeRect(60, panelY, W - 120, 18);
+
+  // Paint Film Build Curve along the panel
+  const gunX = 110 + progress * (W - 220);
+  const distPx = 30 + (APP_STATE.dist / 34) * 105; // visual distance above panel
+  const gunY = panelY - distPx;
+  const rad = ((APP_STATE.angle - 90) * Math.PI) / 180;
+
+  // Cone impact center on panel
+  const hitX = gunX + Math.tan(rad) * distPx;
+  const halfCone = distPx * 0.42;
+
+  // Draw Paint Cone
+  const coneGrad = ctx.createLinearGradient(gunX, gunY, hitX, panelY);
+  coneGrad.addColorStop(0, getCssVar('--paint-core'));
+  coneGrad.addColorStop(1, getCssVar('--paint-mist'));
+  ctx.fillStyle = coneGrad;
+  ctx.beginPath();
+  ctx.moveTo(gunX, gunY);
+  ctx.lineTo(hitX - halfCone, panelY);
+  ctx.lineTo(hitX + halfCone, panelY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Draw Spray Gun body
+  ctx.save();
+  ctx.translate(gunX, gunY);
+  ctx.rotate(rad);
+  ctx.fillStyle = cPrimary;
+  ctx.fillRect(-14, -36, 28, 36);
+  ctx.fillStyle = cData4;
+  ctx.fillRect(-6, -4, 12, 8);
+  ctx.restore();
+
+  // Distance Dimension Line
+  ctx.strokeStyle = cMuted;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(75, gunY);
+  ctx.lineTo(75, panelY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = cPrimary;
+  ctx.font = '700 12px "JetBrains Mono", monospace';
+  ctx.fillText(`${APP_STATE.dist} cm`, 20, (gunY + panelY) / 2);
+
+  // Film thickness profile visualization on panel
+  const thicknessFactor = (20 / Math.max(8, APP_STATE.dist)) * (35 / APP_STATE.speed);
+  const filmColor = thicknessFactor > 1.35 ? cErr : thicknessFactor < 0.72 ? cWarn : cPositive;
+  ctx.fillStyle = filmColor;
+  ctx.beginPath();
+  ctx.moveTo(60, panelY);
+  for (let x = 60; x <= W - 60; x += 6) {
+    const overlapRipple = Math.sin((x / (45 - APP_STATE.overlap * 0.35))) * Math.abs(50 - APP_STATE.overlap) * 0.14;
+    const tiltBias = ((APP_STATE.angle - 90) / 30) * ((x - W / 2) / (W / 2)) * 5;
+    const h = Math.max(2, Math.min(18, 7.5 * thicknessFactor + overlapRipple + tiltBias));
+    ctx.lineTo(x, panelY - h);
+  }
+  ctx.lineTo(W - 60, panelY);
+  ctx.closePath();
+  ctx.globalAlpha = 0.75;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // Footer labels
+  ctx.fillStyle = cMuted;
+  ctx.font = '600 11px Inter, sans-serif';
+  ctx.fillText(getText('BỀ MẶT VẬT LIỆU & MẶT CẮT MÀNG SƠN (µm)', 'SUBSTRATE & WET FILM BUILD CROSS-SECTION (µm)'), 60, H - 14);
+}
+
+function selectCoatMode(mode) {
+  APP_STATE.coatMode = mode;
+  const b1 = document.getElementById('btn-coat-multi');
+  const b2 = document.getElementById('btn-coat-thick');
+  if (b1) b1.classList.toggle('active', mode === 'multi');
+  if (b2) b2.classList.toggle('active', mode === 'thick');
+  renderCoatComparison();
+  saveAppState();
+}
+
+function renderCoatComparison() {
+  const wrap = document.getElementById('coat-comparison-body');
+  if (!wrap) return;
+
+  if (APP_STATE.coatMode === 'multi') {
+    wrap.innerHTML = `
+      <div class="nested-callout" style="border-left-color:var(--positive);">
+        <div style="display:grid;gap:8px;">
+          <span class="status-badge status-ok">${getText('CHUẨN KỸ THUẬT: 2–3 LỚP MỎNG', 'BEST PRACTICE: 2–3 THIN COATS')}</span>
+          <p style="font-size:0.8125rem;">${getText(
+            'Mỗi lượt phun chỉ phủ lớp mỏng ~15–20 µm, sau đó chờ dung môi thoát hơi (flash-off 5–10 phút) cho đến khi mặt sơn se lại trước khi phủ lớp tiếp theo.',
+            'Each coat deposits ~15–20 µm wet film, followed by a 5–10 minute flash-off interval allowing solvents to evaporate cleanly before the next coat.'
+          )}</p>
+          <ul style="margin:0;padding-left:18px;font-size:0.8rem;color:var(--on-surface-secondary);">
+            <li>${getText('Dung môi thoát hết, triệt tiêu lỗi lỗ kim (pinholes).', 'Complete solvent release prevents pinholes / solvent pop.')}</li>
+            <li>${getText('Lực căng bề mặt giữ sơn bám chắc trên vách đứng, không chảy giọt.', 'Surface tension prevents sags on vertical panels.')}</li>
+            <li>${getText('Độ bóng sâu và độ cứng màng sơn đạt tối đa.', 'Maximizes gloss depth and final crosslink hardness.')}</li>
+          </ul>
+        </div>
+      </div>
+      <svg viewBox="0 0 360 150" width="100%" height="150" style="background:var(--surface-canvas);border-radius:var(--radius-input);border:1px solid var(--border-hairline);">
+        <rect x="20" y="112" width="320" height="22" fill="var(--metal-base)" stroke="var(--metal-stroke)"/>
+        <rect x="20" y="96" width="320" height="16" fill="var(--data-4)" opacity="0.45"/>
+        <rect x="20" y="80" width="320" height="16" fill="var(--data-1)" opacity="0.55"/>
+        <rect x="20" y="64" width="320" height="16" fill="var(--primary)" opacity="0.65"/>
+        <text x="30" y="76" font-size="10" font-family="var(--font-mono)" fill="var(--on-primary)">${getText('Lớp 3 (18 µm) - Flash-off', 'Coat 3 (18 µm) - Flash-off')}</text>
+        <text x="30" y="92" font-size="10" font-family="var(--font-mono)" fill="var(--on-primary)">${getText('Lớp 2 (18 µm) - Flash-off', 'Coat 2 (18 µm) - Flash-off')}</text>
+        <text x="30" y="108" font-size="10" font-family="var(--font-mono)" fill="var(--on-surface)">${getText('Lớp 1 (18 µm) - Bám nền', 'Coat 1 (18 µm) - Anchor')}</text>
+        <text x="20" y="34" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--positive-text)">${getText('Tổng độ dày khô: ~54 µm đồng đều, không bọt khí', 'Total Dry Film: ~54 µm uniform, zero trapped solvent')}</text>
+      </svg>
+    `;
+  } else {
+    wrap.innerHTML = `
+      <div class="nested-callout" style="border-left-color:var(--error);">
+        <div style="display:grid;gap:8px;">
+          <span class="status-badge status-err">${getText('RỦI RO CAO: 1 LỚP QUÁ DÀY', 'HIGH RISK: SINGLE HEAVY COAT')}</span>
+          <p style="font-size:0.8125rem;">${getText(
+            'Cố gắng phủ đủ độ dày chỉ trong một lượt duy nhất làm bề mặt ngoài se cứng trước trong khi lớp dung môi bên dưới vẫn còn lỏng.',
+            'Trying to achieve full thickness in one heavy pass causes the outer skin to dry while heavy solvent remains trapped underneath.'
+          )}</p>
+          <ul style="margin:0;padding-left:18px;font-size:0.8rem;color:var(--on-surface-secondary);">
+            <li>${getText('Trọng lực kéo màng sơn nặng chảy thành giọt (Sags/Runs).', 'Gravity pulls heavy wet paint downward into curtains and runs.')}</li>
+            <li>${getText('Dung môi kẹt bên dưới phá vỡ mặt sơn tạo lỗ kim (Pinholes).', 'Trapped solvent bursts through the skin forming pinholes.')}</li>
+            <li>${getText('Thời gian khô lõi kéo dài, dễ in dấu bụi và mềm bề mặt.', 'Prolonged soft core invites dust nibs and poor durability.')}</li>
+          </ul>
+        </div>
+      </div>
+      <svg viewBox="0 0 360 150" width="100%" height="150" style="background:var(--surface-canvas);border-radius:var(--radius-input);border:1px solid var(--border-hairline);">
+        <rect x="20" y="112" width="320" height="22" fill="var(--metal-base)" stroke="var(--metal-stroke)"/>
+        <path d="M20 55 L340 55 L340 112 L290 112 Q280 132 272 112 L20 112 Z" fill="var(--error)" opacity="0.32" stroke="var(--error)" stroke-width="1.5"/>
+        <circle cx="95" cy="92" r="5" fill="var(--on-primary)" stroke="var(--error)"/>
+        <circle cx="155" cy="86" r="6" fill="var(--on-primary)" stroke="var(--error)"/>
+        <circle cx="215" cy="95" r="4" fill="var(--on-primary)" stroke="var(--error)"/>
+        <text x="20" y="34" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--error-text)">${getText('Nhốt dung môi → Lỗ kim & Chảy sơn (60+ µm)', 'Trapped solvent → Pinholes & Sags (60+ µm)')}</text>
+      </svg>
+    `;
+  }
+}
+
+/* ==========================================================================
+   SECTION 6: VISUAL DEFECT GALLERY, INSPECTOR & MATRIX
+   ========================================================================== */
+function getDefectSvgThumb(id) {
+  const base = `<rect x="0" y="64" width="200" height="28" fill="var(--metal-base)"/>`;
+  if (id === 'orange_peel') {
+    return `<svg viewBox="0 0 200 92" width="100%" height="92">${base}<path d="M0 32 Q12 22 25 32 T50 32 T75 32 T100 32 T125 32 T150 32 T175 32 T200 32 L200 64 L0 64 Z" fill="var(--data-2)" opacity="0.65"/></svg>`;
+  }
+  if (id === 'sags_runs') {
+    return `<svg viewBox="0 0 200 92" width="100%" height="92">${base}<path d="M0 24 L200 24 L200 64 L165 64 Q158 88 150 64 L105 64 Q96 90 88 64 L0 64 Z" fill="var(--error)" opacity="0.55"/></svg>`;
+  }
+  if (id === 'dry_spray') {
+    return `<svg viewBox="0 0 200 92" width="100%" height="92">${base}<rect x="0" y="42" width="200" height="22" fill="var(--warning)" opacity="0.35"/><circle cx="24" cy="36" r="4" fill="var(--warning)"/><circle cx="52" cy="38" r="3" fill="var(--warning)"/><circle cx="88" cy="34" r="4.5" fill="var(--warning)"/><circle cx="122" cy="37" r="3.5" fill="var(--warning)"/><circle cx="158" cy="35" r="4" fill="var(--warning)"/><circle cx="182" cy="39" r="3" fill="var(--warning)"/></svg>`;
+  }
+  if (id === 'blistering') {
+    return `<svg viewBox="0 0 200 92" width="100%" height="92">${base}<path d="M0 44 L45 44 Q68 14 90 44 L125 44 Q146 18 168 44 L200 44 L200 64 L0 64 Z" fill="var(--data-3)" opacity="0.6"/><ellipse cx="68" cy="52" rx="14" ry="8" fill="var(--surface-canvas)" stroke="var(--data-3)"/><ellipse cx="146" cy="53" rx="12" ry="7" fill="var(--surface-canvas)" stroke="var(--data-3)"/></svg>`;
+  }
+  if (id === 'fish_eyes') {
+    return `<svg viewBox="0 0 200 92" width="100%" height="92">${base}<path d="M0 32 L40 32 Q50 64 62 64 Q74 64 84 32 L120 32 Q132 64 144 64 Q156 64 166 32 L200 32 L200 64 L0 64 Z" fill="var(--data-5)" opacity="0.6"/><circle cx="62" cy="61" r="4" fill="var(--warning)"/><circle cx="144" cy="61" r="4" fill="var(--warning)"/></svg>`;
+  }
+  if (id === 'pinholes') {
+    return `<svg viewBox="0 0 200 92" width="100%" height="92">${base}<rect x="0" y="30" width="200" height="34" fill="var(--data-1)" opacity="0.55"/><rect x="48" y="30" width="4" height="34" fill="var(--surface-canvas)"/><rect x="102" y="30" width="5" height="34" fill="var(--surface-canvas)"/><rect x="152" y="30" width="4" height="34" fill="var(--surface-canvas)"/></svg>`;
+  }
+  if (id === 'blushing') {
+    return `<svg viewBox="0 0 200 92" width="100%" height="92">${base}<rect x="0" y="32" width="200" height="32" fill="var(--data-4)" opacity="0.45"/><ellipse cx="65" cy="46" rx="45" ry="12" fill="var(--on-primary)" opacity="0.72"/><ellipse cx="138" cy="48" rx="40" ry="11" fill="var(--on-primary)" opacity="0.68"/></svg>`;
+  }
+  if (id === 'clogging') {
+    return `<svg viewBox="0 0 200 92" width="100%" height="92"><rect x="18" y="30" width="40" height="30" rx="4" fill="var(--primary)"/><circle cx="62" cy="45" r="6" fill="var(--error)"/><circle cx="95" cy="45" r="5" fill="var(--data-1)"/><circle cx="135" cy="45" r="7" fill="var(--data-1)"/><circle cx="174" cy="45" r="4" fill="var(--data-1)"/></svg>`;
+  }
+  // uneven_pattern
+  return `<svg viewBox="0 0 200 92" width="100%" height="92"><ellipse cx="74" cy="30" rx="22" ry="14" fill="var(--data-2)" opacity="0.65"/><ellipse cx="126" cy="60" rx="22" ry="14" fill="var(--data-2)" opacity="0.65"/><line x1="20" y1="45" x2="180" y2="45" stroke="var(--border-hairline)" stroke-dasharray="4 3"/></svg>`;
+}
+
+function filterDefects(cat) {
+  APP_STATE.defectFilter = cat;
+  const btns = document.querySelectorAll('#defect-filter-bar .pill-tab');
+  const map = ['all', 'texture', 'film', 'gun'];
+  btns.forEach(function(b, i) { b.classList.toggle('active', map[i] === cat); });
+  renderDefectGrid();
+  saveAppState();
+}
+
+function jumpToSymptom(id) {
+  if (!id) return;
+  APP_STATE.defectFilter = 'all';
+  filterDefects('all');
+  selectDefect(id);
+}
+
+function selectDefect(id) {
+  APP_STATE.selectedDefect = id;
+  renderDefectGrid();
+  renderDefectInspector();
+  saveAppState();
+}
+
+function renderDefectGrid() {
+  const grid = document.getElementById('defect-grid');
+  const badge = document.getElementById('defect-count-badge');
+  if (!grid) return;
+
+  const list = DEFECTS_DATA.filter(function(d) {
+    return APP_STATE.defectFilter === 'all' || d.cat === APP_STATE.defectFilter;
+  });
+  if (badge) badge.textContent = `${list.length} / 9`;
+
+  grid.innerHTML = list.map(function(d) {
+    const info = d[APP_STATE.lang];
+    const sel = d.id === APP_STATE.selectedDefect ? 'selected' : '';
+    return `
+      <button type="button" class="defect-card ${sel}" onclick="selectDefect('${d.id}')">
+        <div class="defect-svg-thumb">${getDefectSvgThumb(d.id)}</div>
+        <span class="micro-label">${info.badge}</span>
+        <strong style="font-size:0.84rem;color:var(--on-surface);">${info.name}</strong>
+      </button>
+    `;
+  }).join('');
+}
+
+function renderDefectInspector() {
+  const box = document.getElementById('defect-inspector');
+  if (!box) return;
+  const d = DEFECTS_DATA.find(function(item) { return item.id === APP_STATE.selectedDefect; }) || DEFECTS_DATA[0];
+  const info = d[APP_STATE.lang];
+
+  const causeLis = info.causes.map(function(c) { return `<li>${c}</li>`; }).join('');
+  const prevLis = info.prevention.map(function(p) { return `<li>${p}</li>`; }).join('');
+
+  box.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div>
+        <p class="micro-label">${getText('HỒ SƠ CHẨN ĐOÁN LỖI', 'DEFECT DIAGNOSTIC PROFILE')}</p>
+        <h3>${info.name}</h3>
+      </div>
+      <span class="status-badge status-err">${info.badge}</span>
+    </div>
+    <div class="defect-svg-thumb" style="height:110px;">${getDefectSvgThumb(d.id)}</div>
+    <p style="font-size:0.8125rem;color:var(--on-surface);">${info.summary}</p>
+    <div class="nested-callout" style="border-left-color:var(--error);">
+      <p class="micro-label" style="color:var(--error-text);margin-bottom:4px;">${getText('NGUYÊN NHÂN GỐC RỄ', 'ROOT CAUSES')}</p>
+      <ul style="margin:0;padding-left:18px;font-size:0.8rem;color:var(--on-surface-secondary);">${causeLis}</ul>
+    </div>
+    <div class="nested-callout" style="border-left-color:var(--positive);">
+      <p class="micro-label" style="color:var(--positive-text);margin-bottom:4px;">${getText('BIỆN PHÁP PHÒNG TRÁNH', 'PREVENTION')}</p>
+      <ul style="margin:0;padding-left:18px;font-size:0.8rem;color:var(--on-surface-secondary);">${prevLis}</ul>
+    </div>
+    <div class="nested-callout" style="border-left-color:var(--primary);">
+      <p class="micro-label" style="color:var(--primary);margin-bottom:4px;">${getText('GIẢI PHÁP KHẮC PHỤC CHUẨN', 'STANDARD REMEDIATION')}</p>
+      <p style="font-size:0.8rem;color:var(--on-surface);">${info.remedy}</p>
+    </div>
+  `;
+}
+
+function renderDefectMatrix() {
+  const tbl = document.getElementById('defect-matrix-table');
+  if (!tbl) return;
+  const h = APP_STATE.lang === 'vi'
+    ? [`Tên lỗi`, `Áp suất khí`, `Khoảng cách / Góc`, `Độ nhớt`, `Xử lý bề mặt`, `Môi trường`]
+    : [`Defect`, `Air Pressure`, `Distance / Angle`, `Viscosity`, `Surface Prep`, `Environment`];
+
+  const rows = DEFECTS_DATA.map(function(d) {
+    const f = APP_STATE.lang === 'vi' ? d.factors : d.factorsEn;
+    return `
+      <tr onclick="selectDefect('${d.id}')">
+        <td><strong style="color:var(--primary);">${d[APP_STATE.lang].name}</strong></td>
+        <td>${f.pressure}</td>
+        <td>${f.distance}</td>
+        <td>${f.viscosity}</td>
+        <td>${f.prep}</td>
+        <td>${f.env}</td>
+      </tr>
+    `;
+  }).join('');
+
+  tbl.innerHTML = `
+    <thead><tr>${h.map(function(col) { return `<th>${col}</th>`; }).join('')}</tr></thead>
+    <tbody>${rows}</tbody>
+  `;
+}
+
+/* ==========================================================================
+   SECTION 7: HORIZONTAL QUIZ (5 QUESTIONS, 3 OPTIONS EACH)
+   ========================================================================== */
+function renderQuiz() {
+  const track = document.getElementById('quiz-track');
+  const dots = document.getElementById('quiz-step-dots');
+  const counter = document.getElementById('quiz-q-counter');
+  const scoreTxt = document.getElementById('quiz-score-text');
+  const btnPrev = document.getElementById('btn-quiz-prev');
+  const btnNext = document.getElementById('btn-quiz-next');
+  if (!track || !dots) return;
+
+  let score = 0;
+  QUIZ_DATA.forEach(function(q, qi) {
+    const ans = APP_STATE.quizAnswers[qi];
+    if (ans !== null && q[APP_STATE.lang].opts[ans].status === 'correct') score += 1;
+  });
+
+  if (scoreTxt) scoreTxt.textContent = `${score} / ${QUIZ_DATA.length}`;
+  if (counter) counter.textContent = `${APP_STATE.quizIndex + 1} / ${QUIZ_DATA.length}`;
+  if (btnPrev) btnPrev.disabled = APP_STATE.quizIndex === 0;
+  if (btnNext) btnNext.disabled = APP_STATE.quizIndex === QUIZ_DATA.length - 1;
+
+  dots.innerHTML = QUIZ_DATA.map(function(q, qi) {
+    const ans = APP_STATE.quizAnswers[qi];
+    let cls = 'pill-tab';
+    if (qi === APP_STATE.quizIndex) cls += ' active';
+    else if (ans !== null) cls += q[APP_STATE.lang].opts[ans].status === 'correct' ? ' status-ok' : ' status-warn';
+    return `<button type="button" class="${cls}" style="min-height:34px;padding:0 12px;" onclick="goToQuiz(${qi})">Q${qi + 1}</button>`;
+  }).join('');
+
+  const letters = ['A', 'B', 'C'];
+  track.innerHTML = QUIZ_DATA.map(function(qObj, qi) {
+    const q = qObj[APP_STATE.lang];
+    const selected = APP_STATE.quizAnswers[qi];
+
+    const optsHtml = q.opts.map(function(opt, oi) {
+      let optClass = 'quiz-option';
+      if (selected === oi) {
+        optClass += opt.status === 'correct' ? ' opt-correct' : ' opt-partial';
+      }
+      return `
+        <button type="button" class="${optClass}" onclick="answerQuiz(${qi}, ${oi})">
+          <span class="quiz-letter">${letters[oi]}</span>
+          <span style="display:grid;gap:4px;font-size:0.84rem;">
+            <strong style="font-weight:600;">${opt.text}</strong>
+          </span>
+        </button>
+      `;
+    }).join('');
+
+    let fbHtml = '';
+    if (selected !== null) {
+      const selOpt = q.opts[selected];
+      const isOk = selOpt.status === 'correct';
+      fbHtml = `
+        <div class="nested-callout" style="border-left-color:${isOk ? 'var(--positive)' : 'var(--warning)'};">
+          <div style="display:grid;gap:4px;">
+            <span class="status-badge ${isOk ? 'status-ok' : 'status-warn'}">
+              ${isOk ? getText('Đáp án đúng hoàn toàn', 'Fully Correct') : getText('Đúng một phần / Cần lưu ý thêm', 'Partially Correct / Missing Key Detail')}
+            </span>
+            <p style="font-size:0.8125rem;color:var(--on-surface);">${selOpt.fb}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="quiz-slide">
+        <div class="nested-box-strong" style="display:grid;gap:var(--space-md);">
+          <p class="micro-label">${getText(`CÂU HỎI ${qi + 1} / 5`, `QUESTION ${qi + 1} / 5`)}</p>
+          <h3 style="font-size:1rem;">${q.q}</h3>
+          <div style="display:grid;gap:var(--space-sm);">${optsHtml}</div>
+          ${fbHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  track.style.transform = `translateX(-${APP_STATE.quizIndex * 100}%)`;
+}
+
+function answerQuiz(qi, oi) {
+  APP_STATE.quizAnswers[qi] = oi;
+  renderQuiz();
+  updateOverallProgress();
+  saveAppState();
+}
+
+function goToQuiz(idx) {
+  APP_STATE.quizIndex = Math.max(0, Math.min(QUIZ_DATA.length - 1, idx));
+  renderQuiz();
+  saveAppState();
+}
+
+function moveQuiz(delta) {
+  goToQuiz(APP_STATE.quizIndex + delta);
+}
+
+function resetQuiz(btn) {
+  if (btn && btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = I18N[APP_STATE.lang].quiz_reset_arm;
+    setTimeout(function() {
+      if (btn.dataset.armed === 'true') {
+        btn.dataset.armed = 'false';
+        btn.textContent = I18N[APP_STATE.lang].quiz_reset;
+      }
+    }, 3000);
+    return;
+  }
+  if (btn) {
+    btn.dataset.armed = 'false';
+    btn.textContent = I18N[APP_STATE.lang].quiz_reset;
+  }
+  APP_STATE.quizAnswers = [null, null, null, null, null];
+  APP_STATE.quizIndex = 0;
+  renderQuiz();
+  updateOverallProgress();
+  saveAppState();
+}
+
+/* ==========================================================================
+   INITIALIZATION & STATE RESTORATION
+   ========================================================================== */
+function applyLoadedState(saved) {
+  if (!saved || typeof saved !== 'object') return;
+  if (saved.lang === 'en' || saved.lang === 'vi') APP_STATE.lang = saved.lang;
+  if (typeof saved.cycleStep === 'number') APP_STATE.cycleStep = saved.cycleStep;
+  if (Array.isArray(saved.prepChecked) && saved.prepChecked.length === 8) APP_STATE.prepChecked = saved.prepChecked;
+  if (typeof saved.thinner === 'number') APP_STATE.thinner = saved.thinner;
+  if (typeof saved.temp === 'number') APP_STATE.temp = saved.temp;
+  if (typeof saved.pressure === 'number') APP_STATE.pressure = saved.pressure;
+  if (typeof saved.fluid === 'number') APP_STATE.fluid = saved.fluid;
+  if (typeof saved.fan === 'number') APP_STATE.fan = saved.fan;
+  if (typeof saved.dirtyCap === 'boolean') APP_STATE.dirtyCap = saved.dirtyCap;
+  if (typeof saved.gunPart === 'number') APP_STATE.gunPart = saved.gunPart;
+  if (typeof saved.dist === 'number') APP_STATE.dist = saved.dist;
+  if (typeof saved.angle === 'number') APP_STATE.angle = saved.angle;
+  if (typeof saved.speed === 'number') APP_STATE.speed = saved.speed;
+  if (typeof saved.overlap === 'number') APP_STATE.overlap = saved.overlap;
+  if (saved.coatMode === 'multi' || saved.coatMode === 'thick') APP_STATE.coatMode = saved.coatMode;
+  if (typeof saved.defectFilter === 'string') APP_STATE.defectFilter = saved.defectFilter;
+  if (typeof saved.selectedDefect === 'string') APP_STATE.selectedDefect = saved.selectedDefect;
+  if (typeof saved.quizIndex === 'number') APP_STATE.quizIndex = saved.quizIndex;
+  if (Array.isArray(saved.quizAnswers) && saved.quizAnswers.length === 5) APP_STATE.quizAnswers = saved.quizAnswers;
+  if (saved.visitedSections && typeof saved.visitedSections === 'object') APP_STATE.visitedSections = saved.visitedSections;
+
+  // Sync DOM slider controls
+  const mapVals = [
+    ['slider-thinner', APP_STATE.thinner],
+    ['slider-temp', APP_STATE.temp],
+    ['slider-pressure', APP_STATE.pressure],
+    ['slider-fluid', APP_STATE.fluid],
+    ['slider-fan', APP_STATE.fan],
+    ['slider-dist', APP_STATE.dist],
+    ['slider-angle', APP_STATE.angle],
+    ['slider-speed', APP_STATE.speed],
+    ['slider-overlap', APP_STATE.overlap]
+  ];
+  mapVals.forEach(function(pair) {
+    const el = document.getElementById(pair[0]);
+    if (el) el.value = pair[1];
+  });
+  const chk = document.getElementById('chk-dirty-cap');
+  if (chk) chk.checked = APP_STATE.dirtyCap;
+}
+
+async function initApp() {
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      applyLoadedState(saved);
+    } catch (e) {}
+  }
+
+  selectCycleStep(APP_STATE.cycleStep);
+  selectGunPart(APP_STATE.gunPart);
+  selectCoatMode(APP_STATE.coatMode);
+  filterDefects(APP_STATE.defectFilter);
+  setLanguage(APP_STATE.lang);
+  initScrollSpy();
+  updateOverallProgress();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
