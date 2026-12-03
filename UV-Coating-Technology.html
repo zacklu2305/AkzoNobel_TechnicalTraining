@@ -1,0 +1,3348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="showroom">
+  <title>Công Nghệ Sơn Phủ UV — UV Coating Technology</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Palette — Cool Ice-Blue Liquid Glass */
+      --background: #eef2fb;
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #525257;
+      --muted-label: #86868b;
+
+      --primary: #00227A;
+      --primary-hover: #0a35a3;
+      --on-primary: #ffffff;
+      --primary-soft: rgba(0, 34, 122, 0.09);
+
+      --positive: #34c759;
+      --positive-bg: rgba(52, 199, 89, 0.14);
+      --positive-border: rgba(52, 199, 89, 0.55);
+
+      --error: #ff3b30;
+      --error-bg: rgba(255, 59, 48, 0.12);
+      --error-border: rgba(255, 59, 48, 0.52);
+
+      --warning: #ff9500;
+      --warning-bg: rgba(255, 149, 0, 0.14);
+      --warning-border: rgba(255, 149, 0, 0.48);
+
+      /* Background Static Glow Blobs */
+      --blob-navy: rgba(0, 34, 122, 0.3);
+      --blob-cobalt: rgba(61, 107, 220, 0.25);
+      --blob-sky: rgba(143, 176, 255, 0.3);
+
+      /* Glass Surfaces (ONLY Nav & Main Section Cards) */
+      --glass-fill: rgba(255, 255, 255, 0.55);
+      --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+      --glass-specular: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.42) 48%, rgba(255, 255, 255, 0.08) 100%);
+
+      /* Nested Translucent Surfaces (NO blur) */
+      --inner-fill: rgba(255, 255, 255, 0.54);
+      --inner-fill-strong: rgba(255, 255, 255, 0.65);
+      --inner-fill-hover: rgba(255, 255, 255, 0.85);
+      --inner-fill-row-hover: rgba(255, 255, 255, 0.35);
+      --inner-fill-soft: rgba(255, 255, 255, 0.48);
+      --inner-border: rgba(0, 0, 0, 0.07);
+      --active-border: rgba(0, 34, 122, 0.25);
+      --on-primary-muted: rgba(255, 255, 255, 0.78);
+      --thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      --track-bg: rgba(0, 0, 0, 0.08);
+      --input-bg: rgba(255, 255, 255, 0.65);
+
+      /* Chart Series Colors (Exact Order) */
+      --data-1: #005192;
+      --data-2: #E0457A;
+      --data-3: #542C97;
+      --data-4: #008BC5;
+      --data-5: #A8269A;
+      --data-6: #000394;
+
+      /* Canvas Simulation Tokens */
+      --sim-canvas-bg: rgba(244, 247, 255, 0.86);
+      --sim-wood-raw: #d8b48a;
+      --sim-wood-grain: rgba(122, 78, 36, 0.22);
+      --sim-wood-cured: #b77e45;
+      --sim-roller-rubber: #2c3e55;
+      --sim-roller-steel: #8c9bb0;
+      --sim-paint-clear: rgba(162, 210, 255, 0.72);
+      --sim-paint-color: rgba(0, 81, 146, 0.85);
+      --sim-uv-ga: rgba(84, 44, 151, 0.45);
+      --sim-uv-hg: rgba(0, 139, 197, 0.42);
+      --sim-conveyor: #3a3f4b;
+
+      /* Typography */
+      --font-body: 'Inter', -apple-system, 'SF Pro Display', sans-serif;
+      --font-headline: 'Inter', -apple-system, 'SF Pro Display', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --body-size: 13px;
+      --label-size: 11px;
+      --h1-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+      --h2-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+      --h3-size: 1rem;
+
+      /* Radii Hierarchy */
+      --radius-card: 24px;
+      --radius-inner: 16px;
+      --radius-input: 12px;
+      --radius-pill: 9999px;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+      --space-2xl: 2.75rem;
+
+      /* Motion */
+      --ease: ease;
+      --dur: 150ms;
+      --focus-ring: 0 0 0 3px rgba(0, 34, 122, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    /* Static Soft Glow Blobs (Never Animated) */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    .blob-navy {
+      width: 560px;
+      height: 560px;
+      top: -160px;
+      left: -140px;
+      background: var(--blob-navy);
+      filter: blur(85px);
+    }
+
+    .blob-cobalt {
+      width: 520px;
+      height: 520px;
+      top: 26%;
+      right: -170px;
+      background: var(--blob-cobalt);
+      filter: blur(85px);
+    }
+
+    .blob-sky {
+      width: 620px;
+      height: 520px;
+      bottom: -180px;
+      left: 22%;
+      background: var(--blob-sky);
+      filter: blur(88px);
+    }
+
+    /* Main Layout Shell */
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px var(--space-md) var(--space-2xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Glass Surface Mixin (Nav + Main Section Cards ONLY) */
+    .glass-surface {
+      position: relative;
+      background: var(--glass-fill);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-radius: var(--radius-card);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-surface::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: var(--glass-specular);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Floating Sticky Top Navigation Bar (12px from top) */
+    .floating-nav {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+
+    .nav-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--inner-fill);
+      border: 1px solid var(--inner-border);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+      cursor: pointer;
+    }
+
+    .nav-pill:hover {
+      background: var(--inner-fill-strong);
+      color: var(--on-surface);
+    }
+
+    .nav-pill.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: transparent;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--inner-fill);
+      border: 1px solid var(--inner-border);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      border-radius: var(--radius-pill);
+      padding: 5px 11px;
+      min-height: 28px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Main Section Cards */
+    .section-card {
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    h1 {
+      font-size: var(--h1-size);
+      line-height: 1.15;
+    }
+
+    h2 {
+      font-size: var(--h2-size);
+      line-height: 1.22;
+    }
+
+    h3 {
+      font-size: var(--h3-size);
+      line-height: 1.3;
+    }
+
+    p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+    }
+
+    .micro-label {
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted-label);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .section-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    /* Nested Containers (NO blur, plain translucent white + 1px hairline) */
+    .inner-box {
+      background: var(--inner-fill);
+      border: 1px solid var(--inner-border);
+      border-radius: var(--radius-inner);
+      padding: var(--space-md);
+    }
+
+    .inner-box-soft {
+      background: var(--inner-fill-soft);
+      border: 1px solid var(--inner-border);
+      border-radius: var(--radius-inner);
+      padding: var(--space-md);
+    }
+
+    .inner-box-strong {
+      background: var(--inner-fill-strong);
+      border: 1px solid var(--inner-border);
+      border-radius: var(--radius-inner);
+      padding: var(--space-md);
+    }
+
+    /* Pill Tabs, Chips & Buttons */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill-tab {
+      min-height: 36px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--inner-fill);
+      border: 1px solid var(--inner-border);
+      color: var(--on-surface);
+      font-weight: 500;
+      font-size: var(--body-size);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+
+    .pill-tab:hover {
+      background: var(--inner-fill-strong);
+    }
+
+    .pill-tab.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: transparent;
+    }
+
+    .btn-primary {
+      min-height: 38px;
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: var(--on-primary);
+      border: none;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      min-height: 38px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--inner-fill-strong);
+      color: var(--on-surface);
+      border: 1px solid var(--inner-border);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color var(--dur) var(--ease);
+    }
+
+    .btn-secondary:hover {
+      background: var(--inner-fill-hover);
+    }
+
+    /* Focus Rings */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Progress Bars */
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--track-bg);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      transition: width var(--dur) var(--ease);
+    }
+
+    .score-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--inner-fill-strong);
+      border: 1px solid var(--inner-border);
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .grid-sim {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+
+    /* Hero Stats Strip */
+    .kpi-card {
+      background: var(--inner-fill);
+      border: 1px solid var(--inner-border);
+      border-radius: var(--radius-inner);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* 9-Step Cycle Stepper */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+    }
+
+    .step-chip {
+      background: var(--inner-fill-soft);
+      border: 1px solid var(--inner-border);
+      border-radius: var(--radius-input);
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+
+    .step-chip:hover {
+      background: var(--inner-fill-strong);
+    }
+
+    .step-chip.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: transparent;
+    }
+
+    .step-chip.active .micro-label {
+      color: var(--on-primary-muted);
+    }
+
+    .step-chip-title {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    /* Inputs & Sliders */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted-label);
+      font-weight: 600;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: var(--radius-input);
+      background: var(--input-bg);
+      border: 1px solid var(--inner-border);
+      color: var(--on-surface);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+
+    input[type="range"].glass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--track-bg);
+      cursor: pointer;
+    }
+
+    input[type="range"].glass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--on-primary);
+      box-shadow: var(--thumb-shadow);
+      cursor: pointer;
+    }
+
+    input[type="range"].glass-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--on-primary);
+      box-shadow: var(--thumb-shadow);
+      cursor: pointer;
+    }
+
+    /* Simulation Canvas Wrapper */
+    .sim-stage {
+      background: var(--sim-canvas-bg);
+      border: 1px solid var(--inner-border);
+      border-radius: var(--radius-inner);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .sim-canvas {
+      width: 100%;
+      height: 230px;
+      min-height: 230px;
+      display: block;
+      border-radius: var(--radius-input);
+    }
+
+    /* Status Banners */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-ok {
+      background: var(--positive-bg);
+      border: 1px solid var(--positive-border);
+      color: var(--on-surface);
+    }
+
+    .status-warn {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--on-surface);
+    }
+
+    .status-err {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--on-surface);
+    }
+
+    /* Flipcards (Click to Reveal) */
+    .flipcard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .flipcard {
+      background: var(--inner-fill);
+      border: 1px solid var(--inner-border);
+      border-radius: var(--radius-inner);
+      padding: 14px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 118px;
+      justify-content: space-between;
+      transition: background-color var(--dur) var(--ease);
+    }
+
+    .flipcard:hover {
+      background: var(--inner-fill-strong);
+    }
+
+    .flipcard.revealed {
+      background: var(--inner-fill-strong);
+      border-color: var(--active-border);
+    }
+
+    .flipcard-back {
+      display: none;
+      color: var(--on-surface-variant);
+      padding-top: 6px;
+      border-top: 1px solid var(--inner-border);
+    }
+
+    .flipcard.revealed .flipcard-back {
+      display: block;
+    }
+
+    /* Tables */
+    .table-wrap {
+      background: var(--inner-fill);
+      border: 1px solid var(--inner-border);
+      border-radius: var(--radius-inner);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted-label);
+      font-weight: 600;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--inner-border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--inner-border);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--inner-fill-row-hover);
+    }
+
+    /* Chart Container */
+    .chart-box {
+      background: var(--inner-fill);
+      border: 1px solid var(--inner-border);
+      border-radius: var(--radius-inner);
+      padding: var(--space-md);
+      min-height: 270px;
+      height: 270px;
+      position: relative;
+    }
+
+    /* Video Container (No shadow or blur on video/logo/img) */
+    .video-block {
+      background: var(--inner-fill);
+      border: 1px solid var(--inner-border);
+      border-radius: var(--radius-inner);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .video-frame-wrap {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--inner-border);
+    }
+
+    .video-frame-wrap iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Quiz Horizontal Flow */
+    .quiz-viewport {
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .quiz-track {
+      display: flex;
+      transition: transform 240ms var(--ease);
+      width: 100%;
+    }
+
+    .quiz-slide {
+      flex: 0 0 100%;
+      min-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      background: var(--inner-fill);
+      border: 1px solid var(--inner-border);
+      border-radius: var(--radius-inner);
+      padding: 13px 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--on-surface);
+      transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      background: var(--inner-fill-strong);
+    }
+
+    .quiz-option.is-correct {
+      background: var(--positive-bg);
+      border-color: var(--positive-border);
+    }
+
+    .quiz-option.is-wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+    }
+
+    .quiz-option-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .quiz-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .quiz-option.is-correct .quiz-letter {
+      background: var(--positive);
+      color: var(--on-primary);
+    }
+
+    .quiz-option.is-wrong .quiz-letter {
+      background: var(--error);
+      color: var(--on-primary);
+    }
+
+    .quiz-feedback {
+      font-size: 12.5px;
+      color: var(--on-surface);
+      padding-left: 34px;
+      line-height: 1.5;
+    }
+
+    .quiz-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      padding-top: 6px;
+    }
+
+    .quiz-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .quiz-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--track-bg);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: width var(--dur) var(--ease), background-color var(--dur) var(--ease);
+    }
+
+    .quiz-dot.active {
+      width: 22px;
+      background: var(--primary);
+    }
+
+    .quiz-dot.done {
+      background: var(--positive);
+    }
+
+    /* Checkbox Row */
+    .check-toggle {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--inner-border);
+      background: var(--input-bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--on-primary);
+      flex-shrink: 0;
+    }
+
+    .check-toggle.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Footer */
+    .site-footer {
+      text-align: center;
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 767px) {
+      .glass-surface {
+        backdrop-filter: blur(12px) saturate(180%);
+        -webkit-backdrop-filter: blur(12px) saturate(180%);
+      }
+
+      .section-card {
+        padding: var(--space-md);
+      }
+
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .grid-sim {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: 10px 10px var(--space-xl);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Static Ambient Glow Blobs -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="glow-blob blob-navy"></div>
+    <div class="glow-blob blob-cobalt"></div>
+    <div class="glow-blob blob-sky"></div>
+  </div>
+
+  <div class="page-shell">
+    <!-- Floating Sticky Top Navigation Bar -->
+    <nav class="floating-nav glass-surface" aria-label="Điều hướng chính">
+      <div class="nav-brand">
+        <span class="nav-badge">UV</span>
+        <span data-i18n="brandTitle">Công Nghệ Sơn Phủ UV</span>
+      </div>
+
+      <div class="nav-links">
+        <a href="#overview" class="nav-pill active" data-nav="overview" data-i18n="navOverview">Tổng quan</a>
+        <a href="#roller-coater" class="nav-pill" data-nav="roller-coater" data-i18n="navRoller">Máy cán UV</a>
+        <a href="#uv-curing" class="nav-pill" data-nav="uv-curing" data-i18n="navCuring">Máy sấy &amp; Đèn UV</a>
+        <a href="#calculator" class="nav-pill" data-nav="calculator" data-i18n="navCalc">Tính g/m²</a>
+        <a href="#maintenance" class="nav-pill" data-nav="maintenance" data-i18n="navMaint">Bảo trì &amp; Lỗi</a>
+        <a href="#quiz" class="nav-pill" data-nav="quiz" data-i18n="navQuiz">Kiểm tra</a>
+      </div>
+
+      <div class="nav-controls">
+        <div class="score-capsule" title="Quiz Score">
+          <span class="micro-label" data-i18n="navScoreLbl">Điểm</span>
+          <span class="mono-num" id="nav-score-val">0/5</span>
+        </div>
+        <div class="lang-toggle" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="btn-lang-vi" onclick="setLanguage('vi')">VI</button>
+          <button type="button" class="lang-btn" id="btn-lang-en" onclick="setLanguage('en')">EN</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- SECTION 0: Hero & 9-Step Overview -->
+    <section id="overview" class="section-card glass-surface">
+      <header class="section-head">
+        <span class="micro-label" data-i18n="heroEyebrow">UV TECHNOLOGY WORKSHOP · HƯỚNG DẪN TƯƠNG TÁC</span>
+        <h1 data-i18n="heroTitle">Công Nghệ Sơn Phủ &amp; Sấy UV Công Nghiệp</h1>
+        <p data-i18n="heroSubtitle">Khám phá toàn bộ chu trình lăn sơn UV, nguyên lý hiệu chỉnh trục cán, cơ chế đóng rắn dưới đèn Gallium và Thủy ngân, cách đo năng lượng bằng UV Power Puck II Plus và kiểm soát định mức g/m².</p>
+      </header>
+
+      <div class="grid-4">
+        <div class="kpi-card">
+          <span class="micro-label" data-i18n="kpi1Lbl">Tốc độ chuyền chuẩn</span>
+          <span class="kpi-value">8–12 m/phút</span>
+          <span data-i18n="kpi1Sub">Bằng tốc độ trục cao su</span>
+        </div>
+        <div class="kpi-card">
+          <span class="micro-label" data-i18n="kpi2Lbl">Độ hạ trục cao su</span>
+          <span class="kpi-value">1.5–1.8 mm</span>
+          <span data-i18n="kpi2Sub">Thấp hơn bề dày phôi gỗ</span>
+        </div>
+        <div class="kpi-card">
+          <span class="micro-label" data-i18n="kpi3Lbl">Tuổi thọ bóng đèn UV</span>
+          <span class="kpi-value">1,000 giờ</span>
+          <span data-i18n="kpi3Sub">Hoặc thay khi năng suất giảm</span>
+        </div>
+        <div class="kpi-card">
+          <span class="micro-label" data-i18n="kpi4Lbl">Chờ nguội kiểm QC</span>
+          <span class="kpi-value">&ge; 30 phút</span>
+          <span data-i18n="kpi4Sub">Trước khi đo màu, bóng, bám dính</span>
+        </div>
+      </div>
+
+      <!-- Interactive 1: 4 Core Control Pillars Tabs -->
+      <div class="inner-box">
+        <div class="section-head" style="margin-bottom: 10px;">
+          <span class="micro-label" data-i18n="pillarsMicro">4 THÔNG SỐ CỐT LÕI CỦA CHUYỀN UV CĂN BẢN</span>
+          <h3 data-i18n="pillarsTitle">Chọn từng thông số để xem quy tắc kiểm soát</h3>
+        </div>
+        <div class="pill-row" id="pillar-tabs" style="margin-bottom: 12px;">
+          <button type="button" class="pill-tab active" data-pillar="0" onclick="selectPillar(0)" data-i18n="pillarTab0">1. Tốc độ băng tải</button>
+          <button type="button" class="pill-tab" data-pillar="1" onclick="selectPillar(1)" data-i18n="pillarTab1">2. Lực ép 2 trục</button>
+          <button type="button" class="pill-tab" data-pillar="2" onclick="selectPillar(2)" data-i18n="pillarTab2">3. Chiều cao trục cao su</button>
+          <button type="button" class="pill-tab" data-pillar="3" onclick="selectPillar(3)" data-i18n="pillarTab3">4. Năng lượng đèn UV</button>
+        </div>
+        <div class="inner-box-soft" id="pillar-detail">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Interactive 2: 9-Step UV Line Cycle Stepper + Progress Bar -->
+      <div class="inner-box">
+        <div class="section-head-row" style="margin-bottom: 10px;">
+          <div class="section-head">
+            <span class="micro-label" data-i18n="cycleMicro">CHU TRÌNH 9 BƯỚC LĂN UV CHUẨN</span>
+            <h3 data-i18n="cycleTitle">Nhấp vào từng bước để theo dõi tiến trình vận hành</h3>
+          </div>
+          <div class="score-capsule">
+            <span class="micro-label" data-i18n="cycleStepLbl">Bước</span>
+            <span class="mono-num" id="cycle-step-counter">1/9</span>
+          </div>
+        </div>
+
+        <div class="progress-wrap" style="margin-bottom: 12px;">
+          <div class="progress-track">
+            <div class="progress-fill" id="cycle-progress-fill" style="width: 11.1%;"></div>
+          </div>
+        </div>
+
+        <div class="steps-grid" id="cycle-steps-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="inner-box-strong" id="cycle-step-detail" style="margin-top: 12px;">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: Roller Coater Simulation, Adjustments & Video 1 -->
+    <section id="roller-coater" class="section-card glass-surface">
+      <div class="section-head">
+        <span class="micro-label" data-i18n="rollerMicro">PHẦN 1 · MÁY CÁN UV &amp; HIỆU CHỈNH TRỤC</span>
+        <h2 data-i18n="rollerTitle">Nguyên Lý Cán Sơn Bằng Trục &amp; Mô Phỏng Bề Mặt</h2>
+        <p data-i18n="rollerDesc">Điều chỉnh tốc độ băng tải, tốc độ trục cao su, lực ép và chiều quay của trục sắt (trục tán sơn) để quan sát trực tiếp lượng sơn xuống bề mặt gỗ (g/m²) và các lỗi bề mặt phát sinh.</p>
+      </div>
+
+      <!-- Interactive 1: Live Roller Coating Simulator -->
+      <div class="grid-sim">
+        <div class="sim-stage">
+          <div class="section-head-row">
+            <span class="micro-label" data-i18n="rollerSimLbl">MÔ PHỎNG CÁN SƠN LÊN TẤM GỖ</span>
+            <span class="status-pill status-ok" id="roller-status-badge">--</span>
+          </div>
+          <canvas id="roller-canvas" class="sim-canvas" width="600" height="230"></canvas>
+          <div class="grid-3">
+            <div class="inner-box-soft" style="padding: 10px 12px;">
+              <span class="micro-label" data-i18n="rollerOutWeight">Định mức ước tính</span>
+              <div class="mono-num" id="roller-gm2-out" style="font-size: 1.1rem; font-weight: 600; color: var(--primary);">12.0 g/m²</div>
+            </div>
+            <div class="inner-box-soft" style="padding: 10px 12px;">
+              <span class="micro-label" data-i18n="rollerOutGap">Độ lệch tốc độ</span>
+              <div class="mono-num" id="roller-diff-out" style="font-size: 1.1rem; font-weight: 600;">0.0 m/phút</div>
+            </div>
+            <div class="inner-box-soft" style="padding: 10px 12px;">
+              <span class="micro-label" data-i18n="rollerOutBlade">Thanh vét sơn (Blade)</span>
+              <div class="mono-num" id="roller-blade-out" style="font-size: 1.05rem; font-weight: 600;">Nâng (Thuận)</div>
+            </div>
+          </div>
+          <p id="roller-diag-text" style="font-size: 12.5px;"></p>
+        </div>
+
+        <div class="inner-box" style="display: flex; flex-direction: column; gap: 14px; justify-content: space-between;">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="sl-conveyor" class="field-label" data-i18n="lblConveyor">Tốc độ băng tải (m/phút)</label>
+              <span class="mono-num" id="val-conveyor">10 m/phút</span>
+            </div>
+            <input type="range" id="sl-conveyor" class="glass-slider" min="6" max="14" step="0.5" value="10" oninput="updateRollerSim()">
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="sl-rubber" class="field-label" data-i18n="lblRubber">Tốc độ trục cao su (m/phút)</label>
+              <span class="mono-num" id="val-rubber">10 m/phút</span>
+            </div>
+            <input type="range" id="sl-rubber" class="glass-slider" min="6" max="14" step="0.5" value="10" oninput="updateRollerSim()">
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="sl-pressure" class="field-label" data-i18n="lblPressure">Lực ép 2 trục (1: Lỏng → 10: Chặt)</label>
+              <span class="mono-num" id="val-pressure">5</span>
+            </div>
+            <input type="range" id="sl-pressure" class="glass-slider" min="1" max="10" step="1" value="5" oninput="updateRollerSim()">
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="sl-steel" class="field-label" data-i18n="lblSteel">Tốc độ trục sắt / trục tán (m/phút)</label>
+              <span class="mono-num" id="val-steel">9 m/phút</span>
+            </div>
+            <input type="range" id="sl-steel" class="glass-slider" min="4" max="14" step="0.5" value="9" oninput="updateRollerSim()">
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" data-i18n="lblSteelDir">Chế độ quay trục sắt</span>
+            <div class="pill-row">
+              <button type="button" class="pill-tab active" id="btn-dir-forward" onclick="setSteelMode('forward')" data-i18n="btnDirFwd">Chạy thuận (Forward)</button>
+              <button type="button" class="pill-tab" id="btn-dir-reverse" onclick="setSteelMode('reverse')" data-i18n="btnDirRev">Quay ngược (&lt;6 g/m²)</button>
+            </div>
+          </div>
+
+          <div class="pill-row">
+            <button type="button" class="btn-secondary" onclick="resetRollerPreset('ideal')" data-i18n="btnPresetIdeal">Chuẩn 8–12 m/phút</button>
+            <button type="button" class="btn-secondary" onclick="resetRollerPreset('topcoat')" data-i18n="btnPresetTop">Topcoat &lt;6 g/m²</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 2: Tabs for SOP Startup/Shutdown, Low Gram Rules, Shore Hardness & Chart -->
+      <div class="inner-box">
+        <div class="pill-row" style="margin-bottom: 14px;">
+          <button type="button" class="pill-tab active" data-rtab="0" onclick="selectRollerTab(0)" data-i18n="rTab0">Bật / Tắt máy (SOP)</button>
+          <button type="button" class="pill-tab" data-rtab="1" onclick="selectRollerTab(1)" data-i18n="rTab1">Chỉnh định mức nhỏ (&lt;10 g/m²)</button>
+          <button type="button" class="pill-tab" data-rtab="2" onclick="selectRollerTab(2)" data-i18n="rTab2">Độ cứng Shore &amp; Độ nhớt</button>
+        </div>
+
+        <div id="rtab-panel-0">
+          <p style="margin-bottom: 12px;" data-i18n="sopHint">Nhấp vào từng thẻ để lật xem chi tiết thao tác khởi động và tắt máy cán UV an toàn.</p>
+          <div class="flipcard-grid" id="sop-flipcards">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div id="rtab-panel-1" style="display: none;">
+          <div class="grid-2">
+            <div class="inner-box-soft">
+              <span class="micro-label" data-i18n="lowGram1Lbl">ĐỊNH MỨC 6–10 g/m²</span>
+              <h3 style="margin: 6px 0;" data-i18n="lowGram1Title">Chạy thuận — Giảm sơn vừa</h3>
+              <ul style="margin: 0; padding-left: 18px; color: var(--on-surface-variant);" id="low-gram-list-1"></ul>
+            </div>
+            <div class="inner-box-soft">
+              <span class="micro-label" data-i18n="lowGram2Lbl">ĐỊNH MỨC &lt; 6 g/m² (TOPCOAT)</span>
+              <h3 style="margin: 6px 0;" data-i18n="lowGram2Title">Chế độ quay ngược (Reverse) &amp; Hạ thanh chắn</h3>
+              <p style="margin-bottom: 10px;" data-i18n="lowGram2Note">Khi dùng chế độ quay ngược, phải hạ thanh vét sơn (blade) để tránh tràn sơn. Tương quan tốc độ trục sắt và lượng sơn bị đảo ngược:</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th data-i18n="revThGoal">Mục tiêu g/m²</th>
+                      <th data-i18n="revThSpeed">Tốc độ trục sắt (Reverse)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td data-i18n="revRow1A">Tăng g/m²</td>
+                      <td class="mono-num" data-i18n="revRow1B">Giảm tốc độ trục sắt</td>
+                    </tr>
+                    <tr>
+                      <td data-i18n="revRow2A">Giảm g/m²</td>
+                      <td class="mono-num" data-i18n="revRow2B">Tăng tốc độ trục sắt</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="rtab-panel-2" style="display: none;">
+          <div class="grid-2" style="align-items: stretch;">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="inner-box-soft">
+                <span class="micro-label" data-i18n="shoreSpecLbl">ĐỘ CỨNG TRỤC CAO SU (ĐƠN VỊ: SHORE)</span>
+                <div class="grid-3" style="margin-top: 8px;">
+                  <div><strong class="mono-num">30–45</strong><div data-i18n="shoreFiller">Filler</div></div>
+                  <div><strong class="mono-num">30</strong><div data-i18n="shoreSealer">Sealer</div></div>
+                  <div><strong class="mono-num">25</strong><div data-i18n="shoreSponge">Sponge</div></div>
+                </div>
+              </div>
+              <div class="inner-box-soft">
+                <span class="micro-label" data-i18n="viscRuleLbl">QUY TẮC ĐỘ NHỚT &amp; ĐỘ CỨNG</span>
+                <ul style="margin: 8px 0 0; padding-left: 18px; color: var(--on-surface-variant);" id="shore-rules-list"></ul>
+              </div>
+            </div>
+            <div class="chart-box" id="shore-chart-box">
+              <canvas id="shoreChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video Player 1: Roller Coating Machine Operation -->
+      <div class="video-block">
+        <div class="section-head-row">
+          <div>
+            <span class="micro-label" data-i18n="vid1Micro">VIDEO THỰC HÀNH 01 · MÁY CÁN UV</span>
+            <h3 data-i18n="vid1Title">Vận Hành Máy Cán Sơn UV (Roller Coating Operation)</h3>
+          </div>
+          <span class="mono-num micro-label">ID: nq3nNo4JF7w</span>
+        </div>
+        <div class="video-frame-wrap">
+          <iframe src="https://www.youtube.com/embed/nq3nNo4JF7w" title="UV Roller Coating Machine Operation" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: UV Curing, Color-Change Simulation, Lamps, Power Puck II & Video 2 -->
+    <section id="uv-curing" class="section-card glass-surface">
+      <div class="section-head">
+        <span class="micro-label" data-i18n="curingMicro">PHẦN 2 · MÁY SẤY UV, ĐÈN GA/HG &amp; POWER PUCK II PLUS</span>
+        <h2 data-i18n="curingTitle">Cơ Chế Đóng Rắn Qua Đèn UV &amp; Đo Năng Lượng</h2>
+        <p data-i18n="curingDesc">Quan sát tấm gỗ di chuyển qua buồng sấy UV và thay đổi màu sắc/trạng thái đóng rắn khi tiếp xúc tia cực tím từ đèn Gallium (Ga) và Thủy ngân (Hg).</p>
+      </div>
+
+      <!-- Interactive 1: UV Curing Color-Change Visual Simulation -->
+      <div class="grid-sim">
+        <div class="sim-stage">
+          <div class="section-head-row">
+            <span class="micro-label" data-i18n="cureSimLbl">MÔ PHỎNG BIẾN ĐỔI MÀU &amp; ĐÓNG RẮN QUA BUỒNG ĐÈN UV</span>
+            <span class="status-pill status-ok" id="cure-status-badge">--</span>
+          </div>
+          <canvas id="curing-canvas" class="sim-canvas" width="600" height="230"></canvas>
+          <div class="grid-3">
+            <div class="inner-box-soft" style="padding: 10px 12px;">
+              <span class="micro-label" data-i18n="cureDoseLbl">Năng lượng ước tính</span>
+              <div class="mono-num" id="cure-dose-out" style="font-size: 1.1rem; font-weight: 600; color: var(--primary);">420 mJ/cm²</div>
+            </div>
+            <div class="inner-box-soft" style="padding: 10px 12px;">
+              <span class="micro-label" data-i18n="cureStageLbl">Trạng thái tấm gỗ</span>
+              <div id="cure-stage-out" style="font-size: 12.5px; font-weight: 600;">Đang sấy</div>
+            </div>
+            <div class="inner-box-soft" style="padding: 10px 12px;">
+              <span class="micro-label" data-i18n="cureAdhesionLbl">Kiểm tra bám dính</span>
+              <div id="cure-adhesion-out" style="font-size: 12.5px; font-weight: 600;">Đạt chuẩn</div>
+            </div>
+          </div>
+          <p id="cure-diag-text" style="font-size: 12.5px;"></p>
+        </div>
+
+        <div class="inner-box" style="display: flex; flex-direction: column; gap: 14px; justify-content: space-between;">
+          <div class="field-group">
+            <span class="field-label" data-i18n="lblCoatType">Loại sơn phủ trên phôi</span>
+            <div class="pill-row">
+              <button type="button" class="pill-tab active" id="btn-coat-clear" onclick="setCureCoating('clear')" data-i18n="btnCoatClear">Sơn trong (Clear)</button>
+              <button type="button" class="pill-tab" id="btn-coat-color" onclick="setCureCoating('color')" data-i18n="btnCoatColor">Sơn màu (Pigmented)</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" data-i18n="lblLampBank">Cấu hình dàn đèn sấy</span>
+            <div class="pill-row">
+              <button type="button" class="pill-tab active" id="btn-lamp-gahg" onclick="setLampConfig('gahg')">Ga + Hg + Hg</button>
+              <button type="button" class="pill-tab" id="btn-lamp-hg" onclick="setLampConfig('hg')" data-i18n="btnLampHgOnly">Chỉ đèn Hg</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" data-i18n="lblLampPower">Chế độ công suất đèn</span>
+            <div class="pill-row">
+              <button type="button" class="pill-tab" id="btn-pwr-50" onclick="setLampPower(50)">50%</button>
+              <button type="button" class="pill-tab" id="btn-pwr-75" onclick="setLampPower(75)">75%</button>
+              <button type="button" class="pill-tab active" id="btn-pwr-100" onclick="setLampPower(100)">100%</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="sl-cure-speed" class="field-label" data-i18n="lblCureSpeed">Tốc độ băng chuyền (m/phút)</label>
+              <span class="mono-num" id="val-cure-speed">10 m/phút</span>
+            </div>
+            <input type="range" id="sl-cure-speed" class="glass-slider" min="6" max="15" step="1" value="10" oninput="updateCureSpeed(this.value)">
+          </div>
+
+          <div class="pill-row">
+            <button type="button" class="btn-primary" id="btn-cure-toggle" onclick="toggleCurePlay()" data-i18n="btnPauseCure">Tạm dừng</button>
+            <button type="button" class="btn-secondary" onclick="resetCurePanel()" data-i18n="btnReplayCure">Chạy lại tấm gỗ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 2: Power Puck II Plus 4-Step Guide + Energy Chart -->
+      <div class="grid-2" style="align-items: stretch;">
+        <div class="inner-box" style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="section-head-row">
+            <div>
+              <span class="micro-label" data-i18n="puckMicro">THIẾT BỊ ĐO UV POWER PUCK II PLUS</span>
+              <h3 data-i18n="puckTitle">4 Bước đo năng lượng đèn (mJ/cm²)</h3>
+            </div>
+            <span class="mono-num score-capsule" id="puck-step-badge">1/4</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="puck-progress-fill" style="width: 25%;"></div>
+          </div>
+          <div class="pill-row" id="puck-step-buttons">
+            <button type="button" class="pill-tab active" onclick="selectPuckStep(0)" data-i18n="puckBtn0">Bước 1</button>
+            <button type="button" class="pill-tab" onclick="selectPuckStep(1)" data-i18n="puckBtn1">Bước 2</button>
+            <button type="button" class="pill-tab" onclick="selectPuckStep(2)" data-i18n="puckBtn2">Bước 3</button>
+            <button type="button" class="pill-tab" onclick="selectPuckStep(3)" data-i18n="puckBtn3">Bước 4</button>
+          </div>
+          <div class="inner-box-strong" id="puck-step-content" style="flex: 1;">
+            <!-- Populated by JS -->
+          </div>
+          <div class="inner-box-soft">
+            <span class="micro-label" data-i18n="energyAdjLbl">QUY TẮC CHỈNH NĂNG LƯỢNG &amp; KIỂM TRA ĐÓNG RẮN</span>
+            <p id="energy-adj-text" style="margin-top: 6px; font-size: 12.5px;"></p>
+          </div>
+        </div>
+
+        <div class="chart-box" id="energy-chart-box" style="height: auto; min-height: 300px;">
+          <canvas id="energyChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Video Player 2: UV Curing Line Process -->
+      <div class="video-block">
+        <div class="section-head-row">
+          <div>
+            <span class="micro-label" data-i18n="vid2Micro">VIDEO THỰC HÀNH 02 · CHUYỀN SẤY UV</span>
+            <h3 data-i18n="vid2Title">Quy Trình Sấy UV Công Nghiệp (UV Curing Line Process)</h3>
+          </div>
+          <span class="mono-num micro-label">ID: 278lrN9tqOU</span>
+        </div>
+        <div class="video-frame-wrap">
+          <iframe src="https://www.youtube.com/embed/278lrN9tqOU" title="UV Curing Line Process" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Coating Weight (g/m2) Calculator & Practical Rework Rules -->
+    <section id="calculator" class="section-card glass-surface">
+      <div class="section-head">
+        <span class="micro-label" data-i18n="calcMicro">PHẦN 3 · TÍNH TOÁN ĐỊNH MỨC SƠN (g/m²)</span>
+        <h2 data-i18n="calcTitle">Công Cụ Tính Khối Lượng Sơn Ứng Dụng &amp; Lưu Ý Thực Tiễn</h2>
+        <p data-i18n="calcDesc">Quy đổi kích thước tấm gỗ sang mét vuông (m²), tính lượng sơn thực tế hoặc tính ngược khối lượng mục tiêu để kiểm soát nhanh trên chuyền sản xuất.</p>
+      </div>
+
+      <!-- Interactive 1: Forward / Reverse Calculator -->
+      <div class="inner-box">
+        <div class="section-head-row" style="margin-bottom: 14px;">
+          <div class="pill-row">
+            <button type="button" class="pill-tab active" id="btn-calc-fwd" onclick="setCalcMode('forward')" data-i18n="calcModeFwd">Tính xuôi (Tìm g/m²)</button>
+            <button type="button" class="pill-tab" id="btn-calc-rev" onclick="setCalcMode('reverse')" data-i18n="calcModeRev">Tính ngược (Kiểm tra nhanh)</button>
+          </div>
+          <button type="button" class="btn-secondary" onclick="loadCalcExample()" data-i18n="btnCalcExample">Nạp ví dụ chuẩn (25×40 cm)</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="inner-box-soft" style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="grid-2">
+              <div class="field-group">
+                <label for="inp-len" class="field-label" data-i18n="lblLen">Chiều dài phôi (cm)</label>
+                <input type="number" id="inp-len" class="text-input" value="25" min="1" step="0.5" oninput="computeCoatingWeight()">
+              </div>
+              <div class="field-group">
+                <label for="inp-wid" class="field-label" data-i18n="lblWid">Chiều rộng phôi (cm)</label>
+                <input type="number" id="inp-wid" class="text-input" value="40" min="1" step="0.5" oninput="computeCoatingWeight()">
+              </div>
+            </div>
+
+            <div class="grid-2" id="calc-fwd-inputs">
+              <div class="field-group">
+                <label for="inp-w0" class="field-label" data-i18n="lblW0">Khối lượng ban đầu (g)</label>
+                <input type="number" id="inp-w0" class="text-input" value="100" min="0" step="0.1" oninput="computeCoatingWeight()">
+              </div>
+              <div class="field-group">
+                <label for="inp-w1" class="field-label" data-i18n="lblW1">Khối lượng sau lăn &amp; sấy (g)</label>
+                <input type="number" id="inp-w1" class="text-input" value="110" min="0" step="0.1" oninput="computeCoatingWeight()">
+              </div>
+            </div>
+
+            <div class="grid-2" id="calc-rev-inputs" style="display: none;">
+              <div class="field-group">
+                <label for="inp-target-gm2" class="field-label" data-i18n="lblTargetGm2">Định mức lưu trình (g/m²)</label>
+                <input type="number" id="inp-target-gm2" class="text-input" value="15" min="1" step="0.5" oninput="computeCoatingWeight()">
+              </div>
+              <div class="field-group">
+                <label for="inp-panel-raw" class="field-label" data-i18n="lblPanelRaw">Khối lượng panel thô (g)</label>
+                <input type="number" id="inp-panel-raw" class="text-input" value="450" min="1" step="0.5" oninput="computeCoatingWeight()">
+              </div>
+            </div>
+          </div>
+
+          <div class="inner-box-strong" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+            <div class="grid-2">
+              <div>
+                <span class="micro-label" data-i18n="resAreaLbl">Diện tích quy đổi (m²)</span>
+                <div class="kpi-value" id="res-area">0.100 m²</div>
+              </div>
+              <div>
+                <span class="micro-label" data-i18n="resAppliedLbl">Lượng sơn thực tế / mục tiêu</span>
+                <div class="kpi-value" id="res-paint">10.00 g</div>
+              </div>
+            </div>
+            <div style="border-top: 1px solid var(--inner-border); padding-top: 12px;">
+              <span class="micro-label" id="res-main-lbl">KẾT QUẢ ĐỊNH MỨC SƠN</span>
+              <div class="mono-num" id="res-main-val" style="font-size: 1.75rem; font-weight: 700; color: var(--primary); margin-top: 2px;">100.0 g/m²</div>
+              <p id="res-formula-note" style="margin-top: 6px; font-size: 12px;"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 2: Practical Rework Flipcards -->
+      <div>
+        <div class="section-head" style="margin-bottom: 10px;">
+          <span class="micro-label" data-i18n="reworkMicro">LƯU Ý THỰC TIỄN KHI CÁN SAI ĐỊNH MỨC</span>
+          <h3 data-i18n="reworkTitle">Nhấp vào thẻ để xem cách xử lý đúng cho từng lớp sơn</h3>
+        </div>
+        <div class="flipcard-grid" id="rework-flipcards">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Troubleshooting Matrix & Interactive Maintenance Checklist Table -->
+    <section id="maintenance" class="section-card glass-surface">
+      <div class="section-head">
+        <span class="micro-label" data-i18n="maintMicro">PHẦN 4 · XỬ LÝ LỖI &amp; LỊCH BẢO TRÌ CHUYỀN UV</span>
+        <h2 data-i18n="maintTitle">Chẩn Đoán Sự Cố Bề Mặt &amp; Danh Mục Kiểm Tra Định Kỳ</h2>
+        <p data-i18n="maintDesc">Lọc nhanh nguyên nhân lỗi theo nhóm hoặc đánh dấu hoàn thành các hạng mục vệ sinh, hiệu chuẩn và kiểm tra QA/QC trong ca làm việc.</p>
+      </div>
+
+      <!-- Interactive 1: Filterable Defect Matrix -->
+      <div class="inner-box">
+        <div class="section-head-row" style="margin-bottom: 12px;">
+          <span class="micro-label" data-i18n="defectMicro">BẢNG TRA CỨU LỖI CÁN &amp; SẤY UV</span>
+          <div class="pill-row">
+            <button type="button" class="pill-tab active" data-dfilter="all" onclick="filterDefects('all')" data-i18n="dfAll">Tất cả</button>
+            <button type="button" class="pill-tab" data-dfilter="surface" onclick="filterDefects('surface')" data-i18n="dfSurface">Lỗi bề mặt</button>
+            <button type="button" class="pill-tab" data-dfilter="curing" onclick="filterDefects('curing')" data-i18n="dfCuring">Bám dính &amp; Sấy</button>
+            <button type="button" class="pill-tab" data-dfilter="weight" onclick="filterDefects('weight')" data-i18n="dfWeight">Định mức g/m²</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="dThSym">Hiện tượng lỗi</th>
+                <th data-i18n="dThCause">Nguyên nhân chính</th>
+                <th data-i18n="dThFix">Cách khắc phục</th>
+              </tr>
+            </thead>
+            <tbody id="defect-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive 2: Maintenance & QA/QC Checklist Table with Progress Bar -->
+      <div class="inner-box">
+        <div class="section-head-row" style="margin-bottom: 10px;">
+          <div>
+            <span class="micro-label" data-i18n="chkMicro">DANH MỤC BẢO TRÌ &amp; KIỂM SOÁT CHẤT LƯỢNG</span>
+            <h3 data-i18n="chkTitle">Đánh dấu kiểm tra vận hành chuyền UV</h3>
+          </div>
+          <div class="score-capsule">
+            <span class="micro-label" data-i18n="chkDoneLbl">Hoàn thành</span>
+            <span class="mono-num" id="maint-progress-text">0/6</span>
+          </div>
+        </div>
+        <div class="progress-track" style="margin-bottom: 12px;">
+          <div class="progress-fill" id="maint-progress-fill" style="width: 0%;"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 44px;" data-i18n="mThCheck">Chọn</th>
+                <th data-i18n="mThItem">Hạng mục</th>
+                <th data-i18n="mThFreq">Tần suất / Ngưỡng</th>
+                <th data-i18n="mThSpec">Hóa chất / Ghi chú chuẩn</th>
+              </tr>
+            </thead>
+            <tbody id="maint-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: 5-Question Horizontal Quiz -->
+    <section id="quiz" class="section-card glass-surface">
+      <div class="section-head-row">
+        <div class="section-head">
+          <span class="micro-label" data-i18n="quizMicro">KIỂM TRA KIẾN THỨC · 5 CÂU HỎI</span>
+          <h2 data-i18n="quizTitle">Đánh Giá Nắm Vững Quy Trình Công Nghệ UV</h2>
+          <p data-i18n="quizDesc">Mỗi câu có 3 lựa chọn (các phương án nhiễu đều chứa một phần thông tin đúng). Chọn một đáp án để xem giải thích chi tiết và nhấn Tiếp theo.</p>
+        </div>
+        <div class="score-capsule">
+          <span class="micro-label" data-i18n="quizScoreLbl">Điểm số</span>
+          <span class="mono-num" id="quiz-score-val">0/5</span>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span class="micro-label" data-i18n="quizProgLbl">Tiến độ câu hỏi</span>
+          <span class="mono-num" id="quiz-progress-text" style="font-weight: 600;">1/5</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="quiz-progress-fill" style="width: 20%;"></div>
+        </div>
+      </div>
+
+      <div class="quiz-viewport">
+        <div class="quiz-track" id="quiz-track">
+          <!-- 5 slides rendered horizontally by JS -->
+        </div>
+      </div>
+
+      <div class="quiz-footer">
+        <button type="button" class="btn-secondary" id="quiz-prev-btn" onclick="moveQuiz(-1)" data-i18n="quizPrev">← Câu trước</button>
+        <div class="quiz-dots" id="quiz-dots"></div>
+        <div class="pill-row">
+          <button type="button" class="btn-secondary" id="quiz-reset-btn" onclick="resetQuiz(this)" data-i18n="quizReset">Làm lại</button>
+          <button type="button" class="btn-primary" id="quiz-next-btn" onclick="moveQuiz(1)" data-i18n="quizNext">Tiếp theo →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer glass-surface">
+      <p style="font-weight: 600; color: var(--on-surface);">Developed by Zack Lu</p>
+      <span class="micro-label" data-i18n="footerSource">Nguồn tài liệu: UV Technology Workshop · Giao diện song ngữ VI / EN</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       STATE & BILINGUAL DICTIONARY
+       ========================================================================= */
+    const appState = {
+      lang: 'vi',
+      activePillar: 0,
+      activeCycleStep: 0,
+      rollerTab: 0,
+      steelMode: 'forward',
+      cureCoating: 'clear',
+      lampConfig: 'gahg',
+      lampPower: 100,
+      cureSpeed: 10,
+      curePlaying: true,
+      curePanelX: 0,
+      puckStep: 0,
+      calcMode: 'forward',
+      defectFilter: 'all',
+      maintChecked: [false, false, false, false, false, false],
+      quizIndex: 0,
+      quizAnswers: [null, null, null, null, null]
+    };
+
+    let shoreChartInstance = null;
+    let energyChartInstance = null;
+    let animFrameId = null;
+    let rollerOffset = 0;
+
+    const I18N = {
+      vi: {
+        brandTitle: `Công Nghệ Sơn Phủ UV`,
+        navOverview: `Tổng quan`,
+        navRoller: `Máy cán UV`,
+        navCuring: `Máy sấy & Đèn UV`,
+        navCalc: `Tính g/m²`,
+        navMaint: `Bảo trì & Lỗi`,
+        navQuiz: `Kiểm tra`,
+        navScoreLbl: `Điểm`,
+        heroEyebrow: `UV TECHNOLOGY WORKSHOP · HƯỚNG DẪN TƯƠNG TÁC`,
+        heroTitle: `Công Nghệ Sơn Phủ & Sấy UV Công Nghiệp`,
+        heroSubtitle: `Khám phá toàn bộ chu trình lăn sơn UV, nguyên lý hiệu chỉnh trục cán, cơ chế đóng rắn dưới đèn Gallium và Thủy ngân, cách đo năng lượng bằng UV Power Puck II Plus và kiểm soát định mức g/m².`,
+        kpi1Lbl: `Tốc độ chuyền chuẩn`,
+        kpi1Sub: `Bằng tốc độ trục cao su`,
+        kpi2Lbl: `Độ hạ trục cao su`,
+        kpi2Sub: `Thấp hơn bề dày phôi gỗ`,
+        kpi3Lbl: `Tuổi thọ bóng đèn UV`,
+        kpi3Sub: `Hoặc thay khi năng suất giảm`,
+        kpi4Lbl: `Chờ nguội kiểm QC`,
+        kpi4Sub: `Trước khi đo màu, bóng, bám dính`,
+        pillarsMicro: `4 THÔNG SỐ CỐT LÕI CỦA CHUYỀN UV CĂN BẢN`,
+        pillarsTitle: `Chọn từng thông số để xem quy tắc kiểm soát`,
+        pillarTab0: `1. Tốc độ băng tải`,
+        pillarTab1: `2. Lực ép 2 trục`,
+        pillarTab2: `3. Chiều cao trục cao su`,
+        pillarTab3: `4. Năng lượng đèn UV`,
+        cycleMicro: `CHU TRÌNH 9 BƯỚC LĂN UV CHUẨN`,
+        cycleTitle: `Nhấp vào từng bước để theo dõi tiến trình vận hành`,
+        cycleStepLbl: `Bước`,
+        rollerMicro: `PHẦN 1 · MÁY CÁN UV & HIỆU CHỈNH TRỤC`,
+        rollerTitle: `Nguyên Lý Cán Sơn Bằng Trục & Mô Phỏng Bề Mặt`,
+        rollerDesc: `Điều chỉnh tốc độ băng tải, tốc độ trục cao su, lực ép và chiều quay của trục sắt (trục tán sơn) để quan sát trực tiếp lượng sơn xuống bề mặt gỗ (g/m²) và các lỗi bề mặt phát sinh.`,
+        rollerSimLbl: `MÔ PHỎNG CÁN SƠN LÊN TẤM GỖ`,
+        rollerOutWeight: `Định mức ước tính`,
+        rollerOutGap: `Độ lệch tốc độ`,
+        rollerOutBlade: `Thanh vét sơn (Blade)`,
+        lblConveyor: `Tốc độ băng tải (m/phút)`,
+        lblRubber: `Tốc độ trục cao su (m/phút)`,
+        lblPressure: `Lực ép 2 trục (1: Lỏng → 10: Chặt)`,
+        lblSteel: `Tốc độ trục sắt / trục tán (m/phút)`,
+        lblSteelDir: `Chế độ quay trục sắt`,
+        btnDirFwd: `Chạy thuận (Forward)`,
+        btnDirRev: `Quay ngược (<6 g/m²)`,
+        btnPresetIdeal: `Chuẩn 8–12 m/phút`,
+        btnPresetTop: `Topcoat <6 g/m²`,
+        rTab0: `Bật / Tắt máy (SOP)`,
+        rTab1: `Chỉnh định mức nhỏ (<10 g/m²)`,
+        rTab2: `Độ cứng Shore & Độ nhớt`,
+        sopHint: `Nhấp vào từng thẻ để lật xem chi tiết thao tác khởi động và tắt máy cán UV an toàn.`,
+        lowGram1Lbl: `ĐỊNH MỨC 6–10 g/m²`,
+        lowGram1Title: `Chạy thuận — Giảm sơn vừa`,
+        lowGram2Lbl: `ĐỊNH MỨC < 6 g/m² (TOPCOAT)`,
+        lowGram2Title: `Chế độ quay ngược (Reverse) & Hạ thanh chắn`,
+        lowGram2Note: `Khi dùng chế độ quay ngược, phải hạ thanh vét sơn (blade) để tránh tràn sơn. Tương quan tốc độ trục sắt và lượng sơn bị đảo ngược:`,
+        revThGoal: `Mục tiêu g/m²`,
+        revThSpeed: `Tốc độ trục sắt (Reverse)`,
+        revRow1A: `Tăng g/m²`,
+        revRow1B: `Giảm tốc độ trục sắt`,
+        revRow2A: `Giảm g/m²`,
+        revRow2B: `Tăng tốc độ trục sắt`,
+        shoreSpecLbl: `ĐỘ CỨNG TRỤC CAO SU (ĐƠN VỊ: SHORE)`,
+        shoreFiller: `Filler`,
+        shoreSealer: `Sealer`,
+        shoreSponge: `Sponge`,
+        viscRuleLbl: `QUY TẮC ĐỘ NHỚT & ĐỘ CỨNG`,
+        vid1Micro: `VIDEO THỰC HÀNH 01 · MÁY CÁN UV`,
+        vid1Title: `Vận Hành Máy Cán Sơn UV (Roller Coating Operation)`,
+        curingMicro: `PHẦN 2 · MÁY SẤY UV, ĐÈN GA/HG & POWER PUCK II PLUS`,
+        curingTitle: `Cơ Chế Đóng Rắn Qua Đèn UV & Đo Năng Lượng`,
+        curingDesc: `Quan sát tấm gỗ di chuyển qua buồng sấy UV và thay đổi màu sắc/trạng thái đóng rắn khi tiếp xúc tia cực tím từ đèn Gallium (Ga) và Thủy ngân (Hg).`,
+        cureSimLbl: `MÔ PHỎNG BIẾN ĐỔI MÀU & ĐÓNG RẮN QUA BUỒNG ĐÈN UV`,
+        cureDoseLbl: `Năng lượng ước tính`,
+        cureStageLbl: `Trạng thái tấm gỗ`,
+        cureAdhesionLbl: `Kiểm tra bám dính`,
+        lblCoatType: `Loại sơn phủ trên phôi`,
+        btnCoatClear: `Sơn trong (Clear)`,
+        btnCoatColor: `Sơn màu (Pigmented)`,
+        lblLampBank: `Cấu hình dàn đèn sấy`,
+        btnLampHgOnly: `Chỉ đèn Hg`,
+        lblLampPower: `Chế độ công suất đèn`,
+        lblCureSpeed: `Tốc độ băng chuyền (m/phút)`,
+        btnPauseCure: `Tạm dừng`,
+        btnPlayCure: `Tiếp tục`,
+        btnReplayCure: `Chạy lại tấm gỗ`,
+        puckMicro: `THIẾT BỊ ĐO UV POWER PUCK II PLUS`,
+        puckTitle: `4 Bước đo năng lượng đèn (mJ/cm²)`,
+        puckBtn0: `Bước 1`,
+        puckBtn1: `Bước 2`,
+        puckBtn2: `Bước 3`,
+        puckBtn3: `Bước 4`,
+        energyAdjLbl: `QUY TẮC CHỈNH NĂNG LƯỢNG & KIỂM TRA ĐÓNG RẮN`,
+        vid2Micro: `VIDEO THỰC HÀNH 02 · CHUYỀN SẤY UV`,
+        vid2Title: `Quy Trình Sấy UV Công Nghiệp (UV Curing Line Process)`,
+        calcMicro: `PHẦN 3 · TÍNH TOÁN ĐỊNH MỨC SƠN (g/m²)`,
+        calcTitle: `Công Cụ Tính Khối Lượng Sơn Ứng Dụng & Lưu Ý Thực Tiễn`,
+        calcDesc: `Quy đổi kích thước tấm gỗ sang mét vuông (m²), tính lượng sơn thực tế hoặc tính ngược khối lượng mục tiêu để kiểm soát nhanh trên chuyền sản xuất.`,
+        calcModeFwd: `Tính xuôi (Tìm g/m²)`,
+        calcModeRev: `Tính ngược (Kiểm tra nhanh)`,
+        btnCalcExample: `Nạp ví dụ chuẩn (25×40 cm)`,
+        lblLen: `Chiều dài phôi (cm)`,
+        lblWid: `Chiều rộng phôi (cm)`,
+        lblW0: `Khối lượng ban đầu (g)`,
+        lblW1: `Khối lượng sau lăn & sấy (g)`,
+        lblTargetGm2: `Định mức lưu trình (g/m²)`,
+        lblPanelRaw: `Khối lượng panel thô (g)`,
+        resAreaLbl: `Diện tích quy đổi (m²)`,
+        resAppliedLbl: `Lượng sơn thực tế / mục tiêu`,
+        reworkMicro: `LƯU Ý THỰC TIỄN KHI CÁN SAI ĐỊNH MỨC`,
+        reworkTitle: `Nhấp vào thẻ để xem cách xử lý đúng cho từng lớp sơn`,
+        maintMicro: `PHẦN 4 · XỬ LÝ LỖI & LỊCH BẢO TRÌ CHUYỀN UV`,
+        maintTitle: `Chẩn Đoán Sự Cố Bề Mặt & Danh Mục Kiểm Tra Định Kỳ`,
+        maintDesc: `Lọc nhanh nguyên nhân lỗi theo nhóm hoặc đánh dấu hoàn thành các hạng mục vệ sinh, hiệu chuẩn và kiểm tra QA/QC trong ca làm việc.`,
+        defectMicro: `BẢNG TRA CỨU LỖI CÁN & SẤY UV`,
+        dfAll: `Tất cả`,
+        dfSurface: `Lỗi bề mặt`,
+        dfCuring: `Bám dính & Sấy`,
+        dfWeight: `Định mức g/m²`,
+        dThSym: `Hiện tượng lỗi`,
+        dThCause: `Nguyên nhân chính`,
+        dThFix: `Cách khắc phục`,
+        chkMicro: `DANH MỤC BẢO TRÌ & KIỂM SOÁT CHẤT LƯỢNG`,
+        chkTitle: `Đánh dấu kiểm tra vận hành chuyền UV`,
+        chkDoneLbl: `Hoàn thành`,
+        mThCheck: `Chọn`,
+        mThItem: `Hạng mục`,
+        mThFreq: `Tần suất / Ngưỡng`,
+        mThSpec: `Hóa chất / Ghi chú chuẩn`,
+        quizMicro: `KIỂM TRA KIẾN THỨC · 5 CÂU HỎI`,
+        quizTitle: `Đánh Giá Nắm Vững Quy Trình Công Nghệ UV`,
+        quizDesc: `Mỗi câu có 3 lựa chọn (các phương án nhiễu đều chứa một phần thông tin đúng). Chọn một đáp án để xem giải thích chi tiết và nhấn Tiếp theo.`,
+        quizScoreLbl: `Điểm số`,
+        quizProgLbl: `Tiến độ câu hỏi`,
+        quizPrev: `← Câu trước`,
+        quizNext: `Tiếp theo →`,
+        quizDoneBtn: `Hoàn tất`,
+        quizReset: `Làm lại`,
+        quizResetArm: `Nhấn lần nữa để đặt lại`,
+        footerSource: `Nguồn tài liệu: UV Technology Workshop · Giao diện song ngữ VI / EN`
+      },
+      en: {
+        brandTitle: `UV Coating Technology`,
+        navOverview: `Overview`,
+        navRoller: `Roller Coater`,
+        navCuring: `UV Curing`,
+        navCalc: `g/m² Calc`,
+        navMaint: `Maintenance`,
+        navQuiz: `Quiz`,
+        navScoreLbl: `Score`,
+        heroEyebrow: `UV TECHNOLOGY WORKSHOP · INTERACTIVE GUIDE`,
+        heroTitle: `Industrial UV Coating & Curing Technology`,
+        heroSubtitle: `Explore the complete 9-step UV roller coating line, roller coater mechanics, Gallium and Mercury UV lamp curing, UV Power Puck II Plus measurement, and g/m² coating weight control.`,
+        kpi1Lbl: `Standard Line Speed`,
+        kpi1Sub: `Matched to rubber roller speed`,
+        kpi2Lbl: `Rubber Roller Offset`,
+        kpi2Sub: `Lower than panel thickness`,
+        kpi3Lbl: `UV Lamp Lifespan`,
+        kpi3Sub: `Or replace when output drops`,
+        kpi4Lbl: `QA/QC Cooling Time`,
+        kpi4Sub: `Wait before color, gloss & adhesion tests`,
+        pillarsMicro: `4 CORE CONTROL PARAMETERS OF A UV LINE`,
+        pillarsTitle: `Select each parameter to review its control rules`,
+        pillarTab0: `1. Conveyor Speed`,
+        pillarTab1: `2. Roller Nip Pressure`,
+        pillarTab2: `3. Rubber Roller Height`,
+        pillarTab3: `4. UV Lamp Energy`,
+        cycleMicro: `9-STEP STANDARD UV COATING CYCLE`,
+        cycleTitle: `Click any step to trace the production workflow`,
+        cycleStepLbl: `Step`,
+        rollerMicro: `SECTION 1 · UV ROLLER COATER & ADJUSTMENTS`,
+        rollerTitle: `Roller Coating Mechanics & Live Surface Simulation`,
+        rollerDesc: `Adjust conveyor speed, rubber roller speed, nip pressure, and steel doctor roller rotation mode to observe coating weight (g/m²) and surface defect formation in real time.`,
+        rollerSimLbl: `ROLLER COATING DEPOSITION SIMULATION`,
+        rollerOutWeight: `Est. Coating Weight`,
+        rollerOutGap: `Speed Mismatch`,
+        rollerOutBlade: `Doctor Blade`,
+        lblConveyor: `Conveyor Speed (m/min)`,
+        lblRubber: `Rubber Roller Speed (m/min)`,
+        lblPressure: `Nip Pressure (1: Loose → 10: Tight)`,
+        lblSteel: `Steel Doctor Roller Speed (m/min)`,
+        lblSteelDir: `Steel Roller Direction`,
+        btnDirFwd: `Forward (Normal)`,
+        btnDirRev: `Reverse (<6 g/m²)`,
+        btnPresetIdeal: `Standard 8–12 m/min`,
+        btnPresetTop: `Topcoat <6 g/m²`,
+        rTab0: `Startup / Shutdown SOP`,
+        rTab1: `Low Coat Weight (<10 g/m²)`,
+        rTab2: `Shore Hardness & Viscosity`,
+        sopHint: `Click each card to flip and reveal safe startup and shutdown procedures for the UV roller coater.`,
+        lowGram1Lbl: `COATING WEIGHT 6–10 g/m²`,
+        lowGram1Title: `Forward Mode — Moderate Reduction`,
+        lowGram2Lbl: `COATING WEIGHT < 6 g/m² (TOPCOAT)`,
+        lowGram2Title: `Reverse Steel Roller & Lowered Blade`,
+        lowGram2Note: `When running reverse mode, lower the scraper blade to prevent paint overflow. The relationship between steel roller speed and coating weight reverses:`,
+        revThGoal: `Target g/m²`,
+        revThSpeed: `Steel Roller Speed (Reverse)`,
+        revRow1A: `Increase g/m²`,
+        revRow1B: `Decrease steel speed`,
+        revRow2A: `Decrease g/m²`,
+        revRow2B: `Increase steel speed`,
+        shoreSpecLbl: `RUBBER ROLLER HARDNESS (SHORE)`,
+        shoreFiller: `Filler`,
+        shoreSealer: `Sealer`,
+        shoreSponge: `Sponge`,
+        viscRuleLbl: `VISCOSITY & HARDNESS RULES`,
+        vid1Micro: `DEMO VIDEO 01 · ROLLER COATER`,
+        vid1Title: `UV Roller Coating Machine Operation`,
+        curingMicro: `SECTION 2 · UV CURING OVEN, GA/HG LAMPS & POWER PUCK II`,
+        curingTitle: `UV Photochemical Curing & Energy Measurement`,
+        curingDesc: `Watch a coated wood panel travel through the UV curing tunnel, changing color and state under Gallium (Ga) and Mercury (Hg) lamps.`,
+        cureSimLbl: `PANEL COLOR & CURING STATE SIMULATION`,
+        cureDoseLbl: `Estimated UV Dose`,
+        cureStageLbl: `Panel State`,
+        cureAdhesionLbl: `Adhesion Check`,
+        lblCoatType: `Coating Type`,
+        btnCoatClear: `Clear Coat`,
+        btnCoatColor: `Pigmented Color`,
+        lblLampBank: `Lamp Bank Setup`,
+        btnLampHgOnly: `Hg Only`,
+        lblLampPower: `Lamp Power Mode`,
+        lblCureSpeed: `Conveyor Speed (m/min)`,
+        btnPauseCure: `Pause`,
+        btnPlayCure: `Resume`,
+        btnReplayCure: `Replay Panel`,
+        puckMicro: `UV POWER PUCK II PLUS RADIOMETER`,
+        puckTitle: `4-Step Lamp Energy Measurement (mJ/cm²)`,
+        puckBtn0: `Step 1`,
+        puckBtn1: `Step 2`,
+        puckBtn2: `Step 3`,
+        puckBtn3: `Step 4`,
+        energyAdjLbl: `ENERGY ADJUSTMENT & CURING TEST RULES`,
+        vid2Micro: `DEMO VIDEO 02 · UV CURING LINE`,
+        vid2Title: `Industrial UV Curing Line Process`,
+        calcMicro: `SECTION 3 · COATING WEIGHT (g/m²) CALCULATOR`,
+        calcTitle: `Coating Weight Calculator & Practical Rework Rules`,
+        calcDesc: `Convert panel dimensions to square meters (m²), calculate actual applied g/m², or run reverse target-weight calculations for rapid line checks.`,
+        calcModeFwd: `Forward Calc (Find g/m²)`,
+        calcModeRev: `Reverse Calc (Quick Check)`,
+        btnCalcExample: `Load Workshop Example (25×40 cm)`,
+        lblLen: `Panel Length (cm)`,
+        lblWid: `Panel Width (cm)`,
+        lblW0: `Initial Weight (g)`,
+        lblW1: `Coated & Cured Weight (g)`,
+        lblTargetGm2: `Target Process g/m²`,
+        lblPanelRaw: `Raw Panel Weight (g)`,
+        resAreaLbl: `Converted Area (m²)`,
+        resAppliedLbl: `Actual / Target Paint Weight`,
+        reworkMicro: `PRACTICAL REWORK RULES FOR COATING ERRORS`,
+        reworkTitle: `Click cards to reveal proper rework actions by coat layer`,
+        maintMicro: `SECTION 4 · TROUBLESHOOTING & MAINTENANCE SCHEDULE`,
+        maintTitle: `Surface Defect Diagnostics & Periodic Checklist`,
+        maintDesc: `Filter coating defects by category or check off shift maintenance, calibration, and QA/QC readiness items.`,
+        defectMicro: `UV COATING & CURING DEFECT MATRIX`,
+        dfAll: `All`,
+        dfSurface: `Surface`,
+        dfCuring: `Curing & Adhesion`,
+        dfWeight: `Coating Weight`,
+        dThSym: `Symptom`,
+        dThCause: `Root Cause`,
+        dThFix: `Corrective Action`,
+        chkMicro: `MAINTENANCE & QA/QC CHECKLIST`,
+        chkTitle: `Track UV line compliance items`,
+        chkDoneLbl: `Done`,
+        mThCheck: `Check`,
+        mThItem: `Task Item`,
+        mThFreq: `Frequency / Threshold`,
+        mThSpec: `Solvent / Standard Note`,
+        quizMicro: `KNOWLEDGE CHECK · 5 QUESTIONS`,
+        quizTitle: `UV Coating Technology Mastery Quiz`,
+        quizDesc: `Each question has 3 choices where both distractors are partially correct. Select an answer to read option-specific feedback, then click Next.`,
+        quizScoreLbl: `Score`,
+        quizProgLbl: `Question Progress`,
+        quizPrev: `← Previous`,
+        quizNext: `Next →`,
+        quizDoneBtn: `Completed`,
+        quizReset: `Retry Quiz`,
+        quizResetArm: `Click again to reset`,
+        footerSource: `Source: UV Technology Workshop · Bilingual Interface VI / EN`
+      }
+    };
+
+    const PILLARS_DATA = [
+      {
+        viTitle: `1. Tốc độ băng tải (8–12 m/phút)`,
+        enTitle: `1. Conveyor Speed (8–12 m/min)`,
+        viBody: `Tùy thuộc điều kiện chạy chuyền thực tế của nhà máy (thường 8–12 m/phút). Nguyên tắc bắt buộc: tốc độ băng tải PHẢI luôn bằng với tốc độ quay của trục cao su thì bề mặt sơn mới đạt chuẩn và tránh mài mòn làm hư trục.`,
+        enBody: `Depends on factory line conditions (typically 8–12 m/min). Mandatory rule: conveyor speed MUST always equal rubber applicator roller speed for a smooth surface and to prevent premature roller damage.`
+      },
+      {
+        viTitle: `2. Lực ép giữa trục sắt (trục tán) và trục cao su`,
+        enTitle: `2. Nip Pressure Between Steel & Rubber Rollers`,
+        viBody: `Quyết định trực tiếp lượng sơn lăn xuống bề mặt phôi (đơn vị g/m²). Lực ép càng cao (siết chặt) → lượng sơn xuống càng ít (màng mỏng). Lực ép càng ít (nới lỏng) → lượng sơn xuống càng nhiều (màng dày). Cần chỉnh vừa đủ theo độ mềm trục để không hư trục cao su.`,
+        enBody: `Directly controls applied coating weight (g/m²). Higher nip pressure (tighter) delivers less coating (thinner film); lower pressure (looser) delivers more coating (thicker film). Avoid excessive pressure to protect the rubber roller.`
+      },
+      {
+        viTitle: `3. Chiều cao trục cao su so với mặt băng chuyền`,
+        enTitle: `3. Rubber Roller Height Relative to Conveyor`,
+        viBody: `Đo chính xác chiều dày Panel trước khi chỉnh. Thông thường chỉ hạ chiều cao trục thấp hơn một ít so với bề dày phôi, khoảng 1.5–1.8 mm tùy máy. Tránh ép quá chặt gây biến dạng và hư trục cao su.`,
+        enBody: `Measure exact panel thickness first. Typically set roller height slightly below panel thickness by about 1.5–1.8 mm depending on machine design. Never over-compress, or the rubber roller will be damaged.`
+      },
+      {
+        viTitle: `4. Năng lượng đèn sấy UV (mJ/cm²)`,
+        enTitle: `4. UV Curing Lamp Energy (mJ/cm²)`,
+        viBody: `Đo bằng máy UV Power Puck II Plus trước khi chạy hàng loạt (ít nhất 2 lần/ngày). Mỗi đèn thường có các mức 50%, 75%, 100%. Đèn Ga đặt đầu để sấy lớp chân cho sơn màu; đèn Hg đặt sau để đóng rắn bề mặt.`,
+        enBody: `Measured with UV Power Puck II Plus prior to production (at least twice daily). Lamps typically offer 50%, 75%, and 100% power modes. Place Ga lamps first to cure base layers of pigmented coats; Hg lamps cure the surface.`
+      }
+    ];
+
+    const CYCLE_STEPS = [
+      { vi: `Khởi động máy sấy`, en: `Start UV Oven`, viDesc: `Bật hệ thống đèn sấy UV và quạt hút để ổn định nhiệt độ và cường độ bức xạ trước khi đưa phôi vào chuyền.`, enDesc: `Power on the UV curing lamps and exhaust system so lamp output stabilizes before running panels.` },
+      { vi: `Đo đèn bằng Power Puck II`, en: `Measure with Power Puck II`, viDesc: `Dùng UV Power Puck II Plus chạy qua buồng đèn để kiểm tra mức năng lượng (mJ/cm²) đạt yêu cầu lưu trình.`, enDesc: `Pass the UV Power Puck II Plus through the lamp chamber to verify energy (mJ/cm²) meets specification.` },
+      { vi: `Khởi động máy lăn UV`, en: `Start UV Coater`, viDesc: `Ép 2 trục vừa sát, bơm sơn tuần hoàn đủ vòng rồi khởi động 2 trục ở tốc độ chậm 1–2 m/phút trước khi tăng tốc.`, enDesc: `Bring rollers lightly into contact, circulate paint fully, and start both rollers at 1–2 m/min before ramping up.` },
+      { vi: `Hiệu chỉnh thông số máy`, en: `Adjust Parameters`, viDesc: `Đo độ dày phôi, hạ trục cao su thấp hơn 1.5–1.8 mm, đồng bộ trục cao su = băng tải, chỉnh lực ép & tốc độ trục sắt.`, enDesc: `Measure panel thickness, set rubber roller 1.5–1.8 mm lower, match rubber speed to conveyor, and tune nip/steel speed.` },
+      { vi: `Chà nhám chuẩn bị phôi`, en: `Sand Wood Panel`, viDesc: `Chà nhám làm phẳng bề mặt gỗ hoặc lớp lót trước đó để đảm bảo độ bám dính và định mức sơn đồng đều.`, enDesc: `Sand the raw panel or prior sealer coat evenly to ensure adhesion and uniform film deposition.` },
+      { vi: `Cân gỗ & đo diện tích`, en: `Weigh & Measure Area`, viDesc: `Đo dài × rộng quy đổi ra m², đặt tấm gỗ thử lên cân điện tử và bấm Tare về 0 (hoặc ghi lại khối lượng ban đầu).`, enDesc: `Measure length × width in m², place the test panel on a scale, and tare to 0 (or record initial weight).` },
+      { vi: `Tiến hành lăn & sấy UV`, en: `Coat & UV Cure`, viDesc: `Cho tấm gỗ chạy qua máy cán UV và đi qua buồng đèn Ga/Hg để đóng rắn hoàn toàn lớp sơn.`, enDesc: `Feed the panel through the roller coater and UV curing chamber (Ga/Hg) for full polymerization.` },
+      { vi: `Cân lại gỗ sau sấy`, en: `Re-weigh Panel`, viDesc: `Đặt tấm gỗ đã sấy lên cân để xác định khối lượng tổng sau khi lăn và đóng rắn.`, enDesc: `Weigh the cured panel on the scale to obtain the post-coating mass.` },
+      { vi: `Tính toán định mức g/m²`, en: `Calculate g/m²`, viDesc: `Lấy (Khối lượng sau − Khối lượng đầu) ÷ Diện tích (m²) để ra g/m². Tinh chỉnh lực ép nếu chưa đúng lưu trình.`, enDesc: `Compute (Post weight − Initial weight) ÷ Area (m²) to verify g/m² and fine-tune nip pressure if needed.` }
+    ];
+
+    const SOP_CARDS = [
+      { tag: `BẬT MÁY · 01`, enTag: `START · 01`, viFront: `Ép 2 trục sát nhau`, enFront: `Light Roller Contact`, viBack: `Ép trục cao su và trục sắt với lực vừa sát nhau (tránh siết quá mạnh khi chưa có sơn làm hư bề mặt trục).`, enBack: `Bring rubber and steel rollers into light contact without excessive pressure before paint is added.` },
+      { tag: `BẬT MÁY · 02`, enTag: `START · 02`, viFront: `Bơm sơn tuần hoàn`, enFront: `Circulate Paint`, viBack: `Bơm sơn vào khe trục và đợi sơn tuần hoàn đủ vòng phủ đều toàn bộ bề mặt trục lăn.`, enBack: `Pump coating into the nip reservoir and allow full circulation across the entire roller width.` },
+      { tag: `BẬT MÁY · 03`, enTag: `START · 03`, viFront: `Khởi động 1–2 m/phút`, enFront: `Start at 1–2 m/min`, viBack: `Chỉnh tốc độ 2 trục ở mức 1–2 m/phút và vận hành cả 2 trục cùng lúc ở chế độ chạy thuận bình thường.`, enBack: `Set both rollers to 1–2 m/min and run them simultaneously in normal forward mode.` },
+      { tag: `BẬT MÁY · 04`, enTag: `START · 04`, viFront: `Đồng bộ & canh định mức`, enFront: `Sync & Calibrate`, viBack: `Chỉnh tốc độ trục cao su = tốc độ băng tải (8–12 m/phút), sau đó chỉnh lực ép 2 trục và tốc độ trục sắt để đạt g/m² chuẩn.`, enBack: `Match rubber roller speed to conveyor speed (8–12 m/min), then adjust nip pressure and steel speed for target g/m².` },
+      { tag: `TẮT MÁY · SOP`, enTag: `SHUTDOWN · SOP`, viFront: `Nới trục & vệ sinh bằng BAC`, enFront: `Release & Clean with BAC`, viBack: `Tắt bơm sơn, thu hồi sơn dư về thùng, nới lỏng 2 trục để tránh biến dạng cao su và vệ sinh trục bằng Butyl Acetate (BAC).`, enBack: `Stop pump, recover remaining paint, release roller nip pressure to avoid flat spots, and clean rollers with Butyl Acetate (BAC).` }
+    ];
+
+    const REWORK_CARDS = [
+      { tag: `LỚP UV ĐẦU TIÊN`, enTag: `FIRST UV COAT`, viFront: `Cán sai ở lớp đầu: Xử lý thế nào?`, enFront: `Error on 1st UV coat: What to do?`, viBack: `Bắt buộc BỎ TẤM GỖ ĐÓ và cán lại trên phôi mới vì sơn UV đã thấm sâu vào thớ gỗ. Luôn chuẩn bị gỗ thử (test panel) trước khi chạy hàng loạt!`, enBack: `Discard the panel and recoat a fresh one because UV liquid has penetrated the wood pores. Always run test panels first!` },
+      { tag: `CÁC LỚP UV SAU`, enTag: `SUBSEQUENT COATS`, viFront: `Cán sai ở lớp giữa / lớp phủ bóng?`, enFront: `Error on Sealer / Topcoat?`, viBack: `Dùng VẢI SẠCH lau hết lớp sơn vừa cán sai rồi cán lại ngay. TUYỆT ĐỐI KHÔNG dùng dung môi để lau, nếu không lớp sơn nền bên dưới sẽ bị bong phồng khi qua đèn sấy UV!`, enBack: `Wipe clean with a dry cloth and recoat. NEVER use solvent to wipe, or the previous cured layer will blister and peel inside the UV curing oven!` },
+      { tag: `MẸO TÍNH NGƯỢC`, enTag: `REVERSE CHECK`, viFront: `Cách kiểm tra nhanh bằng cân ngay sau khi cán`, enFront: `Rapid Scale Check on Line`, viBack: `Nhân g/m² lưu trình với diện tích gỗ (m²) để ra lượng sơn cần đạt, cộng với khối lượng panel thô. Cân ngay sau cán: thiếu thì cán thêm, dư nhiều thì lau sạch cán lại.`, enBack: `Multiply target g/m² by panel area (m²) and add raw panel mass. Weigh right after coating: add a pass if under, or wipe & recoat if over.` }
+    ];
+
+    const PUCK_STEPS = [
+      { viTitle: `Bước 1: Mở / Tắt máy đo`, enTitle: `Step 1: Power On / Off`, viBody: `Nhấn và giữ nút nguồn trên mặt máy UV Power Puck II Plus trong khoảng 03–05 giây để bật thiết bị (hoặc giữ 03–05 giây để tắt máy sau khi đo xong).`, enBody: `Press and hold the power button on UV Power Puck II Plus for 3–5 seconds to turn the unit on (or off after testing).` },
+      { viTitle: `Bước 2: Chuyển sang chế độ "Running"`, enTitle: `Step 2: Enter "Running" Mode`, viBody: `Nhấn 1 lần nút nguồn để màn hình chuyển sang hiển thị chữ "Running" — thiết bị đã sẵn sàng ghi nhận tích phân năng lượng tia cực tím.`, enBody: `Press the power button once so the display reads "Running" — the radiometer is now armed to integrate UV energy.` },
+      { viTitle: `Bước 3: Lật mặt sau cho chạy qua đèn UV`, enTitle: `Step 3: Flip Face-Down & Run Under Lamps`, viBody: `Lật ngược mặt cảm biến quang học lên trên (lật lại mặt sau của máy), đặt lên băng tải và cho chạy xuyên qua buồng đèn sấy UV ở tốc độ sản xuất thực tế.`, enBody: `Flip the unit so the optical sensor window faces the UV lamps above, place it on the conveyor, and run it through the oven at line speed.` },
+      { viTitle: `Bước 4: Đọc thông số năng lượng (mJ/cm²)`, enTitle: `Step 4: Read Energy Data (mJ/cm²)`, viBody: `Lật lại mặt chính, bấm 1 lần nút nguồn để xem thông số năng lượng đèn hiển thị theo đơn vị mJ/cm² (UVA, UVB, UVC, UVV) và đối chiếu với chuẩn quy trình.`, enBody: `Flip the display side back up, press the power button once to read lamp energy in mJ/cm² (UVA, UVB, UVC, UVV), and compare against spec.` }
+    ];
+
+    const DEFECTS_DATA = [
+      { cat: `surface`, viSym: `Bề mặt sơn bị xước (Scratch)`, enSym: `Surface Scratches`, viCause: `Tốc độ băng tải > Tốc độ trục cao su (phôi bị trượt kéo lê dưới trục)`, enCause: `Conveyor speed > Rubber roller speed (panel drags)`, viFix: `Chỉnh đồng bộ Tốc độ băng tải = Tốc độ trục cao su (8–12 m/phút).`, enFix: `Match Conveyor Speed = Rubber Roller Speed (8–12 m/min).` },
+      { cat: `surface`, viSym: `Sơn bị đùn dồn trên bề mặt`, enSym: `Paint Piling / Extrusion`, viCause: `Tốc độ băng tải < Tốc độ trục cao su (trục quay nhanh hơn tốc độ chạy phôi)`, enCause: `Conveyor speed < Rubber roller speed`, viFix: `Tăng tốc độ băng tải hoặc giảm tốc độ trục cao su để 2 giá trị bằng nhau.`, enFix: `Synchronize conveyor and rubber roller speeds to exact parity.` },
+      { cat: `surface`, viSym: `Màng sơn bị nhăn bề mặt`, enSym: `Wrinkled Coating Surface`, viCause: `Trục sắt (trục tán) quay nhanh hơn trục cao su (Sắt > Cao su) làm sơn xuống quá nhiều`, enCause: `Steel roller faster than rubber roller delivering excess film`, viFix: `Giảm tốc độ trục sắt (nhỏ hơn trục cao su) để màng sơn căng mịn hơn.`, enFix: `Reduce steel doctor roller speed below rubber roller speed for smoother leveling.` },
+      { cat: `curing`, viSym: `Lỗi bám dính ở sơn màu (Bong tróc)`, enSym: `Pigmented Coat Adhesion Failure`, viCause: `Chỉ dùng đèn Hg khi sấy sơn màu; bột màu cản sáng khiến đèn Hg chỉ đóng rắn bề mặt, chân sơn còn ướt`, enCause: `Using Hg lamps only on pigmented paint; pigments block light from curing the base`, viFix: `Bắt buộc bố trí đèn Gallium (Ga) ở đầu để sấy lớp chân, sau đó qua đèn Hg. Kiểm bằng móng tay & dao cắt.`, enFix: `Place a Gallium (Ga) lamp first to cure deep base layers before Hg lamps. Verify with fingernail & cross-hatch test.` },
+      { cat: `curing`, viSym: `Lớp sơn cũ bị phồng rộp khi sấy lại`, enSym: `Blistering / Peeling on Rework`, viCause: `Dùng dung môi để lau lớp sơn cán sai trước khi cán lại và sấy UV`, enCause: `Using solvent to wipe an error on a subsequent coat before UV curing`, viFix: `Chỉ dùng vải sạch lau khô (không dung môi) với các lớp sau; nếu sai lớp đầu phải bỏ gỗ thử.`, enFix: `Wipe subsequent coats with a dry cloth only (no solvent); discard test panel if 1st coat fails.` },
+      { cat: `weight`, viSym: `Lượng sơn >6 g/m² dù đã siết lực ép`, enSym: `Cannot Reach <6 g/m² Topcoat`, viCause: `Vẫn chạy trục sắt ở chế độ thuận (Forward) và thanh vét sơn chưa hạ`, enCause: `Running steel roller in forward mode with blade raised`, viFix: `Chuyển trục sắt sang quay ngược (Reverse), hạ thanh vét sơn (blade) để chống tràn và tăng tốc độ trục sắt.`, enFix: `Switch steel roller to Reverse mode, lower scraper blade to stop overflow, and increase steel speed.` }
+    ];
+
+    const MAINT_DATA = [
+      { viItem: `Đồng bộ tốc độ trục cao su & băng tải`, enItem: `Sync Rubber Roller & Conveyor Speed`, viFreq: `Liên tục khi vận hành`, enFreq: `Continuous in operation`, viSpec: `Luôn bằng nhau (8–12 m/phút) để tránh xước/đùn và hư trục.`, enSpec: `Must remain equal (8–12 m/min) to prevent defects & roller wear.` },
+      { viItem: `Hiệu chuẩn các trục lăn (Calibration)`, enItem: `Roller Coater Calibration`, viFreq: `Ít nhất 2 lần / tháng`, enFreq: `At least 2x / month`, viSpec: `Kiểm tra độ đồng tâm, độ phẳng và lực ép giữa 2 trục; dùng máng gạt cao su cho sơn bóng.`, enSpec: `Check alignment, flatness, nip gap; rubber scraper trough recommended for topcoat.` },
+      { viItem: `Vệ sinh trục lăn, đèn UV & chóa đèn`, enItem: `Clean Rollers, Lamps & Reflectors`, viFreq: `Ít nhất 1 lần / tuần & khi đổi sơn`, enFreq: `At least 1x / week & on paint change`, viSpec: `Dùng Butyl Acetate (BAC) rửa trục lăn; dùng Ethyl Alcohol lau bóng đèn UV và chóa đèn.`, enSpec: `Use Butyl Acetate (BAC) for rollers; use Ethyl Alcohol for UV lamps and reflectors.` },
+      { viItem: `Kiểm tra định mức sơn (g/m²)`, enItem: `Surface Coating Weight Check`, viFreq: `2 lần / ngày (trước chạy loạt)`, enFreq: `2x / day (before batch run)`, viSpec: `Cân phôi trước & sau cán sấy trên mẫu thử (gỗ thử) quy đổi m².`, enSpec: `Weigh test panel before & after coating/curing per m².` },
+      { viItem: `Đo năng lượng đèn sấy UV (mJ/cm²)`, enItem: `UV Lamp Energy Check`, viFreq: `2 lần / ngày`, enFreq: `2x / day`, viSpec: `Dùng UV Power Puck II Plus; thay bóng đèn sau 1,000 giờ hoặc khi năng suất giảm.`, enSpec: `Measure with UV Power Puck II Plus; replace lamps after 1,000 operating hours or output drop.` },
+      { viItem: `Để nguội sản phẩm trước kiểm QA/QC`, enItem: `Cool Panel Before QA/QC Testing`, viFreq: `Ít nhất 30 phút sau sấy UV`, enFreq: `At least 30 min post-UV`, viSpec: `Chờ đủ nguội trước khi đo màu sắc, độ bóng và test bám dính (móng tay / dao cắt).`, enSpec: `Cool thoroughly before testing color, gloss, and adhesion (fingernail / blade).` }
+    ];
+
+    const QUIZ_DATA = [
+      {
+        viQ: `Câu 1: Để cán lớp sơn phủ bóng (Topcoat) siêu mỏng dưới 6 g/m² mà không làm xước bề mặt gỗ, cách cài đặt máy cán UV nào sau đây là chính xác hoàn toàn?`,
+        enQ: `Q1: To apply an ultra-thin topcoat (< 6 g/m²) without scratching the wood surface, which UV roller coater configuration is completely correct?`,
+        options: [
+          {
+            vi: `Giữ tốc độ trục cao su bằng tốc độ băng tải (8–12 m/phút), giữ trục sắt chạy thuận nhưng tăng tốc độ trục sắt lên tối đa.`,
+            en: `Match rubber roller speed to conveyor speed (8–12 m/min), keep the steel roller in forward mode, and maximize steel roller speed.`,
+            correct: false,
+            viFb: `Đúng ở phần đồng bộ tốc độ trục cao su = băng tải (8–12 m/phút), nhưng sai ở chế độ trục sắt: chạy thuận tốc độ cao làm sơn xuống nhiều hơn (dễ nhăn) chứ không giảm xuống dưới 6 g/m².`,
+            enFb: `Matching rubber and conveyor speeds (8–12 m/min) is right, but increasing forward steel roller speed deposits MORE paint (causing wrinkles) rather than achieving < 6 g/m².`
+          },
+          {
+            vi: `Đồng bộ tốc độ trục cao su bằng băng tải (8–12 m/phút), chuyển trục sắt sang quay ngược (Reverse), hạ thanh vét sơn (blade) và tăng tốc độ trục sắt để giảm g/m².`,
+            en: `Match rubber roller speed to conveyor speed (8–12 m/min), switch steel roller to Reverse mode, lower the scraper blade, and increase steel speed to lower g/m².`,
+            correct: true,
+            viFb: `Chính xác! Đồng bộ trục cao su = băng tải giúp chống xước/đùn; dưới 6 g/m² bắt buộc dùng Reverse + hạ thanh vét tránh tràn sơn, khi đó tăng tốc độ trục sắt sẽ làm giảm g/m².`,
+            enFb: `Correct! Matching rubber and conveyor speeds prevents scratches/extrusion; < 6 g/m² requires Reverse mode with the blade lowered, where higher steel speed reduces g/m².`
+          },
+          {
+            vi: `Chuyển trục sắt sang quay ngược (Reverse) và hạ thanh vét sơn, đồng thời chỉnh tốc độ băng tải nhanh hơn trục cao su khoảng 1 m/phút để kéo mỏng màng sơn.`,
+            en: `Switch the steel roller to Reverse mode with the blade lowered, while running the conveyor ~1 m/min faster than the rubber roller to stretch the film thinner.`,
+            correct: false,
+            viFb: `Đúng ở phần dùng Reverse và hạ thanh vét sơn cho < 6 g/m², nhưng sai khi để băng tải nhanh hơn trục cao su — sự chênh lệch này sẽ làm trầy xước bề mặt và mòn hư trục.`,
+            enFb: `Using Reverse mode and lowering the blade for < 6 g/m² is correct, but running the conveyor faster than the rubber roller causes surface scratches and roller wear.`
+          }
+        ]
+      },
+      {
+        viQ: `Câu 2: Tại sao trong buồng sấy UV cho sơn màu (Pigmented), đèn Gallium (Ga) phải được bố trí ở vị trí đầu trước các đèn Thủy ngân (Hg)?`,
+        enQ: `Q2: Why must a Gallium (Ga) lamp be positioned first ahead of Mercury (Hg) lamps when curing pigmented UV coatings?`,
+        options: [
+          {
+            vi: `Đèn Ga có bước sóng xuyên sâu giúp đóng rắn lớp sơn dưới chân khi bột màu cản sáng; nếu chỉ dùng đèn Hg sẽ chỉ khô mặt và gây lỗi bám dính.`,
+            en: `Ga lamps cure deep base layers because pigments block light; using Hg lamps alone cures only the surface and causes adhesion failure.`,
+            correct: true,
+            viFb: `Chính xác! Bột màu cản ánh sáng UV, nên đèn Ga nằm đầu để đóng rắn từ dưới chân lớp sơn, sau đó đèn Hg hoàn thiện đóng rắn bề mặt.`,
+            enFb: `Correct! Pigments block UV light, so Ga must go first for deep base curing before Hg lamps cure the surface; Hg alone leaves the bottom uncured and peeling.`
+          },
+          {
+            vi: `Đèn Ga giúp đóng rắn sâu lớp chân cho sơn màu, còn đèn Hg chỉ sử dụng được cho sơn lót Filler chứ không dùng cho sơn phủ Clear.`,
+            en: `Ga lamps cure deep base layers of pigmented coats, whereas Hg lamps can only be used on Filler and cannot cure Clear coats.`,
+            correct: false,
+            viFb: `Đúng ở vai trò xuyên sâu của đèn Ga, nhưng sai ở kết luận về đèn Hg: với sơn trong (Clear) hoàn toàn có thể chỉ dùng đèn Hg để đóng rắn.`,
+            enFb: `Ga's deep-curing role is right, but the claim about Hg is wrong: Clear coatings can be cured using Hg lamps alone.`
+          },
+          {
+            vi: `Bột màu cản sáng nên cần đặt đèn Hg ở đầu để xử lý nhanh bề mặt trước, rồi đèn Ga ở cuối mới đóng rắn nốt phần chân sơn bên dưới.`,
+            en: `Because pigments block light, Hg must be placed first to flash-cure the top surface, followed by Ga at the end to cure the bottom layer.`,
+            correct: false,
+            viFb: `Đúng ở nhận định bột màu có tính cản sáng, nhưng đảo ngược thứ tự đèn: nếu Hg đóng rắn cứng bề mặt trước sẽ càng ngăn tia UV xuyên xuống chân; Ga phải nằm ở đầu.`,
+            enFb: `Recognizing that pigments block light is right, but the lamp order is reversed: curing the top skin first with Hg traps uncured base beneath; Ga must go first.`
+          }
+        ]
+      },
+      {
+        viQ: `Câu 3: Khi đo năng lượng đèn bằng UV Power Puck II Plus thấy thông số (mJ/cm²) thấp hơn yêu cầu, thao tác đo và điều chỉnh nào đúng nhất?`,
+        enQ: `Q3: When measuring with UV Power Puck II Plus shows energy (mJ/cm²) below target, which measurement and adjustment procedure is correct?`,
+        options: [
+          {
+            vi: `Giữ nút nguồn 3–5 giây, nhấn 1 lần về "Running", lật mặt sau chạy qua đèn rồi lật lại đọc mJ/cm²; để tăng năng lượng cần bật thêm đèn hoặc giảm tốc độ băng chuyền.`,
+            en: `Hold power 3–5s, press once for "Running", run face-down under lamps, flip back to read mJ/cm²; raise energy by turning on more lamps or slowing the conveyor.`,
+            correct: true,
+            viFb: `Chính xác! Quy trình 4 bước của Power Puck II Plus và hai cách tăng năng lượng (bật thêm đèn hoặc giảm tốc độ băng chuyền để tăng thời gian phơi sáng) đều chuẩn xác.`,
+            enFb: `Correct! Both the 4-step Power Puck II Plus operation and the two ways to increase UV dose (adding lamps or slowing the conveyor) are completely accurate.`
+          },
+          {
+            vi: `Giữ nút nguồn 3–5 giây, chuyển sang "Running" và lật mặt sau cho chạy qua đèn; sau đó tăng tốc độ băng chuyền lên cao hơn để đèn tích lũy thêm mJ/cm².`,
+            en: `Hold power 3–5s, switch to "Running", and run face-down under lamps; then increase conveyor speed to accumulate higher mJ/cm².`,
+            correct: false,
+            viFb: `Đúng ở các bước thao tác Power Puck II Plus, nhưng sai ở cách chỉnh tốc độ: tăng tốc độ băng chuyền làm phôi đi qua đèn nhanh hơn nên năng lượng nhận được sẽ GIẢM chứ không tăng.`,
+            enFb: `The Power Puck II Plus steps are right, but increasing conveyor speed reduces dwell time under the lamps, which DECREASES energy instead of raising it.`
+          },
+          {
+            vi: `Để tăng năng lượng cần bật thêm đèn hoặc giảm tốc độ băng chuyền; khi đo đặt máy Power Puck II Plus ở chế độ "Running" với mặt màn hình hướng lên trên.`,
+            en: `Increase energy by turning on more lamps or slowing the conveyor; during measurement, run Power Puck II Plus in "Running" mode with the display screen facing up.`,
+            correct: false,
+            viFb: `Đúng ở giải pháp bật thêm đèn / giảm tốc độ băng chuyền, nhưng sai ở hướng đặt máy đo: bước 3 phải LẬT MẶT SAU (mặt cảm biến hướng lên đèn) khi chạy qua buồng sấy.`,
+            enFb: `The energy adjustment rules are right, but the sensor orientation is wrong: Step 3 requires flipping the Power Puck face-down so the optical sensor faces the UV lamps.`
+          }
+        ]
+      },
+      {
+        viQ: `Câu 4: Khi thử định mức trên tấm gỗ 25 cm × 40 cm ở lớp sơn thứ 2 (không phải lớp đầu), cân được 15 g sơn thay vì mục tiêu 10 g (100 g/m²). Cần xử lý ra sao?`,
+        enQ: `Q4: While testing coating weight on a 25 cm × 40 cm panel on the 2nd coat (not the 1st coat), you measure 15 g instead of 10 g (100 g/m²). What should you do?`,
+        options: [
+          {
+            vi: `Nhận diện định mức thực tế đang là 150 g/m² trên diện tích 0.1 m²; dùng dung môi Butyl Acetate lau sạch lớp sơn sai rồi cán lại ngay.`,
+            en: `Identify actual weight as 150 g/m² on 0.1 m²; wipe the coating error clean using Butyl Acetate solvent and recoat immediately.`,
+            correct: false,
+            viFb: `Tính toán chính xác (0.1 m² và 150 g/m²), nhưng sai nghiêm trọng ở bước lau: KHÔNG ĐƯỢC dùng dung môi để lau trên phôi vì sẽ làm bong lớp sơn bên dưới khi qua đèn sấy.`,
+            enFb: `The math (0.1 m² and 150 g/m²) is accurate, but using solvent on the panel is a critical error—it causes the underlying cured coat to peel inside the UV oven.`
+          },
+          {
+            vi: `Không dùng dung môi để lau, nhưng phải bỏ luôn tấm gỗ này vì bất kỳ lớp UV nào cán sai cũng thấm vào gỗ không thể lau sạch.`,
+            en: `Avoid solvent, but discard the wood panel entirely because any UV coating error permanently soaks into the panel and cannot be wiped.`,
+            correct: false,
+            viFb: `Đúng ở nguyên tắc không dùng dung môi, nhưng quy tắc "bỏ gỗ cán lại" chỉ áp dụng cho lớp UV ĐẦU TIÊN (thấm vào gỗ thô), còn các lớp sau lau bằng vải sạch rồi cán lại được.`,
+            enFb: `Avoiding solvent is right, but discarding the panel only applies to the FIRST UV coat (which soaks into raw wood); subsequent layers can be wiped with a dry cloth and recoated.`
+          },
+          {
+            vi: `Xác định định mức đang là 150 g/m² trên 0.1 m²; dùng vải sạch lau khô lớp sơn sai (tuyệt đối không dùng dung môi) rồi chỉnh tăng lực ép và cán lại.`,
+            en: `Recognize the coating weight is 150 g/m² on 0.1 m²; wipe clean with a dry cloth (strictly no solvent), tighten nip pressure, and recoat.`,
+            correct: true,
+            viFb: `Chính xác! 25 cm × 40 cm = 0.1 m² → 15 g tương ứng 150 g/m². Với các lớp sau, dùng vải sạch lau không dung môi để bảo vệ lớp nền trước khi cán lại.`,
+            enFb: `Correct! 25 cm × 40 cm = 0.1 m², so 15 g = 150 g/m². On subsequent coats, wiping dry without solvent protects the cured layer underneath.`
+          }
+        ]
+      },
+      {
+        viQ: `Câu 5: Quy định nào sau đây đúng về hóa chất vệ sinh, chu kỳ thay bóng đèn UV và thời gian chờ kiểm tra QA/QC sau sấy?`,
+        enQ: `Q5: Which specification correctly states the cleaning solvents, UV lamp replacement interval, and post-curing QA/QC waiting time?`,
+        options: [
+          {
+            vi: `Dùng Butyl Acetate (BAC) rửa trục lăn và Ethyl Alcohol lau đèn/chóa đèn ít nhất 1 lần/tuần; thay bóng đèn sau 1,000 giờ và để nguội ít nhất 30 phút trước khi kiểm QA/QC.`,
+            en: `Use Butyl Acetate (BAC) for rollers and Ethyl Alcohol for lamps/reflectors at least 1x/week; replace lamps after 1,000 hours and cool ≥ 30 minutes before QA/QC tests.`,
+            correct: true,
+            viFb: `Chính xác hoàn toàn! Đúng hóa chất cho từng bộ phận (BAC cho trục, Ethyl Alcohol cho đèn/chóa), đúng chu kỳ 1,000 giờ và tối thiểu 30 phút làm nguội cho QA/QC.`,
+            enFb: `Completely correct! Exact solvent pairing (BAC for rollers, Ethyl Alcohol for lamps/reflectors), 1,000-hour lamp threshold, and ≥ 30-minute cooling window.`
+          },
+          {
+            vi: `Dùng BAC rửa trục lăn và Ethyl Alcohol lau đèn/chóa ít nhất 1 lần/tuần; thay đèn sau 500 giờ và tiến hành test độ bóng, bám dính ngay khi phôi vừa ra khỏi đèn.`,
+            en: `Use BAC for rollers and Ethyl Alcohol for lamps/reflectors weekly; replace lamps at 500 hours and perform gloss and adhesion tests immediately as panels exit hot.`,
+            correct: false,
+            viFb: `Đúng ở hóa chất vệ sinh (BAC & Ethyl Alcohol), nhưng sai ở tuổi thọ đèn (chuẩn là 1,000 giờ) và phải chờ nguội tối thiểu 30 phút thay vì test lúc phôi còn nóng.`,
+            enFb: `The cleaning solvents are right, but lamp lifespan is 1,000 hours (not 500), and panels must cool for at least 30 minutes before QA/QC inspection.`
+          },
+          {
+            vi: `Thay bóng đèn sau 1,000 giờ hoạt động và chờ nguội ít nhất 30 phút cho QA/QC; dùng Ethyl Alcohol để rửa trục lăn và Butyl Acetate (BAC) để lau bóng đèn UV.`,
+            en: `Replace UV lamps after 1,000 hours and cool ≥ 30 minutes for QA/QC; use Ethyl Alcohol to clean rubber rollers and Butyl Acetate (BAC) to clean UV lamps.`,
+            correct: false,
+            viFb: `Đúng ở mốc 1,000 giờ và 30 phút chờ nguội, nhưng bị đảo ngược hóa chất: Butyl Acetate (BAC) dùng cho trục lăn, còn Ethyl Alcohol mới dùng cho đèn UV và chóa đèn.`,
+            enFb: `The 1,000-hour lamp rule and 30-minute wait are correct, but the solvents are swapped: BAC cleans rollers, while Ethyl Alcohol cleans UV lamps and reflectors.`
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       LANGUAGE & TRANSLATION
+       ========================================================================= */
+    function setLanguage(lang) {
+      appState.lang = lang === 'en' ? 'en' : 'vi';
+      document.documentElement.lang = appState.lang;
+      const viBtn = document.getElementById('btn-lang-vi');
+      const enBtn = document.getElementById('btn-lang-en');
+      if (viBtn) viBtn.classList.toggle('active', appState.lang === 'vi');
+      if (enBtn) enBtn.classList.toggle('active', appState.lang === 'en');
+
+      const dict = I18N[appState.lang];
+      const nodes = document.querySelectorAll('[data-i18n]');
+      nodes.forEach(function (el) {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) {
+          el.textContent = dict[key];
+        }
+      });
+
+      renderAllDynamicSections();
+      saveState();
+    }
+
+    function renderAllDynamicSections() {
+      selectPillar(appState.activePillar, true);
+      renderCycleSteps();
+      updateRollerSim();
+      renderSopCards();
+      renderLowGramAndShoreText();
+      renderShoreChart();
+      updateCuringOutputs();
+      selectPuckStep(appState.puckStep, true);
+      renderEnergyChart();
+      computeCoatingWeight();
+      renderReworkCards();
+      filterDefects(appState.defectFilter, true);
+      renderMaintTable();
+      renderQuiz();
+    }
+
+    /* =========================================================================
+       SECTION 0: PILLARS & 9-STEP CYCLE
+       ========================================================================= */
+    function selectPillar(idx, skipSave) {
+      appState.activePillar = idx;
+      const tabs = document.querySelectorAll('#pillar-tabs .pill-tab');
+      tabs.forEach(function (btn, i) {
+        btn.classList.toggle('active', i === idx);
+      });
+      const detail = document.getElementById('pillar-detail');
+      const item = PILLARS_DATA[idx];
+      if (detail && item) {
+        const isVi = appState.lang === 'vi';
+        detail.innerHTML = `<h4 style="margin-bottom:6px;">${isVi ? item.viTitle : item.enTitle}</h4><p>${isVi ? item.viBody : item.enBody}</p>`;
+      }
+      if (!skipSave) saveState();
+    }
+
+    function selectCycleStep(idx) {
+      appState.activeCycleStep = idx;
+      renderCycleSteps();
+      saveState();
+    }
+
+    function renderCycleSteps() {
+      const grid = document.getElementById('cycle-steps-grid');
+      const detail = document.getElementById('cycle-step-detail');
+      const counter = document.getElementById('cycle-step-counter');
+      const fill = document.getElementById('cycle-progress-fill');
+      const isVi = appState.lang === 'vi';
+      if (!grid || !detail) return;
+
+      grid.innerHTML = CYCLE_STEPS.map(function (st, idx) {
+        const activeCls = idx === appState.activeCycleStep ? 'active' : '';
+        const numStr = String(idx + 1).padStart(2, '0');
+        return `<button type="button" class="step-chip ${activeCls}" onclick="selectCycleStep(${idx})">
+          <span class="micro-label mono-num">${numStr}</span>
+          <span class="step-chip-title">${isVi ? st.vi : st.en}</span>
+        </button>`;
+      }).join('');
+
+      const curr = CYCLE_STEPS[appState.activeCycleStep];
+      const stepNum = appState.activeCycleStep + 1;
+      if (counter) counter.textContent = `${stepNum}/9`;
+      if (fill) fill.style.width = `${(stepNum / 9) * 100}%`;
+      detail.innerHTML = `<span class="micro-label mono-num">${isVi ? 'BƯỚC ' + stepNum + ' / 9' : 'STEP ' + stepNum + ' / 9'}</span>
+        <h3 style="margin: 4px 0 6px;">${isVi ? curr.vi : curr.en}</h3>
+        <p>${isVi ? curr.viDesc : curr.enDesc}</p>`;
+    }
+
+    /* =========================================================================
+       SECTION 1: ROLLER COATER SIMULATION & TABS
+       ========================================================================= */
+    function setSteelMode(mode) {
+      appState.steelMode = mode === 'reverse' ? 'reverse' : 'forward';
+      const fwdBtn = document.getElementById('btn-dir-forward');
+      const revBtn = document.getElementById('btn-dir-reverse');
+      if (fwdBtn) fwdBtn.classList.toggle('active', appState.steelMode === 'forward');
+      if (revBtn) revBtn.classList.toggle('active', appState.steelMode === 'reverse');
+      updateRollerSim();
+      saveState();
+    }
+
+    function resetRollerPreset(preset) {
+      const conv = document.getElementById('sl-conveyor');
+      const rub = document.getElementById('sl-rubber');
+      const press = document.getElementById('sl-pressure');
+      const steel = document.getElementById('sl-steel');
+      if (!conv || !rub || !press || !steel) return;
+
+      if (preset === 'ideal') {
+        conv.value = 10;
+        rub.value = 10;
+        press.value = 5;
+        steel.value = 9;
+        setSteelMode('forward');
+      } else {
+        conv.value = 10;
+        rub.value = 10;
+        press.value = 8;
+        steel.value = 13;
+        setSteelMode('reverse');
+      }
+      updateRollerSim();
+    }
+
+    function updateRollerSim() {
+      const convEl = document.getElementById('sl-conveyor');
+      const rubEl = document.getElementById('sl-rubber');
+      const pressEl = document.getElementById('sl-pressure');
+      const steelEl = document.getElementById('sl-steel');
+      if (!convEl || !rubEl || !pressEl || !steelEl) return;
+
+      const vConv = parseFloat(convEl.value);
+      const vRub = parseFloat(rubEl.value);
+      const press = parseInt(pressEl.value, 10);
+      const vSteel = parseFloat(steelEl.value);
+      const isVi = appState.lang === 'vi';
+      const unit = isVi ? 'm/phút' : 'm/min';
+
+      const vConvTxt = document.getElementById('val-conveyor');
+      const vRubTxt = document.getElementById('val-rubber');
+      const vPressTxt = document.getElementById('val-pressure');
+      const vSteelTxt = document.getElementById('val-steel');
+      if (vConvTxt) vConvTxt.textContent = `${vConv} ${unit}`;
+      if (vRubTxt) vRubTxt.textContent = `${vRub} ${unit}`;
+      if (vPressTxt) vPressTxt.textContent = `${press}`;
+      if (vSteelTxt) vSteelTxt.textContent = `${vSteel} ${unit}`;
+
+      // Coating weight model grounded in workshop rules
+      let gm2 = 16 - press * 0.9;
+      if (appState.steelMode === 'forward') {
+        gm2 += (vSteel - vRub) * 0.85;
+      } else {
+        // Reverse mode (<6 g/m2): higher steel speed = lower g/m2
+        gm2 = 7.5 - press * 0.25 - (vSteel - 6) * 0.35;
+      }
+      gm2 = Math.max(2.5, Math.min(28, gm2));
+
+      const diff = vConv - vRub;
+      const gm2Out = document.getElementById('roller-gm2-out');
+      const diffOut = document.getElementById('roller-diff-out');
+      const bladeOut = document.getElementById('roller-blade-out');
+      const badge = document.getElementById('roller-status-badge');
+      const diag = document.getElementById('roller-diag-text');
+
+      if (gm2Out) gm2Out.textContent = `${gm2.toFixed(1)} g/m²`;
+      if (diffOut) diffOut.textContent = `${diff > 0 ? '+' : ''}${diff.toFixed(1)} ${unit}`;
+      if (bladeOut) {
+        bladeOut.textContent = appState.steelMode === 'reverse'
+          ? (isVi ? `Hạ (Reverse)` : `Lowered (Reverse)`)
+          : (isVi ? `Nâng (Forward)` : `Raised (Forward)`);
+      }
+
+      if (badge && diag) {
+        if (Math.abs(diff) > 0.2) {
+          badge.className = 'status-pill status-err';
+          if (diff > 0) {
+            badge.textContent = isVi ? `Lỗi: Xước bề mặt` : `Defect: Scratched Surface`;
+            diag.textContent = isVi
+              ? `Tốc độ băng tải (${vConv}) > Tốc độ trục cao su (${vRub}): phôi bị trượt kéo lê dưới trục gây xước bề mặt và mòn hư trục.`
+              : `Conveyor (${vConv}) > Rubber roller (${vRub}): panel drags beneath the roller causing surface scratches and roller wear.`;
+          } else {
+            badge.textContent = isVi ? `Lỗi: Đùn sơn trên mặt` : `Defect: Paint Extrusion`;
+            diag.textContent = isVi
+              ? `Tốc độ băng tải (${vConv}) < Tốc độ trục cao su (${vRub}): sơn bị đùn ứ dồn thành gợn trên bề mặt gỗ.`
+              : `Conveyor (${vConv}) < Rubber roller (${vRub}): excess paint piles and extrudes into ridges on the panel.`;
+          }
+        } else if (appState.steelMode === 'forward' && vSteel > vRub + 0.5) {
+          badge.className = 'status-pill status-warn';
+          badge.textContent = isVi ? `Cảnh báo: Nhăn bề mặt` : `Warning: Wrinkled Film`;
+          diag.textContent = isVi
+            ? `Trục sắt quay nhanh hơn trục cao su (${vSteel} > ${vRub}) ở chế độ thuận: sơn xuống nhiều dễ gây nhăn bề mặt. Nên chỉnh trục sắt ≤ trục cao su để màng sơn căng mịn.`
+            : `Steel doctor roller is faster than rubber roller (${vSteel} > ${vRub}) in forward mode: excess film risks surface wrinkling.`;
+        } else {
+          badge.className = 'status-pill status-ok';
+          badge.textContent = appState.steelMode === 'reverse'
+            ? (isVi ? `Đạt chuẩn Topcoat (<6 g/m²)` : `Optimal Topcoat (<6 g/m²)`)
+            : (isVi ? `Đạt chuẩn bề mặt căng mịn` : `Optimal Smooth Coating`);
+          diag.textContent = appState.steelMode === 'reverse'
+            ? (isVi ? `Chế độ quay ngược đã hạ thanh vét sơn (blade). Định mức siêu mỏng ${gm2.toFixed(1)} g/m² giúp bề mặt topcoat căng bóng.`
+                    : `Reverse mode with blade lowered prevents overflow. Ultra-thin ${gm2.toFixed(1)} g/m² yields tight topcoat leveling.`)
+            : (isVi ? `Tốc độ băng tải = trục cao su (${vConv} ${unit}) và lực ép ổn định tạo lớp sơn đều ${gm2.toFixed(1)} g/m².`
+                    : `Matched conveyor & rubber roller speeds (${vConv} ${unit}) deposit a uniform ${gm2.toFixed(1)} g/m² layer.`);
+        }
+      }
+    }
+
+    function selectRollerTab(idx) {
+      appState.rollerTab = idx;
+      document.querySelectorAll('[data-rtab]').forEach(function (btn) {
+        btn.classList.toggle('active', parseInt(btn.getAttribute('data-rtab'), 10) === idx);
+      });
+      for (let i = 0; i < 3; i++) {
+        const panel = document.getElementById(`rtab-panel-${i}`);
+        if (panel) panel.style.display = i === idx ? 'block' : 'none';
+      }
+      if (idx === 2) {
+        renderShoreChart();
+      }
+      saveState();
+    }
+
+    function toggleFlipcard(el) {
+      if (el) el.classList.toggle('revealed');
+    }
+
+    function renderSopCards() {
+      const wrap = document.getElementById('sop-flipcards');
+      if (!wrap) return;
+      const isVi = appState.lang === 'vi';
+      wrap.innerHTML = SOP_CARDS.map(function (c) {
+        return `<button type="button" class="flipcard" onclick="toggleFlipcard(this)">
+          <div>
+            <span class="micro-label mono-num">${isVi ? c.tag : c.enTag}</span>
+            <h4 style="margin-top: 6px;">${isVi ? c.viFront : c.enFront}</h4>
+          </div>
+          <div class="flipcard-back">${isVi ? c.viBack : c.enBack}</div>
+          <span class="micro-label" style="color: var(--primary);">${isVi ? 'Nhấp để xem / ẩn' : 'Click to reveal / hide'}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderLowGramAndShoreText() {
+      const isVi = appState.lang === 'vi';
+      const l1 = document.getElementById('low-gram-list-1');
+      if (l1) {
+        l1.innerHTML = isVi
+          ? `<li>Giảm tốc độ trục sắt (nhỏ hơn tốc độ trục cao su).</li><li>Tăng lực ép giữa 2 trục để gạt mỏng lượng sơn.</li><li>Kiểm tra bề mặt căng mịn trước khi sấy UV.</li>`
+          : `<li>Decrease steel doctor roller speed below rubber roller speed.</li><li>Increase nip pressure between both rollers to thin the film.</li><li>Verify smooth leveling prior to UV curing.</li>`;
+      }
+      const sRules = document.getElementById('shore-rules-list');
+      if (sRules) {
+        sRules.innerHTML = isVi
+          ? `<li><strong>Cùng máy, cùng độ cứng:</strong> Độ nhớt càng cao (đặc) → sơn xuống càng nhiều; độ nhớt thấp (lỏng) → sơn xuống ít.</li><li><strong>Cùng máy, cùng độ nhớt:</strong> Trục càng mềm (Shore thấp) → sơn xuống nhiều; trục càng cứng (Shore cao) → sơn xuống ít.</li>`
+          : `<li><strong>Same setting &amp; hardness:</strong> Higher viscosity (thicker) → more paint deposited; lower viscosity → less paint.</li><li><strong>Same setting &amp; viscosity:</strong> Softer roller (lower Shore) → more paint; harder roller (higher Shore) → less paint.</li>`;
+      }
+    }
+
+    function renderShoreChart() {
+      const canvas = document.getElementById('shoreChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const styles = getComputedStyle(document.documentElement);
+      const c1 = styles.getPropertyValue('--data-1').trim();
+      const c2 = styles.getPropertyValue('--data-2').trim();
+      const c3 = styles.getPropertyValue('--data-3').trim();
+      const isVi = appState.lang === 'vi';
+
+      if (shoreChartInstance) {
+        shoreChartInstance.destroy();
+      }
+      shoreChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: isVi
+            ? ['25 Shore (Sponge)', '30 Shore (Sealer)', '38 Shore (Filler mềm)', '45 Shore (Filler cứng)']
+            : ['25 Shore (Sponge)', '30 Shore (Sealer)', '38 Shore (Soft Filler)', '45 Shore (Hard Filler)'],
+          datasets: [
+            {
+              label: isVi ? 'Độ nhớt thấp (Lỏng)' : 'Low Viscosity',
+              data: [22, 16, 11, 7],
+              backgroundColor: c1,
+              borderRadius: 6
+            },
+            {
+              label: isVi ? 'Độ nhớt cao (Đặc)' : 'High Viscosity',
+              data: [34, 26, 19, 13],
+              backgroundColor: c2,
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: isVi ? 'Ảnh hưởng độ cứng trục (Shore) & Độ nhớt đến g/m²' : 'Shore Hardness & Viscosity Impact on g/m²',
+              color: styles.getPropertyValue('--on-surface').trim(),
+              font: { family: 'Inter', weight: '600', size: 12 }
+            },
+            legend: { labels: { boxWidth: 12, font: { family: 'Inter', size: 11 } } }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: 'g/m²', font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       SECTION 2: UV CURING SIMULATION, POWER PUCK II & ENERGY CHART
+       ========================================================================= */
+    function setCureCoating(type) {
+      appState.cureCoating = type === 'color' ? 'color' : 'clear';
+      const cBtn = document.getElementById('btn-coat-clear');
+      const pBtn = document.getElementById('btn-coat-color');
+      if (cBtn) cBtn.classList.toggle('active', appState.cureCoating === 'clear');
+      if (pBtn) pBtn.classList.toggle('active', appState.cureCoating === 'color');
+      updateCuringOutputs();
+      saveState();
+    }
+
+    function setLampConfig(cfg) {
+      appState.lampConfig = cfg === 'hg' ? 'hg' : 'gahg';
+      const gBtn = document.getElementById('btn-lamp-gahg');
+      const hBtn = document.getElementById('btn-lamp-hg');
+      if (gBtn) gBtn.classList.toggle('active', appState.lampConfig === 'gahg');
+      if (hBtn) hBtn.classList.toggle('active', appState.lampConfig === 'hg');
+      updateCuringOutputs();
+      saveState();
+    }
+
+    function setLampPower(pwr) {
+      appState.lampPower = pwr;
+      [50, 75, 100].forEach(function (val) {
+        const b = document.getElementById(`btn-pwr-${val}`);
+        if (b) b.classList.toggle('active', val === pwr);
+      });
+      updateCuringOutputs();
+      saveState();
+    }
+
+    function updateCureSpeed(val) {
+      appState.cureSpeed = parseFloat(val);
+      updateCuringOutputs();
+      saveState();
+    }
+
+    function toggleCurePlay() {
+      appState.curePlaying = !appState.curePlaying;
+      const btn = document.getElementById('btn-cure-toggle');
+      const dict = I18N[appState.lang];
+      if (btn) btn.textContent = appState.curePlaying ? dict.btnPauseCure : dict.btnPlayCure;
+    }
+
+    function resetCurePanel() {
+      appState.curePanelX = 0;
+      appState.curePlaying = true;
+      const btn = document.getElementById('btn-cure-toggle');
+      if (btn) btn.textContent = I18N[appState.lang].btnPauseCure;
+    }
+
+    function updateCuringOutputs() {
+      const isVi = appState.lang === 'vi';
+      const unit = isVi ? 'm/phút' : 'm/min';
+      const spTxt = document.getElementById('val-cure-speed');
+      if (spTxt) spTxt.textContent = `${appState.cureSpeed} ${unit}`;
+
+      const lampMult = appState.lampConfig === 'gahg' ? 1.0 : 0.68;
+      const dose = Math.round((appState.lampPower / 100) * (4600 / appState.cureSpeed) * lampMult);
+      const doseEl = document.getElementById('cure-dose-out');
+      if (doseEl) doseEl.textContent = `${dose} mJ/cm²`;
+
+      const badge = document.getElementById('cure-status-badge');
+      const adhesionEl = document.getElementById('cure-adhesion-out');
+      const diagEl = document.getElementById('cure-diag-text');
+      const toggleBtn = document.getElementById('btn-cure-toggle');
+      if (toggleBtn) toggleBtn.textContent = appState.curePlaying ? I18N[appState.lang].btnPauseCure : I18N[appState.lang].btnPlayCure;
+
+      const isPigmentNoGa = appState.cureCoating === 'color' && appState.lampConfig === 'hg';
+      const isUnderDose = dose < 240;
+
+      if (badge && adhesionEl && diagEl) {
+        if (isPigmentNoGa) {
+          badge.className = 'status-pill status-err';
+          badge.textContent = isVi ? `Lỗi: Thiếu đèn Ga!` : `Error: Missing Ga Lamp!`;
+          adhesionEl.textContent = isVi ? `Bong tróc (Trượt dao cắt)` : `Fail (Peels on blade test)`;
+          diagEl.textContent = isVi
+            ? `Sơn màu có bột màu cản sáng: nếu chỉ dùng đèn Hg sẽ chỉ đóng rắn lớp mặt trên, lớp chân bên dưới còn ướt gây bong tróc bám dính.`
+            : `Pigmented coatings block light: Hg-only lamps cure just the top skin while leaving the base uncured, causing adhesion failure.`;
+        } else if (isUnderDose) {
+          badge.className = 'status-pill status-warn';
+          badge.textContent = isVi ? `Thiếu năng lượng UV` : `Low UV Dose`;
+          adhesionEl.textContent = isVi ? `Mềm (Trượt test móng tay)` : `Soft (Fails fingernail test)`;
+          diagEl.textContent = isVi
+            ? `Năng lượng ${dose} mJ/cm² thấp: cần tăng công suất đèn (75–100%), bật thêm đèn hoặc giảm tốc độ băng chuyền.`
+            : `Dose ${dose} mJ/cm² is low: increase lamp power (75–100%), add lamps, or slow conveyor speed.`;
+        } else {
+          badge.className = 'status-pill status-ok';
+          badge.textContent = isVi ? `Đóng rắn hoàn toàn` : `Fully Cured`;
+          adhesionEl.textContent = isVi ? `Đạt (Móng tay & Dao cắt)` : `Pass (Nail & Cross-hatch)`;
+          diagEl.textContent = appState.cureCoating === 'color'
+            ? (isVi ? `Đèn Ga đặt đầu sấy thấu lớp chân sơn màu, 2 đèn Hg phía sau khóa bóng bề mặt (${dose} mJ/cm²).`
+                    : `First Ga lamp cures deep pigment layers while dual Hg lamps harden the surface (${dose} mJ/cm²).`)
+            : (isVi ? `Sơn trong (Clear) cho tia UV xuyên qua tốt, đóng rắn đồng đều ở ${dose} mJ/cm².`
+                    : `Clear coat allows full UV penetration, curing uniformly at ${dose} mJ/cm².`);
+        }
+      }
+    }
+
+    function selectPuckStep(idx, skipSave) {
+      appState.puckStep = idx;
+      document.querySelectorAll('#puck-step-buttons .pill-tab').forEach(function (b, i) {
+        b.classList.toggle('active', i === idx);
+      });
+      const badge = document.getElementById('puck-step-badge');
+      const fill = document.getElementById('puck-progress-fill');
+      const content = document.getElementById('puck-step-content');
+      const adjText = document.getElementById('energy-adj-text');
+      const isVi = appState.lang === 'vi';
+      const st = PUCK_STEPS[idx];
+
+      if (badge) badge.textContent = `${idx + 1}/4`;
+      if (fill) fill.style.width = `${((idx + 1) / 4) * 100}%`;
+      if (content && st) {
+        content.innerHTML = `<h4 style="margin-bottom: 6px;">${isVi ? st.viTitle : st.enTitle}</h4>
+          <p>${isVi ? st.viBody : st.enBody}</p>`;
+      }
+      if (adjText) {
+        adjText.innerHTML = isVi
+          ? `<strong>Đo thấp hơn chuẩn:</strong> Bật thêm đèn hoặc giảm tốc độ băng chuyền. <br><strong>Đo cao hơn chuẩn:</strong> Tắt bớt đèn hoặc tăng tốc độ băng chuyền. <br><strong>Kiểm tra đóng rắn:</strong> Test móng tay (Fingernail test) hoặc dao cắt bám dính.`
+          : `<strong>Below target:</strong> Turn on more lamps or reduce conveyor speed. <br><strong>Above target:</strong> Turn off lamps or increase conveyor speed. <br><strong>Cure checks:</strong> Fingernail hardness test or cross-hatch blade adhesion test.`;
+      }
+      if (!skipSave) saveState();
+    }
+
+    function renderEnergyChart() {
+      const canvas = document.getElementById('energyChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const styles = getComputedStyle(document.documentElement);
+      const c1 = styles.getPropertyValue('--data-1').trim();
+      const c3 = styles.getPropertyValue('--data-3').trim();
+      const c4 = styles.getPropertyValue('--data-4').trim();
+      const isVi = appState.lang === 'vi';
+
+      const speeds = [6, 8, 10, 12, 14];
+      if (energyChartInstance) energyChartInstance.destroy();
+      energyChartInstance = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels: speeds.map(function (s) { return `${s} m/m`; }),
+          datasets: [
+            {
+              label: isVi ? '100% Đèn' : '100% Power',
+              data: speeds.map(function (s) { return Math.round(4600 / s); }),
+              borderColor: c1,
+              backgroundColor: c1,
+              tension: 0.3,
+              borderWidth: 2.5
+            },
+            {
+              label: isVi ? '75% Đèn' : '75% Power',
+              data: speeds.map(function (s) { return Math.round((4600 / s) * 0.75); }),
+              borderColor: c4,
+              backgroundColor: c4,
+              tension: 0.3,
+              borderWidth: 2.5
+            },
+            {
+              label: isVi ? '50% Đèn' : '50% Power',
+              data: speeds.map(function (s) { return Math.round((4600 / s) * 0.5); }),
+              borderColor: c3,
+              backgroundColor: c3,
+              tension: 0.3,
+              borderWidth: 2.5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: isVi ? 'Năng lượng UV (mJ/cm²) theo Tốc độ băng chuyền' : 'UV Dose (mJ/cm²) vs. Conveyor Speed',
+              color: styles.getPropertyValue('--on-surface').trim(),
+              font: { family: 'Inter', weight: '600', size: 12 }
+            },
+            legend: { labels: { boxWidth: 12, font: { family: 'Inter', size: 11 } } }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: 'mJ/cm²', font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       CANVAS ANIMATIONS (SINGLE LOOP OWNER)
+       ========================================================================= */
+    function startSimAnimations() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+
+      function tick() {
+        drawRollerCanvas();
+        drawCuringCanvas();
+        animFrameId = requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    function drawRollerCanvas() {
+      const canvas = document.getElementById('roller-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const vConv = parseFloat((document.getElementById('sl-conveyor') || { value: 10 }).value);
+      const vRub = parseFloat((document.getElementById('sl-rubber') || { value: 10 }).value);
+      const press = parseInt((document.getElementById('sl-pressure') || { value: 5 }).value, 10);
+      const vSteel = parseFloat((document.getElementById('sl-steel') || { value: 9 }).value);
+
+      rollerOffset = (rollerOffset + vConv * 0.18) % 600;
+
+      // Conveyor bed
+      ctx.fillStyle = styles.getPropertyValue('--sim-conveyor').trim();
+      ctx.fillRect(0, h - 38, w, 16);
+      for (let x = -40 + (rollerOffset % 40); x < w; x += 40) {
+        ctx.fillStyle = 'rgba(255,255,255,0.25)';
+        ctx.fillRect(x, h - 33, 14, 4);
+      }
+
+      // Moving wood panel
+      const panelW = 290;
+      const panelH = 28;
+      const panelX = (rollerOffset % (w + panelW)) - panelW;
+      const panelY = h - 38 - panelH;
+
+      ctx.fillStyle = styles.getPropertyValue('--sim-wood-raw').trim();
+      ctx.fillRect(panelX, panelY, panelW, panelH);
+      ctx.strokeStyle = styles.getPropertyValue('--sim-wood-grain').trim();
+      ctx.lineWidth = 1;
+      for (let gy = panelY + 6; gy < panelY + panelH; gy += 7) {
+        ctx.beginPath();
+        ctx.moveTo(panelX + 4, gy);
+        ctx.lineTo(panelX + panelW - 4, gy);
+        ctx.stroke();
+      }
+
+      // Rubber applicator roller (center at x = 300)
+      const rubX = 300;
+      const rubR = 46;
+      const rubY = panelY - rubR + 2;
+      const steelR = 32;
+      const nipGap = Math.max(1, 11 - press);
+      const steelX = rubX - rubR - steelR - nipGap * 0.4;
+      const steelY = rubY - 12;
+
+      // Coated film deposited to the right of rubber roller contact point
+      const filmLeft = Math.max(panelX, 0);
+      const coatedRight = Math.min(panelX + panelW, rubX);
+      if (coatedRight > filmLeft && panelX < rubX) {
+        const thickness = appState.steelMode === 'reverse' ? 3 : Math.max(3, 10 - press * 0.6);
+        ctx.fillStyle = styles.getPropertyValue('--sim-paint-color').trim();
+        ctx.fillRect(panelX, panelY - thickness, Math.min(panelW, rubX - panelX), thickness);
+
+        // Defect overlay: scratches if conv > rub, extrusion ridges if conv < rub
+        const diff = vConv - vRub;
+        if (diff > 0.2) {
+          ctx.strokeStyle = styles.getPropertyValue('--error').trim();
+          ctx.lineWidth = 1.5;
+          for (let sx = panelX + 12; sx < coatedRight - 10; sx += 26) {
+            ctx.beginPath();
+            ctx.moveTo(sx, panelY - thickness - 2);
+            ctx.lineTo(sx + 14, panelY - thickness - 2);
+            ctx.stroke();
+          }
+        } else if (diff < -0.2) {
+          ctx.fillStyle = styles.getPropertyValue('--warning').trim();
+          for (let rx = panelX + 14; rx < coatedRight - 8; rx += 22) {
+            ctx.beginPath();
+            ctx.arc(rx, panelY - thickness, 4, Math.PI, 0);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Paint reservoir in nip
+      ctx.fillStyle = styles.getPropertyValue('--sim-paint-color').trim();
+      ctx.beginPath();
+      ctx.arc((steelX + rubX) / 2, rubY - 18, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw Steel Doctor Roller
+      ctx.fillStyle = styles.getPropertyValue('--sim-roller-steel').trim();
+      ctx.beginPath();
+      ctx.arc(steelX, steelY, steelR, 0, Math.PI * 2);
+      ctx.fill();
+      const steelDirSign = appState.steelMode === 'reverse' ? -1 : 1;
+      const steelAngle = (rollerOffset * 0.05 * (vSteel / 10)) * steelDirSign;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(steelX, steelY);
+      ctx.lineTo(steelX + Math.cos(steelAngle) * (steelR - 6), steelY + Math.sin(steelAngle) * (steelR - 6));
+      ctx.stroke();
+
+      // Scraper blade (lowered in reverse mode)
+      const bladeY = appState.steelMode === 'reverse' ? steelY - steelR + 4 : steelY - steelR - 14;
+      ctx.fillStyle = styles.getPropertyValue('--primary').trim();
+      ctx.fillRect(steelX - 36, bladeY, 26, 5);
+
+      // Draw Rubber Applicator Roller
+      ctx.fillStyle = styles.getPropertyValue('--sim-roller-rubber').trim();
+      ctx.beginPath();
+      ctx.arc(rubX, rubY, rubR, 0, Math.PI * 2);
+      ctx.fill();
+      const rubAngle = rollerOffset * 0.04 * (vRub / 10);
+      ctx.strokeStyle = '#8fb0ff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(rubX, rubY);
+      ctx.lineTo(rubX + Math.cos(rubAngle) * (rubR - 8), rubY + Math.sin(rubAngle) * (rubR - 8));
+      ctx.stroke();
+
+      // Labels inside canvas
+      const isVi = appState.lang === 'vi';
+      ctx.fillStyle = styles.getPropertyValue('--on-surface').trim();
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillText(isVi ? 'Trục sắt (Tán)' : 'Steel Doctor', steelX - 34, steelY - steelR - 22);
+      ctx.fillText(isVi ? 'Trục cao su' : 'Rubber Roller', rubX - 32, rubY - rubR - 10);
+      ctx.fillText(isVi ? 'Băng tải →' : 'Conveyor →', 18, h - 8);
+    }
+
+    function drawCuringCanvas() {
+      const canvas = document.getElementById('curing-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (appState.curePlaying) {
+        appState.curePanelX += appState.cureSpeed * 0.18;
+        if (appState.curePanelX > w + 180) {
+          appState.curePanelX = -150;
+        }
+      }
+
+      const isVi = appState.lang === 'vi';
+      const panelW = 140;
+      const panelH = 28;
+      const panelX = appState.curePanelX;
+      const panelY = h - 42 - panelH;
+      const centerX = panelX + panelW / 2;
+
+      // Update stage readout text
+      const stageOut = document.getElementById('cure-stage-out');
+      if (stageOut) {
+        if (centerX < 175) {
+          stageOut.textContent = isVi ? `Sơn ướt vào buồng` : `Wet Coat Entering`;
+        } else if (centerX < 445) {
+          stageOut.textContent = isVi ? `Đang đóng rắn dưới tia UV` : `Photochemical Curing`;
+        } else {
+          stageOut.textContent = isVi ? `Đã qua đèn (Ra buồng sấy)` : `Exited UV Chamber`;
+        }
+      }
+
+      // Oven Housing
+      ctx.fillStyle = 'rgba(0, 34, 122, 0.07)';
+      ctx.fillRect(150, 22, 310, h - 64);
+      ctx.strokeStyle = 'rgba(0, 34, 122, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(150, 22, 310, h - 64);
+
+      // Lamp beams: 3 lamps at x = 210, 305, 400
+      const lampPositions = [210, 305, 400];
+      const alphaScale = appState.lampPower / 100;
+      lampPositions.forEach(function (lx, i) {
+        const isFirstGa = appState.lampConfig === 'gahg' && i === 0;
+        const beamColor = isFirstGa
+          ? `rgba(84, 44, 151, ${0.42 * alphaScale})`
+          : `rgba(0, 139, 197, ${0.38 * alphaScale})`;
+
+        // Lamp housing
+        ctx.fillStyle = isFirstGa ? styles.getPropertyValue('--data-3').trim() : styles.getPropertyValue('--data-4').trim();
+        ctx.fillRect(lx - 26, 28, 52, 14);
+
+        // UV Cone
+        ctx.fillStyle = beamColor;
+        ctx.beginPath();
+        ctx.moveTo(lx - 22, 42);
+        ctx.lineTo(lx + 22, 42);
+        ctx.lineTo(lx + 46, h - 42);
+        ctx.lineTo(lx - 46, h - 42);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '600 10px JetBrains Mono, monospace';
+        ctx.fillText(isFirstGa ? 'Ga' : 'Hg', lx - 7, 39);
+      });
+
+      // Conveyor bed
+      ctx.fillStyle = styles.getPropertyValue('--sim-conveyor').trim();
+      ctx.fillRect(0, h - 42, w, 16);
+
+      // Panel color interpolation as it crosses from x=160 to x=440
+      const progress = Math.max(0, Math.min(1, (centerX - 160) / 280));
+      // Base wood transitions from raw tan (#d8b48a) to rich warm cured tone (#b77e45)
+      const r = Math.round(216 - progress * 33);
+      const g = Math.round(180 - progress * 54);
+      const b = Math.round(138 - progress * 69);
+      ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+      ctx.fillRect(panelX, panelY, panelW, panelH);
+
+      // Top coating layer color transformation
+      if (appState.cureCoating === 'clear') {
+        // Milky uncured clear -> crystal high-gloss cured clear
+        const coatAlpha = 0.7 - progress * 0.4;
+        ctx.fillStyle = `rgba(175, 220, 255, ${coatAlpha})`;
+        ctx.fillRect(panelX, panelY - 6, panelW, 6);
+      } else {
+        // Pigmented coat: uncured dull blue -> cured deep glossy navy (or warning split if Hg-only)
+        const isMissingGa = appState.lampConfig === 'hg';
+        if (isMissingGa && progress > 0.3) {
+          // Top skin cured, bottom base layer still wet/uncured!
+          ctx.fillStyle = styles.getPropertyValue('--data-1').trim();
+          ctx.fillRect(panelX, panelY - 7, panelW, 3);
+          ctx.fillStyle = styles.getPropertyValue('--warning').trim();
+          ctx.fillRect(panelX, panelY - 4, panelW, 4);
+        } else {
+          const cr = Math.round(90 - progress * 90);
+          const cg = Math.round(145 - progress * 64);
+          const cb = Math.round(205 - progress * 59);
+          ctx.fillStyle = `rgb(${cr}, ${cg}, ${cb})`;
+          ctx.fillRect(panelX, panelY - 7, panelW, 7);
+        }
+      }
+
+      // Specular gloss highlight when cured
+      if (progress > 0.5) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.55 * progress})`;
+        ctx.fillRect(panelX + 14, panelY - 6, panelW - 28, 2);
+      }
+
+      // Labels
+      ctx.fillStyle = styles.getPropertyValue('--on-surface').trim();
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillText(isVi ? 'Phôi vào (Ướt)' : 'In (Wet)', 20, 42);
+      ctx.fillText(isVi ? 'Buồng sấy UV' : 'UV Chamber', 268, 16);
+      ctx.fillText(isVi ? 'Phôi ra (Đóng rắn)' : 'Out (Cured)', w - 120, 42);
+    }
+
+    /* =========================================================================
+       SECTION 3: COATING WEIGHT CALCULATOR & REWORK CARDS
+       ========================================================================= */
+    function setCalcMode(mode) {
+      appState.calcMode = mode === 'reverse' ? 'reverse' : 'forward';
+      const fBtn = document.getElementById('btn-calc-fwd');
+      const rBtn = document.getElementById('btn-calc-rev');
+      const fInps = document.getElementById('calc-fwd-inputs');
+      const rInps = document.getElementById('calc-rev-inputs');
+      if (fBtn) fBtn.classList.toggle('active', appState.calcMode === 'forward');
+      if (rBtn) rBtn.classList.toggle('active', appState.calcMode === 'reverse');
+      if (fInps) fInps.style.display = appState.calcMode === 'forward' ? 'grid' : 'none';
+      if (rInps) rInps.style.display = appState.calcMode === 'reverse' ? 'grid' : 'none';
+      computeCoatingWeight();
+      saveState();
+    }
+
+    function loadCalcExample() {
+      const len = document.getElementById('inp-len');
+      const wid = document.getElementById('inp-wid');
+      const w0 = document.getElementById('inp-w0');
+      const w1 = document.getElementById('inp-w1');
+      const tGm2 = document.getElementById('inp-target-gm2');
+      const pRaw = document.getElementById('inp-panel-raw');
+      if (len) len.value = 25;
+      if (wid) wid.value = 40;
+      if (w0) w0.value = 100;
+      if (w1) w1.value = 110;
+      if (tGm2) tGm2.value = 100;
+      if (pRaw) pRaw.value = 100;
+      computeCoatingWeight();
+    }
+
+    function computeCoatingWeight() {
+      const lenCm = Math.max(0.1, parseFloat((document.getElementById('inp-len') || { value: 25 }).value) || 0);
+      const widCm = Math.max(0.1, parseFloat((document.getElementById('inp-wid') || { value: 40 }).value) || 0);
+      const areaM2 = (lenCm / 100) * (widCm / 100);
+      const isVi = appState.lang === 'vi';
+
+      const areaEl = document.getElementById('res-area');
+      const paintEl = document.getElementById('res-paint');
+      const mainLbl = document.getElementById('res-main-lbl');
+      const mainVal = document.getElementById('res-main-val');
+      const noteEl = document.getElementById('res-formula-note');
+
+      if (areaEl) areaEl.textContent = `${areaM2.toFixed(3)} m²`;
+
+      if (appState.calcMode === 'forward') {
+        const w0 = parseFloat((document.getElementById('inp-w0') || { value: 100 }).value) || 0;
+        const w1 = parseFloat((document.getElementById('inp-w1') || { value: 110 }).value) || 0;
+        const appliedG = Math.max(0, w1 - w0);
+        const gm2 = areaM2 > 0 ? appliedG / areaM2 : 0;
+
+        if (paintEl) paintEl.textContent = `${appliedG.toFixed(2)} g`;
+        if (mainLbl) mainLbl.textContent = isVi ? `KẾT QUẢ ĐỊNH MỨC SƠN (g/m²)` : `MEASURED COATING WEIGHT (g/m²)`;
+        if (mainVal) mainVal.textContent = `${gm2.toFixed(1)} g/m²`;
+        if (noteEl) {
+          noteEl.textContent = isVi
+            ? `Công thức: (${w1} − ${w0}) ÷ (${(lenCm / 100).toFixed(2)} × ${(widCm / 100).toFixed(2)}) = ${gm2.toFixed(1)} g/m²`
+            : `Formula: (${w1} − ${w0}) ÷ (${(lenCm / 100).toFixed(2)} × ${(widCm / 100).toFixed(2)}) = ${gm2.toFixed(1)} g/m²`;
+        }
+      } else {
+        const targetGm2 = Math.max(0, parseFloat((document.getElementById('inp-target-gm2') || { value: 15 }).value) || 0);
+        const rawG = Math.max(0, parseFloat((document.getElementById('inp-panel-raw') || { value: 450 }).value) || 0);
+        const targetPaint = targetGm2 * areaM2;
+        const targetTotal = rawG + targetPaint;
+
+        if (paintEl) paintEl.textContent = `${targetPaint.toFixed(2)} g`;
+        if (mainLbl) mainLbl.textContent = isVi ? `KHỐI LƯỢNG PANEL SAU KHI CÁN MỤC TIÊU` : `TARGET PANEL WEIGHT AFTER COATING`;
+        if (mainVal) mainVal.textContent = `${targetTotal.toFixed(2)} g`;
+        if (noteEl) {
+          noteEl.textContent = isVi
+            ? `Cân ngay sau cán: nếu tổng < ${targetTotal.toFixed(1)} g có thể cán thêm; nếu vượt quá nhiều cần lau sạch cán lại.`
+            : `Weigh right after coating: if under ${targetTotal.toFixed(1)} g, add a coat; if too high, wipe clean & recoat.`;
+        }
+      }
+    }
+
+    function renderReworkCards() {
+      const wrap = document.getElementById('rework-flipcards');
+      if (!wrap) return;
+      const isVi = appState.lang === 'vi';
+      wrap.innerHTML = REWORK_CARDS.map(function (c) {
+        return `<button type="button" class="flipcard" onclick="toggleFlipcard(this)">
+          <div>
+            <span class="micro-label mono-num">${isVi ? c.tag : c.enTag}</span>
+            <h4 style="margin-top: 6px;">${isVi ? c.viFront : c.enFront}</h4>
+          </div>
+          <div class="flipcard-back">${isVi ? c.viBack : c.enBack}</div>
+          <span class="micro-label" style="color: var(--primary);">${isVi ? 'Nhấp để xem / ẩn' : 'Click to reveal / hide'}</span>
+        </button>`;
+      }).join('');
+    }
+
+    /* =========================================================================
+       SECTION 4: DEFECTS & MAINTENANCE CHECKLIST
+       ========================================================================= */
+    function filterDefects(cat, skipSave) {
+      appState.defectFilter = cat;
+      document.querySelectorAll('[data-dfilter]').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-dfilter') === cat);
+      });
+      const tbody = document.getElementById('defect-tbody');
+      if (!tbody) return;
+      const isVi = appState.lang === 'vi';
+      const rows = DEFECTS_DATA.filter(function (d) {
+        return cat === 'all' || d.cat === cat;
+      });
+      tbody.innerHTML = rows.map(function (r) {
+        return `<tr>
+          <td><strong>${isVi ? r.viSym : r.enSym}</strong></td>
+          <td>${isVi ? r.viCause : r.enCause}</td>
+          <td>${isVi ? r.viFix : r.enFix}</td>
+        </tr>`;
+      }).join('');
+      if (!skipSave) saveState();
+    }
+
+    function toggleMaintCheck(idx) {
+      appState.maintChecked[idx] = !appState.maintChecked[idx];
+      renderMaintTable();
+      saveState();
+    }
+
+    function renderMaintTable() {
+      const tbody = document.getElementById('maint-tbody');
+      const txt = document.getElementById('maint-progress-text');
+      const fill = document.getElementById('maint-progress-fill');
+      if (!tbody) return;
+      const isVi = appState.lang === 'vi';
+
+      tbody.innerHTML = MAINT_DATA.map(function (m, i) {
+        const checked = Boolean(appState.maintChecked[i]);
+        return `<tr>
+          <td>
+            <button type="button" class="check-toggle ${checked ? 'checked' : ''}" aria-pressed="${checked}" onclick="toggleMaintCheck(${i})">
+              ${checked ? '✓' : ''}
+            </button>
+          </td>
+          <td><strong>${isVi ? m.viItem : m.enItem}</strong></td>
+          <td class="mono-num">${isVi ? m.viFreq : m.enFreq}</td>
+          <td>${isVi ? m.viSpec : m.enSpec}</td>
+        </tr>`;
+      }).join('');
+
+      const doneCount = appState.maintChecked.filter(Boolean).length;
+      if (txt) txt.textContent = `${doneCount}/${MAINT_DATA.length}`;
+      if (fill) fill.style.width = `${(doneCount / MAINT_DATA.length) * 100}%`;
+    }
+
+    /* =========================================================================
+       SECTION 5: 5-QUESTION HORIZONTAL QUIZ
+       ========================================================================= */
+    function selectQuizOption(qIdx, optIdx) {
+      if (appState.quizAnswers[qIdx] !== null) return;
+      appState.quizAnswers[qIdx] = optIdx;
+      renderQuiz();
+      saveState();
+    }
+
+    function moveQuiz(delta) {
+      const next = appState.quizIndex + delta;
+      if (next < 0 || next >= QUIZ_DATA.length) return;
+      appState.quizIndex = next;
+      renderQuiz();
+      saveState();
+    }
+
+    function jumpQuiz(idx) {
+      appState.quizIndex = idx;
+      renderQuiz();
+      saveState();
+    }
+
+    function resetQuiz(btn) {
+      const dict = I18N[appState.lang];
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = dict.quizResetArm;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = dict.quizReset;
+      }
+      appState.quizAnswers = [null, null, null, null, null];
+      appState.quizIndex = 0;
+      renderQuiz();
+      saveState();
+    }
+
+    function renderQuiz() {
+      const track = document.getElementById('quiz-track');
+      const dotsWrap = document.getElementById('quiz-dots');
+      const scoreEl = document.getElementById('quiz-score-val');
+      const navScoreEl = document.getElementById('nav-score-val');
+      const progText = document.getElementById('quiz-progress-text');
+      const progFill = document.getElementById('quiz-progress-fill');
+      const prevBtn = document.getElementById('quiz-prev-btn');
+      const nextBtn = document.getElementById('quiz-next-btn');
+      const resetBtn = document.getElementById('quiz-reset-btn');
+      const isVi = appState.lang === 'vi';
+      const dict = I18N[appState.lang];
+
+      if (!track) return;
+
+      const letters = ['A', 'B', 'C'];
+      track.innerHTML = QUIZ_DATA.map(function (q, qIdx) {
+        const chosen = appState.quizAnswers[qIdx];
+        const answered = chosen !== null;
+        const optsHtml = q.options.map(function (opt, oIdx) {
+          let stateCls = '';
+          if (answered) {
+            if (opt.correct) stateCls = 'is-correct';
+            else if (chosen === oIdx) stateCls = 'is-wrong';
+          }
+          const fbHtml = answered
+            ? `<div class="quiz-feedback">${isVi ? opt.viFb : opt.enFb}</div>`
+            : '';
+          return `<button type="button" class="quiz-option ${stateCls}" ${answered ? 'disabled' : ''} onclick="selectQuizOption(${qIdx}, ${oIdx})">
+            <div class="quiz-option-row">
+              <span class="quiz-letter">${letters[oIdx]}</span>
+              <span style="font-weight: 500;">${isVi ? opt.vi : opt.en}</span>
+            </div>
+            ${fbHtml}
+          </button>`;
+        }).join('');
+
+        return `<div class="quiz-slide">
+          <h3 style="font-size: 1.05rem; line-height: 1.45;">${isVi ? q.viQ : q.enQ}</h3>
+          <div class="quiz-options">${optsHtml}</div>
+        </div>`;
+      }).join('');
+
+      track.style.transform = `translateX(-${appState.quizIndex * 100}%)`;
+
+      // Compute score
+      let score = 0;
+      QUIZ_DATA.forEach(function (q, i) {
+        const ans = appState.quizAnswers[i];
+        if (ans !== null && q.options[ans] && q.options[ans].correct) {
+          score++;
+        }
+      });
+
+      if (scoreEl) scoreEl.textContent = `${score}/${QUIZ_DATA.length}`;
+      if (navScoreEl) navScoreEl.textContent = `${score}/${QUIZ_DATA.length}`;
+      if (progText) progText.textContent = `${appState.quizIndex + 1}/${QUIZ_DATA.length}`;
+      if (progFill) progFill.style.width = `${((appState.quizIndex + 1) / QUIZ_DATA.length) * 100}%`;
+
+      if (dotsWrap) {
+        dotsWrap.innerHTML = QUIZ_DATA.map(function (_, i) {
+          const activeCls = i === appState.quizIndex ? 'active' : '';
+          const doneCls = appState.quizAnswers[i] !== null ? 'done' : '';
+          return `<button type="button" class="quiz-dot ${activeCls} ${doneCls}" aria-label="Question ${i + 1}" onclick="jumpQuiz(${i})"></button>`;
+        }).join('');
+      }
+
+      if (prevBtn) prevBtn.disabled = appState.quizIndex === 0;
+      if (nextBtn) {
+        const isLast = appState.quizIndex === QUIZ_DATA.length - 1;
+        nextBtn.disabled = isLast;
+        nextBtn.textContent = isLast ? dict.quizDoneBtn : dict.quizNext;
+      }
+      if (resetBtn && resetBtn.dataset.armed !== 'true') {
+        resetBtn.textContent = dict.quizReset;
+      }
+    }
+
+    /* =========================================================================
+       NAV SCROLL TRACKING & STATE PERSISTENCE (notebookAppApi)
+       ========================================================================= */
+    function setupScrollObserver() {
+      const navLinks = document.querySelectorAll('.nav-links .nav-pill');
+      const sections = document.querySelectorAll('section[id]');
+      if (!('IntersectionObserver' in window) || !sections.length) return;
+
+      const obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navLinks.forEach(function (a) {
+              a.classList.toggle('active', a.getAttribute('data-nav') === id);
+            });
+          }
+        });
+      }, { threshold: 0.28 });
+
+      sections.forEach(function (sec) { obs.observe(sec); });
+    }
+
+    async function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            lang: appState.lang,
+            activePillar: appState.activePillar,
+            activeCycleStep: appState.activeCycleStep,
+            rollerTab: appState.rollerTab,
+            steelMode: appState.steelMode,
+            cureCoating: appState.cureCoating,
+            lampConfig: appState.lampConfig,
+            lampPower: appState.lampPower,
+            cureSpeed: appState.cureSpeed,
+            puckStep: appState.puckStep,
+            calcMode: appState.calcMode,
+            defectFilter: appState.defectFilter,
+            maintChecked: appState.maintChecked,
+            quizIndex: appState.quizIndex,
+            quizAnswers: appState.quizAnswers
+          });
+        } catch (err) {
+          // Ignore persistence errors in non-host environments
+        }
+      }
+    }
+
+    async function restoreState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.lang === 'en' || saved.lang === 'vi') appState.lang = saved.lang;
+            if (typeof saved.activePillar === 'number') appState.activePillar = saved.activePillar;
+            if (typeof saved.activeCycleStep === 'number') appState.activeCycleStep = saved.activeCycleStep;
+            if (typeof saved.rollerTab === 'number') appState.rollerTab = saved.rollerTab;
+            if (saved.steelMode) appState.steelMode = saved.steelMode;
+            if (saved.cureCoating) appState.cureCoating = saved.cureCoating;
+            if (saved.lampConfig) appState.lampConfig = saved.lampConfig;
+            if (typeof saved.lampPower === 'number') appState.lampPower = saved.lampPower;
+            if (typeof saved.cureSpeed === 'number') appState.cureSpeed = saved.cureSpeed;
+            if (typeof saved.puckStep === 'number') appState.puckStep = saved.puckStep;
+            if (saved.calcMode) appState.calcMode = saved.calcMode;
+            if (saved.defectFilter) appState.defectFilter = saved.defectFilter;
+            if (Array.isArray(saved.maintChecked) && saved.maintChecked.length === 6) appState.maintChecked = saved.maintChecked;
+            if (typeof saved.quizIndex === 'number') appState.quizIndex = saved.quizIndex;
+            if (Array.isArray(saved.quizAnswers) && saved.quizAnswers.length === 5) appState.quizAnswers = saved.quizAnswers;
+          }
+        } catch (err) {
+          // Proceed with defaults
+        }
+      }
+    }
+
+    async function initApp() {
+      await restoreState();
+
+      // Sync UI controls from restored state
+      const slCure = document.getElementById('sl-cure-speed');
+      if (slCure) slCure.value = appState.cureSpeed;
+
+      setSteelMode(appState.steelMode);
+      setCureCoating(appState.cureCoating);
+      setLampConfig(appState.lampConfig);
+      setLampPower(appState.lampPower);
+      selectRollerTab(appState.rollerTab);
+      setCalcMode(appState.calcMode);
+      setLanguage(appState.lang);
+
+      setupScrollObserver();
+      startSimAnimations();
+
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
