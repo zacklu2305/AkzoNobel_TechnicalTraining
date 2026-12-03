@@ -1,0 +1,3656 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="showroom">
+  <title>Độ nhớt và các vấn đề liên quan trong sơn hoàn thiện | Viscosity &amp; Industrial Finishing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Liquid Glass Canvas & Surfaces */
+      --background: #eef2fb;
+      --surface-container-low: rgba(255, 255, 255, 0.48);
+      --surface-container: rgba(255, 255, 255, 0.56);
+      --surface-container-high: rgba(255, 255, 255, 0.65);
+      --surface-glass: rgba(255, 255, 255, 0.55);
+      --surface-glass-nav: rgba(255, 255, 255, 0.65);
+      --surface-pill: rgba(0, 34, 122, 0.06);
+      --surface-pill-hover: rgba(0, 34, 122, 0.12);
+
+      /* Ink & Typography */
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #525257;
+      --on-surface-muted: #86868b;
+
+      /* Primary & Semantic */
+      --primary: #00227A;
+      --primary-hover: #0a35a3;
+      --on-primary: #ffffff;
+      --primary-container: rgba(0, 34, 122, 0.10);
+      --on-primary-container: #00227A;
+      --secondary: #008BC5;
+      --tertiary: #1d1d1f;
+
+      --positive: #34c759;
+      --positive-bg: rgba(52, 199, 89, 0.14);
+      --positive-text: #14532d;
+      --error: #ff3b30;
+      --error-bg: rgba(255, 59, 48, 0.13);
+      --error-text: #991b1b;
+      --warning: #ff9500;
+      --warning-bg: rgba(255, 149, 0, 0.15);
+      --warning-text: #9a3412;
+
+      /* Static Glow Blobs */
+      --blob-navy: rgba(0, 34, 122, 0.30);
+      --blob-cobalt: rgba(61, 107, 220, 0.25);
+      --blob-sky: rgba(143, 176, 255, 0.30);
+
+      /* Borders & Shadows */
+      --border-hairline: rgba(0, 0, 0, 0.07);
+      --border-glass-diagonal: rgba(255, 255, 255, 0.85);
+      --border-glass-edge: rgba(255, 255, 255, 0.38);
+      --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.12);
+      --shadow-glass-hover: 0 12px 36px rgba(0, 34, 122, 0.14);
+      --shadow-nav: 0 8px 28px rgba(0, 0, 0, 0.10);
+      --focus: #00227A;
+
+      /* Chart & Diagram Palette */
+      --data-1: #005192;
+      --data-2: #E0457A;
+      --data-3: #542C97;
+      --data-4: #008BC5;
+      --data-5: #A8269A;
+      --data-6: #000394;
+      --data-1-fill: rgba(0, 81, 146, 0.14);
+      --data-2-fill: rgba(224, 69, 122, 0.14);
+      --data-context: rgba(82, 82, 87, 0.25);
+
+      /* Simulator Material Tokens */
+      --cup-metal-light: #e2e8f0;
+      --cup-metal-mid: #cbd5e1;
+      --cup-metal-dark: #64748b;
+      --paint-stream: #005192;
+      --paint-film-good: #008BC5;
+      --paint-film-sag: #E0457A;
+      --paint-film-peel: #ff9500;
+      --substrate-wood: #d6b892;
+      --substrate-wood-dark: #b08b5c;
+
+      /* Fonts */
+      --font-headline: 'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-label: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Type Scale */
+      --display-size: clamp(1.85rem, 1.3rem + 2.4vw, 2.85rem);
+      --headline-size: clamp(1.3rem, 1.1rem + 0.85vw, 1.75rem);
+      --subhead-size: clamp(1rem, 0.94rem + 0.3vw, 1.15rem);
+      --body-size: 0.875rem;
+      --micro-size: 0.6875rem;
+
+      /* Shape */
+      --radius-glass: 24px;
+      --radius-nested: 16px;
+      --radius-sm: 10px;
+      --radius-pill: 9999px;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 140ms;
+      --dur-short: 240ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* 3 Static Non-Animated Background Glow Blobs */
+    .bg-blobs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-blob {
+      position: absolute;
+      border-radius: var(--radius-pill);
+      filter: blur(85px);
+    }
+    .bg-blob-navy {
+      width: 480px;
+      height: 480px;
+      top: -120px;
+      left: -100px;
+      background: var(--blob-navy);
+    }
+    .bg-blob-cobalt {
+      width: 460px;
+      height: 460px;
+      top: 28%;
+      right: -130px;
+      background: var(--blob-cobalt);
+    }
+    .bg-blob-sky {
+      width: 540px;
+      height: 420px;
+      bottom: -140px;
+      left: 24%;
+      background: var(--blob-sky);
+    }
+
+    /* Main Layout Wrapper */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px var(--space-md) var(--space-2xl);
+      display: grid;
+      gap: var(--space-xl);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* BLUR SURFACE #1: Floating Sticky Top Navigation Bar */
+    .glass-nav {
+      position: sticky;
+      top: 12px;
+      z-index: 60;
+      background: var(--surface-glass-nav);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-radius: var(--radius-glass);
+      border: 1px solid var(--border-glass-edge);
+      box-shadow: inset 1px 1px 0 var(--border-glass-diagonal), var(--shadow-nav);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .nav-brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-link {
+      text-decoration: none;
+      color: var(--on-surface-variant);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover, .nav-link.active {
+      background: var(--primary-container);
+      color: var(--primary);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-shrink: 0;
+    }
+    .score-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-container-high);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-pill);
+      border: 1px solid var(--border-hairline);
+      cursor: pointer;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-in-out), color var(--dur-short) var(--ease-in-out);
+      min-height: 30px;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .nav-progress-track {
+      width: 100%;
+      height: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--border-hairline);
+      overflow: hidden;
+    }
+    .nav-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: var(--radius-pill);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* BLUR SURFACE #2: Main Section Glass Cards */
+    .glass-section {
+      background: var(--surface-glass);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-radius: var(--radius-glass);
+      border: 1px solid var(--border-glass-edge);
+      box-shadow: inset 1px 1px 0 var(--border-glass-diagonal), var(--shadow-glass);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+      scroll-margin-top: 96px;
+    }
+
+    /* Nested Panels inside Glass Cards — STRICTLY NO BLUR */
+    .nested-card {
+      background: var(--surface-container);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-nested);
+      padding: var(--space-lg);
+    }
+    .nested-card-low {
+      background: var(--surface-container-low);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-nested);
+      padding: var(--space-md);
+    }
+    .nested-card-high {
+      background: var(--surface-container-high);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-nested);
+      padding: var(--space-lg);
+    }
+
+    /* Typography */
+    .micro-label {
+      font-family: var(--font-label);
+      font-size: var(--micro-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .section-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    h1.hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    h2.section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    h3.sub-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .lede {
+      font-size: 1rem;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: 0;
+      line-height: 1.55;
+    }
+    .prose {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius-pill);
+      padding: 10px 18px;
+      min-height: 44px;
+      font-weight: 600;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--border-hairline);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-pill-hover);
+      color: var(--primary);
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .pill-btn {
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .pill-btn:hover {
+      background: var(--surface-pill-hover);
+      color: var(--primary);
+    }
+    .pill-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Inputs & Sliders */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-label {
+      font-size: var(--micro-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+    }
+    .input-box {
+      background: var(--surface-container-high);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      min-height: 44px;
+      color: var(--on-surface);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .status-ok { background: var(--positive-bg); color: var(--positive-text); }
+    .status-warn { background: var(--warning-bg); color: var(--warning-text); }
+    .status-err { background: var(--error-bg); color: var(--error-text); }
+    .status-info { background: var(--primary-container); color: var(--primary); }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .grid-asym {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* KPI Hero Tiles */
+    .kpi-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kpi-val {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+    }
+
+    /* Section 1 Simulator */
+    .sim-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+    .cup-svg-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-container-high);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-nested);
+      padding: var(--space-md);
+    }
+    .timer-readout {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+
+    /* Section 2 Stepper & Chart */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 270px;
+    }
+    .step-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--radius-nested);
+      background: var(--surface-container-low);
+      border: 1px solid var(--border-hairline);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .step-item:hover { background: var(--surface-container-high); }
+    .step-item.active {
+      background: var(--surface-container-high);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Section 3 Video Frame */
+    .video-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-nested);
+      overflow: hidden;
+      background: var(--on-surface);
+      border: 1px solid var(--border-hairline);
+    }
+    .video-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Section 5 Flip Cards */
+    .defect-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .flip-card {
+      perspective: 1000px;
+      min-height: 250px;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      width: 100%;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 250px;
+      transition: transform var(--dur-long) var(--ease-out);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-nested);
+      padding: var(--space-lg);
+      background: var(--surface-container-high);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      background: var(--surface-container);
+    }
+
+    /* Section 6 Warning Callout & Tables */
+    .alert-banner {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning);
+      border-left: 5px solid var(--warning);
+      border-radius: var(--radius-nested);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .table-scroll {
+      overflow-x: auto;
+      border-radius: var(--radius-nested);
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-container-high);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.8125rem;
+    }
+    table.data-table th {
+      font-size: var(--micro-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-muted);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+    table.data-table tr:last-child td { border-bottom: 0; }
+    table.data-table tbody tr {
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    table.data-table tbody tr:hover,
+    table.data-table tbody tr.selected {
+      background: var(--primary-container);
+    }
+
+    /* Section 7 Checklist */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--border-hairline);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .check-row:hover { background: var(--surface-container-high); }
+    .check-row.checked {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+    }
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      margin-top: 2px;
+      cursor: pointer;
+    }
+
+    /* Section 8 Quiz */
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-nested);
+      background: var(--surface-container-low);
+      border: 1px solid var(--border-hairline);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .quiz-option:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      box-shadow: 0 2px 10px rgba(0, 34, 122, 0.08);
+    }
+    .quiz-option.opt-correct {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+    }
+    .quiz-option.opt-wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+    .quiz-feedback {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-hairline);
+      color: var(--on-surface);
+    }
+    .quiz-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .quiz-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: var(--border-hairline);
+      border: 0;
+      cursor: pointer;
+      padding: 0;
+    }
+    .quiz-dot.current { background: var(--primary); width: 24px; }
+    .quiz-dot.done-ok { background: var(--positive); }
+    .quiz-dot.done-err { background: var(--error); }
+
+    /* Footer */
+    .glass-footer {
+      text-align: center;
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .dev-credit {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .grid-asym, .sim-stage {
+        grid-template-columns: 1fr;
+      }
+      .glass-section {
+        padding: var(--space-lg);
+      }
+    }
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 10px var(--space-sm) var(--space-xl);
+        gap: var(--space-lg);
+      }
+      .glass-section {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="bg-blob bg-blob-navy"></div>
+    <div class="bg-blob bg-blob-cobalt"></div>
+    <div class="bg-blob bg-blob-sky"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- BLUR SURFACE #1: Floating Sticky Top Navigation Bar -->
+    <nav class="glass-nav" aria-label="Primary navigation">
+      <div class="nav-row">
+        <div class="nav-brand">
+          <span class="nav-brand-dot" aria-hidden="true"></span>
+          <span id="brand-title">Kiểm Soát Độ Nhớt Sơn</span>
+        </div>
+
+        <div class="nav-links" id="nav-links">
+          <a class="nav-link" href="#sec-1" data-sec="1" id="nav-1">1. Khái niệm</a>
+          <a class="nav-link" href="#sec-2" data-sec="2" id="nav-2">2. Cốc đo</a>
+          <a class="nav-link" href="#sec-3" data-sec="3" id="nav-3">3. Video</a>
+          <a class="nav-link" href="#sec-4" data-sec="4" id="nav-4">4. Nhiệt độ</a>
+          <a class="nav-link" href="#sec-5" data-sec="5" id="nav-5">5. Lỗi sơn</a>
+          <a class="nav-link" href="#sec-6" data-sec="6" id="nav-6">6. PDS &amp; Lưu trình</a>
+          <a class="nav-link" href="#sec-7" data-sec="7" id="nav-7">7. Sản xuất</a>
+          <a class="nav-link" href="#sec-8" data-sec="8" id="nav-8">8. Kiểm tra</a>
+        </div>
+
+        <div class="nav-actions">
+          <div class="score-capsule" title="Quiz Score">
+            <span id="nav-score-label">Điểm:</span>
+            <span id="nav-score-val">0/5</span>
+          </div>
+          <div class="lang-toggle" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn active" id="btn-lang-vi" onclick="setLanguage('vi')">VI</button>
+            <button type="button" class="lang-btn" id="btn-lang-en" onclick="setLanguage('en')">EN</button>
+          </div>
+        </div>
+      </div>
+      <div class="nav-progress-track" aria-hidden="true">
+        <div class="nav-progress-fill" id="scroll-progress"></div>
+      </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="glass-section" id="sec-hero">
+      <div class="section-header">
+        <span class="micro-label" id="hero-kicker">ĐÀO TẠO KỸ THUẬT SƠN CÔNG NGHIỆP · H.NICHOLAS TECHNICAL TRAINING</span>
+        <h1 class="hero-title" id="hero-title">Độ nhớt và các vấn đề liên quan trong sơn hoàn thiện</h1>
+        <p class="lede" id="hero-lede">
+          Một sai lệch vài giây trong cốc đo độ nhớt có thể quyết định sự khác biệt giữa bề mặt gỗ bóng mịn hoàn hảo và cả lô hàng lỗi chảy sơn, da cam hoặc bong tróc. Khám phá nguyên lý đo cốc chuẩn, tương quan nhiệt độ, cách đọc PDS/System Sheet và thực hành kiểm soát chuyền ngay bên dưới.
+        </p>
+      </div>
+      <div class="grid-3">
+        <div class="nested-card kpi-tile">
+          <span class="micro-label" id="kpi1-label">Đơn vị đo tại xưởng</span>
+          <span class="kpi-val mono-num" id="kpi1-val">Giây (s)</span>
+          <span class="prose" id="kpi1-desc">Thời gian dòng sơn chảy liên tục qua lỗ đáy cốc cho đến điểm đứt đoạn đầu tiên.</span>
+        </div>
+        <div class="nested-card kpi-tile">
+          <span class="micro-label" id="kpi2-label">Tần suất kiểm tra chuyền</span>
+          <span class="kpi-val mono-num" id="kpi2-val">15 – 30 phút</span>
+          <span class="prose" id="kpi2-desc">Đo lặp lại định kỳ để phát hiện kịp thời dung môi bay hơi hoặc thay đổi nhiệt độ.</span>
+        </div>
+        <div class="nested-card kpi-tile">
+          <span class="micro-label" id="kpi3-label">Điều kiện bắt buộc</span>
+          <span class="kpi-val" id="kpi3-val">Khuấy đều</span>
+          <span class="prose" id="kpi3-desc">Luôn khuấy đồng nhất toàn bộ thùng sơn trước khi nhúng cốc đo độ nhớt.</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: INTRODUCTION TO VISCOSITY -->
+    <section class="glass-section" id="sec-1">
+      <div class="section-header">
+        <span class="micro-label" id="s1-kicker">PHẦN 01 · KHÁI NIỆM CỐT LÕI</span>
+        <h2 class="section-title" id="s1-title">Độ nhớt sơn là độ đậm – loãng và được đo bằng thời gian chảy qua lỗ cốc</h2>
+        <p class="lede" id="s1-lede">
+          Trong hoàn thiện công nghiệp, độ nhớt (Viscosity) biểu thị mức độ đặc hay lỏng — tức khả năng kháng lại dòng chảy của sơn. Khi sơn chảy qua một lỗ có đường kính cố định ở đáy cốc, sơn đặc chảy chậm (nhiều giây hơn, độ nhớt cao) và sơn loãng chảy nhanh (ít giây hơn, độ nhớt thấp).
+        </p>
+      </div>
+
+      <!-- Interactive 1A: Flow Cup Drain Simulator -->
+      <div class="nested-card">
+        <div class="sim-stage">
+          <div class="cup-svg-wrap">
+            <svg id="flow-cup-svg" viewBox="0 0 180 220" width="165" height="200" aria-hidden="true">
+              <!-- Cup Handle -->
+              <path d="M 135 42 L 158 42 L 158 18" fill="none" stroke="var(--cup-metal-dark)" stroke-width="5" stroke-linecap="round"/>
+              <!-- Cup Outer Body -->
+              <path d="M 42 40 L 138 40 L 130 112 Q 90 138 50 112 Z" fill="var(--cup-metal-light)" stroke="var(--cup-metal-dark)" stroke-width="2.5"/>
+              <!-- Paint Level inside Cup -->
+              <clipPath id="cup-inner-clip">
+                <path d="M 46 44 L 134 44 L 126 110 Q 90 133 54 110 Z"/>
+              </clipPath>
+              <rect id="svg-paint-fill" x="42" y="44" width="96" height="90" fill="var(--paint-stream)" clip-path="url(#cup-inner-clip)"/>
+              <!-- Bottom Orifice -->
+              <rect x="85" y="123" width="10" height="7" rx="2" fill="var(--cup-metal-dark)"/>
+              <!-- Flowing Stream -->
+              <path id="svg-stream" d="M 90 130 L 90 130" stroke="var(--paint-stream)" stroke-width="4" stroke-linecap="round" opacity="0"/>
+              <!-- Droplets on break -->
+              <circle id="svg-drop-1" cx="90" cy="195" r="0" fill="var(--paint-stream)"/>
+              <circle id="svg-drop-2" cx="90" cy="210" r="0" fill="var(--paint-stream)"/>
+              <!-- Beaker Base -->
+              <path d="M 55 182 L 55 212 L 125 212 L 125 182" fill="none" stroke="var(--cup-metal-dark)" stroke-width="2"/>
+              <rect id="svg-beaker-fill" x="57" y="210" width="66" height="0" fill="var(--paint-stream)" opacity="0.75"/>
+            </svg>
+            <div class="timer-readout" id="sim1-timer">00.0 s</div>
+            <span class="micro-label" id="sim1-phase-label">Sẵn sàng mô phỏng</span>
+          </div>
+
+          <div style="display: grid; gap: var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="sim1-slider" id="sim1-slider-label">Điều chỉnh độ nhớt mục tiêu (Giây):</label>
+              <div style="display: flex; align-items: center; gap: var(--space-md);">
+                <input type="range" id="sim1-slider" min="10" max="45" value="16" step="1" oninput="onSim1Slider(this.value)">
+                <span class="input-box mono-num" id="sim1-val-badge" style="min-width: 72px; text-align: center;">16 s</span>
+              </div>
+            </div>
+
+            <div class="pill-group" role="group" aria-label="Viscosity presets">
+              <button type="button" class="pill-btn" onclick="setSim1Preset(11)" id="sim1-p-low">Loãng (11s)</button>
+              <button type="button" class="pill-btn active" onclick="setSim1Preset(16)" id="sim1-p-opt">Chuẩn phun PU (16s)</button>
+              <button type="button" class="pill-btn" onclick="setSim1Preset(32)" id="sim1-p-high">Đặc (32s)</button>
+            </div>
+
+            <div class="nested-card-low" style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                <span class="micro-label" id="sim1-diag-title">Chẩn đoán dòng chảy</span>
+                <span class="status-badge status-ok" id="sim1-status-badge">Đạt chuẩn phun mịn</span>
+              </div>
+              <p class="prose" id="sim1-diag-text">
+                Thời gian chảy 16 giây cho thấy độ nhớt cân bằng: sơn dễ nguyên tử hóa qua súng phun và tự san phẳng tốt trên bề mặt gỗ.
+              </p>
+            </div>
+
+            <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" id="sim1-start-btn" onclick="runSim1Drain()">Chạy mô phỏng dòng chảy</button>
+              <button type="button" class="btn btn-secondary" id="sim1-reset-btn" onclick="resetSim1Drain()">Đặt lại cốc</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 1B: Viscosity State Comparison Switcher -->
+      <div class="nested-card">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; margin-bottom: var(--space-md);">
+          <div>
+            <span class="micro-label" id="s1b-kicker">SO SÁNH TRẠNG THÁI SƠN</span>
+            <h3 class="sub-title" id="s1b-title">Khác biệt vật lý giữa Sơn Lỏng, Sơn Chuẩn và Sơn Đặc</h3>
+          </div>
+          <div class="pill-group" role="tablist" aria-label="Paint viscosity states">
+            <button type="button" class="pill-btn" id="state-btn-low" onclick="selectViscosityState('low')">Độ nhớt thấp (Loãng)</button>
+            <button type="button" class="pill-btn active" id="state-btn-opt" onclick="selectViscosityState('opt')">Độ nhớt chuẩn</button>
+            <button type="button" class="pill-btn" id="state-btn-high" onclick="selectViscosityState('high')">Độ nhớt cao (Đặc)</button>
+          </div>
+        </div>
+        <div class="grid-3" id="s1b-cards">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: MEASURING VISCOSITY & FLOW CUPS -->
+    <section class="glass-section" id="sec-2">
+      <div class="section-header">
+        <span class="micro-label" id="s2-kicker">PHẦN 02 · DỤNG CỤ &amp; QUY TRÌNH ĐO</span>
+        <h2 class="section-title" id="s2-title">Cốc đo độ nhớt (Flow Cups) và kỹ thuật bắt điểm đứt đoạn đầu tiên</h2>
+        <p class="lede" id="s2-lede">
+          Mỗi nhà sản xuất sơn và tiêu chuẩn quốc tế quy định một loại cốc đo riêng như Iwata Cup NK-2, Zahn Cup #2, Ford Cup #4 hoặc DIN Cup #4. Kết quả chỉ chính xác khi bạn khuấy đều sơn, nhúng ngập cốc và bấm dừng đồng hồ đúng khoảnh khắc dòng chảy đứt đoạn lần đầu tiên.
+        </p>
+      </div>
+
+      <!-- Interactive 2A: Flow Cup Selector & Range Chart -->
+      <div class="grid-asym">
+        <div class="nested-card" style="display: grid; gap: var(--space-md);">
+          <span class="micro-label" id="s2a-kicker">CHỌN LOẠI CỐC ĐO</span>
+          <div class="pill-group" id="cup-selector-pills">
+            <button type="button" class="pill-btn active" onclick="selectCup('iwata')" id="cup-tab-iwata">Iwata Cup NK-2</button>
+            <button type="button" class="pill-btn" onclick="selectCup('zahn')" id="cup-tab-zahn">Zahn Cup #2</button>
+            <button type="button" class="pill-btn" onclick="selectCup('ford')" id="cup-tab-ford">Ford Cup #4</button>
+            <button type="button" class="pill-btn" onclick="selectCup('din')" id="cup-tab-din">DIN Cup #4</button>
+          </div>
+          <div class="nested-card-low" id="cup-detail-panel" style="display: grid; gap: var(--space-sm);">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="nested-card" style="display: grid; gap: var(--space-sm);">
+          <span class="micro-label" id="s2a-chart-kicker">DẢI ĐO THAM KHẢO (GIÂY)</span>
+          <h3 class="sub-title" id="s2a-chart-title">Khoảng làm việc chuẩn giữa các dòng cốc phổ biến</h3>
+          <div class="chart-box" style="min-height: 250px;">
+            <canvas id="cup-range-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 2B: 5-Step Procedure + First Break Reaction Trainer -->
+      <div class="grid-2">
+        <div class="nested-card" style="display: grid; gap: var(--space-md);">
+          <div>
+            <span class="micro-label" id="s2b-kicker">QUY TRÌNH 5 BƯỚC CHUẨN</span>
+            <h3 class="sub-title" id="s2b-title">Thứ tự thao tác chuẩn trên chuyền</h3>
+          </div>
+          <div class="step-list" id="measure-steps-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="nested-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-md);">
+          <div>
+            <span class="micro-label" id="trainer-kicker">BÀI TẬP PHẢN XẠ ĐỒNG HỒ</span>
+            <h3 class="sub-title" id="trainer-title">Thực hành bấm dừng tại điểm đứt đoạn đầu tiên (First Break)</h3>
+            <p class="prose" id="trainer-desc" style="margin-top: 6px;">
+              Bấm "Nhấc cốc" để bắt đầu dòng chảy. Quan sát tia sơn phía dưới: ngay khi tia sơn đứt quãng thành giọt lần đầu tiên, hãy nhấn "Dừng đồng hồ" để kiểm tra độ chính xác của bạn!
+            </p>
+          </div>
+
+          <div class="nested-card-high" style="display: flex; flex-direction: column; align-items: center; gap: var(--space-sm);">
+            <svg viewBox="0 0 180 120" width="180" height="120" aria-hidden="true">
+              <path d="M 60 8 L 120 8 L 112 36 Q 90 48 68 36 Z" fill="var(--cup-metal-mid)" stroke="var(--cup-metal-dark)" stroke-width="2"/>
+              <rect x="87" y="40" width="6" height="5" fill="var(--cup-metal-dark)"/>
+              <path id="trainer-stream-path" d="M 90 45 L 90 45" stroke="var(--paint-stream)" stroke-width="4" stroke-linecap="round" opacity="0"/>
+              <circle id="trainer-drop-a" cx="90" cy="76" r="0" fill="var(--paint-stream)"/>
+              <circle id="trainer-drop-b" cx="90" cy="98" r="0" fill="var(--paint-stream)"/>
+              <line x1="35" y1="112" x2="145" y2="112" stroke="var(--border-hairline)" stroke-width="2"/>
+            </svg>
+            <div class="timer-readout" id="trainer-timer" style="font-size: 1.5rem;">00.00 s</div>
+            <div id="trainer-feedback" class="status-badge status-info">Chờ bắt đầu thao tác</div>
+          </div>
+
+          <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" id="trainer-start-btn" onclick="startFirstBreakTrainer()">Nhấc cốc &amp; Bấm giờ</button>
+            <button type="button" class="btn btn-secondary" id="trainer-stop-btn" onclick="stopFirstBreakTrainer()" disabled>Dừng tại điểm đứt đoạn</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: EMBEDDED YOUTUBE VIDEO DEMONSTRATION -->
+    <section class="glass-section" id="sec-3">
+      <div class="section-header">
+        <span class="micro-label" id="s3-kicker">PHẦN 03 · VIDEO THỰC HÀNH CỐC ĐO</span>
+        <h2 class="section-title" id="s3-title">Quan sát quy trình thử nghiệm dòng chảy cốc đo độ nhớt thực tế</h2>
+        <p class="lede" id="s3-lede">
+          Video hướng dẫn trực quan cách khuấy đều sơn, nhúng ngập hoàn toàn cốc đo, nhấc thẳng đứng và nhận diện chính xác khoảnh khắc dòng chảy đứt đoạn đầu tiên để ghi nhận số giây chuẩn xác.
+        </p>
+      </div>
+
+      <div class="grid-asym">
+        <div class="nested-card" style="display: grid; gap: var(--space-md);">
+          <div class="video-frame-wrap">
+            <iframe
+              src="https://www.youtube.com/embed/_X_hAs38hv0?si=f4xO27ZgfyHqe09d"
+              title="Flow Cup Viscosity Test Demonstration"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <p class="prose" id="s3-video-caption">
+            <strong>Chú thích kỹ thuật:</strong> Trong bài kiểm tra cốc đo, thao tác nhấc cốc phải dứt khoát theo phương thẳng đứng và đồng hồ bấm giờ được kích hoạt ngay khi mép trên của cốc thoát khỏi bề mặt sơn. Luôn dừng đồng hồ tại <em>điểm đứt đoạn đầu tiên</em> thay vì chờ sơn nhỏ hết giọt.
+          </p>
+        </div>
+
+        <div style="display: grid; gap: var(--space-md);">
+          <!-- Interactive 3A: Observation Checkpoints -->
+          <div class="nested-card" style="display: grid; gap: var(--space-sm);">
+            <span class="micro-label" id="s3a-kicker">ĐIỂM QUAN SÁT QUAN TRỌNG</span>
+            <h3 class="sub-title" id="s3a-title">Đánh dấu các điểm kỹ thuật khi xem video</h3>
+            <div id="video-checkpoints" style="display: grid; gap: var(--space-xs);">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Interactive 3B: Measurement Pitfall Simulator -->
+          <div class="nested-card" style="display: grid; gap: var(--space-sm);">
+            <span class="micro-label" id="s3b-kicker">MÔ PHỎNG SAI SỐ THAO TÁC</span>
+            <h3 class="sub-title" id="s3b-title">Điều gì xảy ra nếu đo sai kỹ thuật?</h3>
+            <div class="pill-group" id="pitfall-pills">
+              <button type="button" class="pill-btn active" onclick="selectPitfall('nostir')" id="pit-nostir">Không khuấy sơn</button>
+              <button type="button" class="pill-btn" onclick="selectPitfall('late')" id="pit-late">Chờ hết giọt cuối</button>
+              <button type="button" class="pill-btn" onclick="selectPitfall('dirty')" id="pit-dirty">Lỗ cốc bị cặn</button>
+              <button type="button" class="pill-btn" onclick="selectPitfall('bubble')" id="pit-bubble">Nhúng tạo bọt khí</button>
+            </div>
+            <div class="nested-card-low" id="pitfall-result">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: TEMPERATURE VS VISCOSITY DYNAMICS -->
+    <section class="glass-section" id="sec-4">
+      <div class="section-header">
+        <span class="micro-label" id="s4-kicker">PHẦN 04 · TƯƠNG QUAN NHIỆT ĐỘ &amp; ĐỘ NHỚT</span>
+        <h2 class="section-title" id="s4-title">Nhiệt độ tăng làm sơn loãng đi; nhiệt độ giảm làm sơn đặc lại</h2>
+        <p class="lede" id="s4-lede">
+          Độ nhớt có quan hệ nghịch biến rõ rệt với nhiệt độ môi trường. Sự chênh lệch nhiệt độ giữa sáng sớm và buổi trưa trong xưởng có thể làm thay đổi đáng kể thời gian chảy qua cốc dù bạn không hề thêm dung môi.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="nested-card" style="display: grid; gap: var(--space-sm);">
+          <span class="status-badge status-err" id="s4-hot-badge">Nhiệt độ tăng</span>
+          <h3 class="sub-title" id="s4-hot-title">Độ nhớt giảm → Sơn loãng hơn, chảy nhanh hơn</h3>
+          <p class="prose" id="s4-hot-desc">
+            Khi nhiệt độ tăng, lực liên kết giữa các phân tử nhựa và dung môi yếu đi, làm số giây đo giảm xuống. Nếu vẫn giữ nguyên lượng dung môi pha như lúc trời mát, sơn dễ bị loãng quá mức và gây chảy sơn, bọt khí.
+          </p>
+        </div>
+        <div class="nested-card" style="display: grid; gap: var(--space-sm);">
+          <span class="status-badge status-info" id="s4-cold-badge">Nhiệt độ giảm</span>
+          <h3 class="sub-title" id="s4-cold-title">Độ nhớt tăng → Sơn đặc hơn, khó chảy hơn</h3>
+          <p class="prose" id="s4-cold-desc">
+            Khi nhiệt độ xưởng hạ thấp, sơn trở nên đặc hơn và số giây đo tăng cao. Nếu cố phun ở áp lực cũ mà không kiểm soát nhiệt độ hoặc điều chỉnh theo lưu trình, màng sơn dễ bị sần da cam và tắc súng phun.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-asym">
+        <!-- Interactive 4A: Temperature & Solvent Compensation Simulator -->
+        <div class="nested-card" style="display: grid; gap: var(--space-md);">
+          <div>
+            <span class="micro-label" id="s4a-kicker">MÔ PHỎNG BIẾN THIÊN NHIỆT ĐỘ</span>
+            <h3 class="sub-title" id="s4a-title">Thử thay đổi nhiệt độ xưởng và độ nhớt chuẩn</h3>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label" for="temp-slider" id="temp-slider-label">Nhiệt độ môi trường (°C):</label>
+              <input type="range" id="temp-slider" min="15" max="38" value="25" step="1" oninput="onTempSlider(this.value)">
+              <span class="mono-num" id="temp-readout" style="font-weight: 700; color: var(--primary);">25 °C (Chuẩn tham chiếu)</span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="target-visc-slider" id="target-visc-label">Độ nhớt mục tiêu tại 25°C (s):</label>
+              <input type="range" id="target-visc-slider" min="13" max="24" value="16" step="1" oninput="onTargetViscSlider(this.value)">
+              <span class="mono-num" id="target-visc-readout" style="font-weight: 700; color: var(--primary);">16.0 s</span>
+            </div>
+          </div>
+
+          <div class="nested-card-high" style="display: grid; gap: var(--space-sm);">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <span class="micro-label" id="s4a-est-label">Độ nhớt thực tế ước tính</span>
+                <div class="kpi-val mono-num" id="s4a-actual-visc">16.0 s</div>
+              </div>
+              <span class="status-badge status-ok" id="s4a-status">Ổn định tại 25°C</span>
+            </div>
+            <p class="prose" id="s4a-remedy">
+              <strong>Biện pháp xử lý:</strong> Duy trì ổn định nhiệt độ phòng sơn và khuấy đều trước mỗi lượt đo 15–30 phút.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive 4B: Chart.js Temperature vs Viscosity Curve -->
+        <div class="nested-card" style="display: grid; gap: var(--space-sm);">
+          <span class="micro-label" id="s4b-kicker">BIỂU ĐỒ TƯƠNG QUAN</span>
+          <h3 class="sub-title" id="s4b-title">Đường cong Độ nhớt (s) theo Nhiệt độ (°C)</h3>
+          <div class="chart-box" style="min-height: 270px;">
+            <canvas id="temp-visc-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: COMMON APPLICATION DEFECTS & REMEDIES -->
+    <section class="glass-section" id="sec-5">
+      <div class="section-header">
+        <span class="micro-label" id="s5-kicker">PHẦN 05 · CÁC LỖI THƯỜNG GẶP &amp; KHẮC PHỤC</span>
+        <h2 class="section-title" id="s5-title">6 lỗi hoàn thiện điển hình do sai lệch độ nhớt</h2>
+        <p class="lede" id="s5-lede">
+          Nhấp vào từng thẻ bên dưới để lật xem nguyên nhân gốc rễ và hướng xử lý, hoặc dùng bộ chẩn đoán triệu chứng để so sánh mặt cắt màng sơn.
+        </p>
+      </div>
+
+      <!-- Interactive 5A: 6 Interactive Flip Cards -->
+      <div class="defect-grid" id="defect-flip-grid">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Interactive 5B: Symptom Checker & Cross-Section Comparison Visualizer -->
+      <div class="nested-card" style="display: grid; gap: var(--space-md);">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-md);">
+          <div>
+            <span class="micro-label" id="s5b-kicker">BỘ CHẨN ĐOÁN TRIỆU CHỨNG</span>
+            <h3 class="sub-title" id="s5b-title">Chọn hiện tượng thực tế để xem mặt cắt màng sơn &amp; hướng xử lý</h3>
+          </div>
+          <div class="pill-group" id="symptom-pills">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="grid-2" id="symptom-visualizer">
+          <div class="nested-card-high" style="display: grid; gap: var(--space-sm);">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span class="micro-label" id="vis-bad-label">MÀNG SƠN GẶP LỖI</span>
+              <span class="status-badge status-err" id="vis-cause-badge">Độ nhớt thấp</span>
+            </div>
+            <svg id="svg-defect-cross" viewBox="0 0 320 120" width="100%" height="120" aria-hidden="true">
+              <rect x="10" y="80" width="300" height="30" rx="4" fill="var(--substrate-wood)" stroke="var(--substrate-wood-dark)" stroke-width="1.5"/>
+              <path id="svg-bad-film" d="M 10 80 L 10 58 Q 55 58 80 72 Q 100 84 115 62 Q 160 55 210 75 Q 230 85 250 60 L 310 58 L 310 80 Z" fill="var(--paint-film-sag)" opacity="0.85"/>
+            </svg>
+            <p class="prose" id="vis-bad-desc"></p>
+          </div>
+
+          <div class="nested-card-high" style="display: grid; gap: var(--space-sm);">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span class="micro-label" id="vis-good-label">MÀNG SƠN ĐẠT CHUẨN</span>
+              <span class="status-badge status-ok" id="vis-good-badge">Độ nhớt tối ưu</span>
+            </div>
+            <svg viewBox="0 0 320 120" width="100%" height="120" aria-hidden="true">
+              <rect x="10" y="80" width="300" height="30" rx="4" fill="var(--substrate-wood)" stroke="var(--substrate-wood-dark)" stroke-width="1.5"/>
+              <rect x="10" y="56" width="300" height="24" rx="2" fill="var(--paint-film-good)" opacity="0.88"/>
+              <line x1="18" y1="61" x2="302" y2="61" stroke="var(--border-glass-diagonal)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <p class="prose" id="vis-remedy-desc"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: HOW TO READ PDS & SYSTEM SHEET -->
+    <section class="glass-section" id="sec-6">
+      <div class="section-header">
+        <span class="micro-label" id="s6-kicker">PHẦN 06 · HƯỚNG DẪN ĐỌC PDS &amp; LƯU TRÌNH</span>
+        <h2 class="section-title" id="s6-title">Đọc hiểu Bảng Thông Tin Sản Phẩm (PDS) và Lưu Trình Sơn (System Sheet)</h2>
+        <p class="lede" id="s6-lede">
+          Mỗi sản phẩm sơn và mỗi đơn hàng đều đi kèm tài liệu kỹ thuật quy định tỷ lệ pha, cốc đo, độ nhớt mục tiêu và chế độ sấy. Đọc đúng tài liệu là điều kiện tiên quyết để tránh sai hỏng hàng loạt.
+        </p>
+      </div>
+
+      <!-- CRUCIAL DISCLAIMER BANNER -->
+      <div class="alert-banner" role="note" aria-label="Operational compliance notice">
+        <div style="flex-shrink: 0; color: var(--warning-text); font-weight: 700; font-size: 1.15rem;">!</div>
+        <div style="display: grid; gap: 4px;">
+          <strong id="pds-disclaimer-title" style="color: var(--warning-text); font-size: 0.9375rem;">
+            CẢNH BÁO VẬN HÀNH BẮT BUỘC: THÔNG SỐ BÊN DƯỚI CHỈ LÀ VÍ DỤ MINH HỌA
+          </strong>
+          <p class="prose" id="pds-disclaimer-body" style="color: var(--on-surface); max-width: 82ch;">
+            Bảng PDS mẫu (AkzoNobel Full Gloss PU Topcoat 822-HVN-139, cốc Zahn #2 @ 25°C, tỷ lệ pha 100:20, Pot life 4 giờ, độ dày khô tối đa 4 mil) và Lưu trình System Sheet hiển thị trong mục này <strong>CHỈ DÙNG ĐỂ MINH HỌA ĐÀO TẠO</strong>. Khi làm việc thực tế, người vận hành phải luôn tra cứu và tuân thủ tuyệt đối <strong>PDS và System Sheet hiện hành</strong> được cấp riêng cho đúng chuyền sản xuất và đúng lô hàng đang chạy!
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive 6A: PDS Parameter Explorer -->
+      <div class="grid-asym">
+        <div class="table-scroll">
+          <table class="data-table" id="pds-table">
+            <thead>
+              <tr>
+                <th id="pds-th-field">Trường thông tin PDS</th>
+                <th id="pds-th-example">Giá trị ví dụ (Chỉ minh họa)</th>
+              </tr>
+            </thead>
+            <tbody id="pds-tbody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="nested-card" id="pds-inspector" style="display: grid; gap: var(--space-sm);">
+          <span class="micro-label" id="pds-insp-kicker">GIẢI THÍCH THÔNG SỐ PDS</span>
+          <h3 class="sub-title" id="pds-insp-title">Chọn một dòng bên trái để xem hướng dẫn</h3>
+          <span class="status-badge status-info" id="pds-insp-badge">Ví dụ: 822-HVN-139</span>
+          <p class="prose" id="pds-insp-desc"></p>
+          <div class="nested-card-low">
+            <span class="micro-label" id="pds-insp-tip-label">Lưu ý tại chuyền sản xuất</span>
+            <p class="prose" id="pds-insp-tip" style="margin-top: 4px;"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 6B: System Sheet Columns + Demo Mixing Ratio Calculator -->
+      <div class="nested-card" style="display: grid; gap: var(--space-md);">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm);">
+          <div>
+            <span class="micro-label" id="sys-kicker">LƯU TRÌNH SẢN XUẤT (SYSTEM SHEET — VÍ DỤ MINH HỌA)</span>
+            <h3 class="sub-title" id="sys-title">Nhấp vào từng cột để xem ý nghĩa thông số trên System Sheet</h3>
+          </div>
+          <span class="status-badge status-warn" id="sys-demo-tag">Dữ liệu ví dụ · Không áp dụng thay lưu trình chuyền</span>
+        </div>
+
+        <div class="pill-group" id="sys-col-pills">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="nested-card-low" id="sys-col-detail">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Step</th>
+                <th>Material Code</th>
+                <th>Description</th>
+                <th>Gram</th>
+                <th>Mixing Ratio</th>
+                <th>Cons (g/m²)</th>
+                <th>Viscosity (s)</th>
+                <th>Application Details</th>
+              </tr>
+            </thead>
+            <tbody id="sys-tbody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Demo Mixing Ratio Calculator (100:20 Example) -->
+        <div class="nested-card-high" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+            <span class="micro-label" id="mix-kicker">MÁY TÍNH MINH HỌA TỶ LỆ PHA 100 : 20 (VÍ DỤ)</span>
+            <span class="status-badge status-info" id="mix-potlife-tag">Pot Life ví dụ: 4 giờ</span>
+          </div>
+          <div class="grid-3" style="align-items: end;">
+            <div class="field-group">
+              <label class="field-label" for="mix-base-input" id="mix-base-label">Lượng sơn gốc PU 822-HVN-139 (ml):</label>
+              <input type="number" id="mix-base-input" class="input-box" min="100" max="20000" step="100" value="1000" oninput="calcDemoMix()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="mix-area-input" id="mix-area-label">Diện tích cần phun ước tính (m²):</label>
+              <input type="number" id="mix-area-input" class="input-box" min="1" max="500" step="1" value="12" oninput="calcDemoMix()">
+            </div>
+            <div class="nested-card-low" style="display: grid; gap: 4px;">
+              <span class="micro-label" id="mix-out-label">Chất cứng 822-JVN-106 cần pha (20%)</span>
+              <span class="kpi-val mono-num" id="mix-hardener-out">200.0 ml</span>
+              <span class="prose" id="mix-cons-out" style="font-size: 0.78rem;">Tổng hỗn hợp: 1,200 ml · Định mức mẫu 90 g/m² ≈ 1,080 g</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: PRODUCTION BEST PRACTICES & QUALITY CHECKLIST -->
+    <section class="glass-section" id="sec-7">
+      <div class="section-header">
+        <span class="micro-label" id="s7-kicker">PHẦN 07 · LƯU Ý TRONG QUÁ TRÌNH SẢN XUẤT</span>
+        <h2 class="section-title" id="s7-title">Kỷ luật kiểm soát trên chuyền giúp giữ chất lượng ổn định suốt ca làm việc</h2>
+        <p class="lede" id="s7-lede">
+          Đo độ nhớt đầu ca là chưa đủ. Dung môi bay hơi liên tục, nhiệt độ xưởng biến động và cặn sơn tích tụ ở đầu béc phun đòi hỏi quy trình kiểm tra lặp lại mỗi 15–30 phút và vệ sinh thiết bị nghiêm ngặt.
+        </p>
+      </div>
+
+      <div class="grid-asym">
+        <!-- Interactive 7A: Persistent Shift Quality Checklist -->
+        <div class="nested-card" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <span class="micro-label" id="chk-kicker">CHECKLIST KIỂM TRA TRÊN CHUYỀN</span>
+              <h3 class="sub-title" id="chk-title">Danh mục kiểm soát vận hành (Tự động lưu)</h3>
+            </div>
+            <span class="status-badge status-info mono-num" id="chk-progress-badge">0 / 7</span>
+          </div>
+
+          <div id="checklist-items" style="display: grid; gap: var(--space-xs);">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary" id="chk-reset-btn" onclick="resetChecklist(this)">Đặt lại checklist</button>
+          </div>
+        </div>
+
+        <!-- Interactive 7B: 15-30 min Drift Simulator & Chart -->
+        <div class="nested-card" style="display: grid; gap: var(--space-md);">
+          <div>
+            <span class="micro-label" id="drift-kicker">MÔ PHỎNG KIỂM TRA ĐỊNH KỲ 15–30 PHÚT</span>
+            <h3 class="sub-title" id="drift-title">Tác động của tần suất kiểm tra đến độ ổn định độ nhớt trong 2 giờ</h3>
+          </div>
+
+          <div class="pill-group" role="group" aria-label="Check interval selector">
+            <button type="button" class="pill-btn active" id="int-btn-15" onclick="setCheckInterval(15)">Kiểm tra mỗi 15 phút</button>
+            <button type="button" class="pill-btn" id="int-btn-30" onclick="setCheckInterval(30)">Kiểm tra mỗi 30 phút</button>
+            <button type="button" class="pill-btn" id="int-btn-120" onclick="setCheckInterval(120)">Không kiểm tra (120 phút)</button>
+          </div>
+
+          <div class="chart-box" style="min-height: 240px;">
+            <canvas id="drift-chart"></canvas>
+          </div>
+
+          <p class="prose" id="drift-summary"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: INTERACTIVE 5-QUESTION QUIZ -->
+    <section class="glass-section" id="sec-8">
+      <div class="section-header">
+        <div class="section-title-row">
+          <div>
+            <span class="micro-label" id="s8-kicker">PHẦN 08 · KIỂM TRA KIẾN THỨC VẬN HÀNH</span>
+            <h2 class="section-title" id="s8-title">Bài trắc nghiệm 5 tình huống thực tế (Quiz)</h2>
+          </div>
+          <div class="score-capsule" style="font-size: 0.875rem; padding: 8px 16px;">
+            <span id="quiz-score-label">Điểm số:</span>
+            <span id="quiz-score-val">0/5</span>
+          </div>
+        </div>
+        <p class="lede" id="s8-lede">
+          Mỗi câu hỏi có 3 lựa chọn (1 đáp án đúng hoàn toàn và 2 phương án nhiễu bán đúng hoặc dễ nhầm). Hãy chọn đáp án để xem giải thích chi tiết riêng cho từng lựa chọn.
+        </p>
+      </div>
+
+      <div class="nested-card" style="display: grid; gap: var(--space-lg);">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm);">
+          <span class="micro-label mono-num" id="quiz-q-counter">CÂU HỎI 1 / 5</span>
+          <div class="quiz-dots" id="quiz-dots" aria-label="Quiz progress">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <h3 class="sub-title" id="quiz-question-text" style="font-size: 1.125rem; line-height: 1.4;"></h3>
+
+        <div id="quiz-options-list" style="display: grid; gap: var(--space-sm);">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--border-hairline);">
+          <div style="display: flex; gap: var(--space-sm);">
+            <button type="button" class="btn btn-secondary" id="quiz-prev-btn" onclick="prevQuizQuestion()">← Câu trước</button>
+            <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="nextQuizQuestion()">Câu tiếp theo →</button>
+          </div>
+          <button type="button" class="btn btn-secondary" id="quiz-reset-btn" onclick="resetQuiz(this)">Làm lại bài kiểm tra</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="glass-section glass-footer">
+      <div class="dev-credit" id="footer-dev">Developed by Zack Lu</div>
+      <div class="prose" id="footer-source" style="font-size: 0.78rem; color: var(--on-surface-muted);">
+        Tài liệu tham khảo: Giáo trình đào tạo kỹ thuật “Viscosity and Relating Issues” (H.Nicholas – Technical Training). Các thông số PDS &amp; System Sheet trong bài chỉ mang tính chất minh họa đào tạo.
+      </div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // STATE & PERSISTENCE
+    // =========================================================================
+    const appState = {
+      lang: 'vi',
+      sim1Target: 16,
+      viscosityState: 'opt',
+      activeCup: 'iwata',
+      activeStep: 0,
+      checkpoints: [false, false, false, false],
+      activePitfall: 'nostir',
+      tempC: 25,
+      targetVisc25: 16,
+      flippedDefects: {},
+      activeSymptom: 0,
+      selectedPdsIdx: 0,
+      selectedSysCol: 0,
+      checklist: [false, false, false, false, false, false, false],
+      checkInterval: 15,
+      quizIdx: 0,
+      quizAnswers: [null, null, null, null, null]
+    };
+
+    // =========================================================================
+    // BILINGUAL CONTENT DICTIONARY (backticks only for safe escaping)
+    // =========================================================================
+    const I18N = {
+      vi: {
+        brandTitle: `Kiểm Soát Độ Nhớt Sơn`,
+        nav: [`1. Khái niệm`, `2. Cốc đo`, `3. Video`, `4. Nhiệt độ`, `5. Lỗi sơn`, `6. PDS & Lưu trình`, `7. Sản xuất`, `8. Kiểm tra`],
+        scoreLabel: `Điểm:`,
+        heroKicker: `ĐÀO TẠO KỸ THUẬT SƠN CÔNG NGHIỆP · H.NICHOLAS TECHNICAL TRAINING`,
+        heroTitle: `Độ nhớt và các vấn đề liên quan trong sơn hoàn thiện`,
+        heroLede: `Một sai lệch vài giây trong cốc đo độ nhớt có thể quyết định sự khác biệt giữa bề mặt gỗ bóng mịn hoàn hảo và cả lô hàng lỗi chảy sơn, da cam hoặc bong tróc. Khám phá nguyên lý đo cốc chuẩn, tương quan nhiệt độ, cách đọc PDS/System Sheet và thực hành kiểm soát chuyền ngay bên dưới.`,
+        kpi1Label: `Đơn vị đo tại xưởng`,
+        kpi1Val: `Giây (s)`,
+        kpi1Desc: `Thời gian dòng sơn chảy liên tục qua lỗ đáy cốc cho đến điểm đứt đoạn đầu tiên.`,
+        kpi2Label: `Tần suất kiểm tra chuyền`,
+        kpi2Val: `15 – 30 phút`,
+        kpi2Desc: `Đo lặp lại định kỳ để phát hiện kịp thời dung môi bay hơi hoặc thay đổi nhiệt độ.`,
+        kpi3Label: `Điều kiện bắt buộc`,
+        kpi3Val: `Khuấy đều`,
+        kpi3Desc: `Luôn khuấy đồng nhất toàn bộ thùng sơn trước khi nhúng cốc đo độ nhớt.`,
+
+        s1Kicker: `PHẦN 01 · KHÁI NIỆM CỐT LÕI`,
+        s1Title: `Độ nhớt sơn là độ đậm – loãng và được đo bằng thời gian chảy qua lỗ cốc`,
+        s1Lede: `Trong hoàn thiện công nghiệp, độ nhớt (Viscosity) biểu thị mức độ đặc hay lỏng — tức khả năng kháng lại dòng chảy của sơn. Khi sơn chảy qua một lỗ có đường kính cố định ở đáy cốc, sơn đặc chảy chậm (nhiều giây hơn, độ nhớt cao) và sơn loãng chảy nhanh (ít giây hơn, độ nhớt thấp).`,
+        sim1SliderLabel: `Điều chỉnh độ nhớt mục tiêu (Giây):`,
+        sim1Presets: [`Loãng (11s)`, `Chuẩn phun PU (16s)`, `Đặc (32s)`],
+        sim1DiagTitle: `Chẩn đoán dòng chảy`,
+        sim1Start: `Chạy mô phỏng dòng chảy`,
+        sim1Running: `Đang chảy qua lỗ cốc…`,
+        sim1Reset: `Đặt lại cốc`,
+        sim1Ready: `Sẵn sàng mô phỏng`,
+        sim1Done: `Đã đạt điểm đứt đoạn đầu tiên`,
+        s1bKicker: `SO SÁNH TRẠNG THÁI SƠN`,
+        s1bTitle: `Khác biệt vật lý giữa Sơn Lỏng, Sơn Chuẩn và Sơn Đặc`,
+        s1bBtns: [`Độ nhớt thấp (Loãng)`, `Độ nhớt chuẩn`, `Độ nhớt cao (Đặc)`],
+
+        s2Kicker: `PHẦN 02 · DỤNG CỤ & QUY TRÌNH ĐO`,
+        s2Title: `Cốc đo độ nhớt (Flow Cups) và kỹ thuật bắt điểm đứt đoạn đầu tiên`,
+        s2Lede: `Mỗi nhà sản xuất sơn và tiêu chuẩn quốc tế quy định một loại cốc đo riêng như Iwata Cup NK-2, Zahn Cup #2, Ford Cup #4 hoặc DIN Cup #4. Kết quả chỉ chính xác khi bạn khuấy đều sơn, nhúng ngập cốc và bấm dừng đồng hồ đúng khoảnh khắc dòng chảy đứt đoạn lần đầu tiên.`,
+        s2aKicker: `CHỌN LOẠI CỐC ĐO`,
+        s2aChartKicker: `DẢI ĐO THAM KHẢO (GIÂY)`,
+        s2aChartTitle: `Khoảng làm việc chuẩn giữa các dòng cốc phổ biến`,
+        s2bKicker: `QUY TRÌNH 5 BƯỚC CHUẨN`,
+        s2bTitle: `Thứ tự thao tác chuẩn trên chuyền`,
+        trainerKicker: `BÀI TẬP PHẢN XẠ ĐỒNG HỒ`,
+        trainerTitle: `Thực hành bấm dừng tại điểm đứt đoạn đầu tiên (First Break)`,
+        trainerDesc: `Bấm "Nhấc cốc & Bấm giờ" để bắt đầu dòng chảy. Quan sát tia sơn phía dưới: ngay khi tia sơn đứt quãng thành giọt lần đầu tiên, hãy nhấn "Dừng tại điểm đứt đoạn" để kiểm tra độ chính xác của bạn!`,
+        trainerStart: `Nhấc cốc & Bấm giờ`,
+        trainerStop: `Dừng tại điểm đứt đoạn`,
+        trainerIdle: `Chờ bắt đầu thao tác`,
+        trainerFlowing: `Dòng chảy liên tục… hãy quan sát!`,
+        trainerBreak: `ĐÃ ĐỨT ĐOẠN! Nhấn Dừng ngay!`,
+
+        s3Kicker: `PHẦN 03 · VIDEO THỰC HÀNH CỐC ĐO`,
+        s3Title: `Quan sát quy trình thử nghiệm dòng chảy cốc đo độ nhớt thực tế`,
+        s3Lede: `Video hướng dẫn trực quan cách khuấy đều sơn, nhúng ngập hoàn toàn cốc đo, nhấc thẳng đứng và nhận diện chính xác khoảnh khắc dòng chảy đứt đoạn đầu tiên để ghi nhận số giây chuẩn xác.`,
+        s3Caption: `<strong>Chú thích kỹ thuật:</strong> Trong bài kiểm tra cốc đo, thao tác nhấc cốc phải dứt khoát theo phương thẳng đứng và đồng hồ bấm giờ được kích hoạt ngay khi mép trên của cốc thoát khỏi bề mặt sơn. Luôn dừng đồng hồ tại <em>điểm đứt đoạn đầu tiên</em> thay vì chờ sơn nhỏ hết giọt.`,
+        s3aKicker: `ĐIỂM QUAN SÁT QUAN TRỌNG`,
+        s3aTitle: `Đánh dấu các điểm kỹ thuật khi xem video`,
+        s3bKicker: `MÔ PHỎNG SAI SỐ THAO TÁC`,
+        s3bTitle: `Điều gì xảy ra nếu đo sai kỹ thuật?`,
+        pitBtns: [`Không khuấy sơn`, `Chờ hết giọt cuối`, `Lỗ cốc bị cặn`, `Nhúng tạo bọt khí`],
+
+        s4Kicker: `PHẦN 04 · TƯƠNG QUAN NHIỆT ĐỘ & ĐỘ NHỚT`,
+        s4Title: `Nhiệt độ tăng làm sơn loãng đi; nhiệt độ giảm làm sơn đặc lại`,
+        s4Lede: `Độ nhớt có quan hệ nghịch biến rõ rệt với nhiệt độ môi trường. Sự chênh lệch nhiệt độ giữa sáng sớm và buổi trưa trong xưởng có thể làm thay đổi đáng kể thời gian chảy qua cốc dù bạn không hề thêm dung môi.`,
+        s4HotBadge: `Nhiệt độ tăng`,
+        s4HotTitle: `Độ nhớt giảm → Sơn loãng hơn, chảy nhanh hơn`,
+        s4HotDesc: `Khi nhiệt độ tăng, lực liên kết giữa các phân tử nhựa và dung môi yếu đi, làm số giây đo giảm xuống. Nếu vẫn giữ nguyên lượng dung môi pha như lúc trời mát, sơn dễ bị loãng quá mức và gây chảy sơn, bọt khí.`,
+        s4ColdBadge: `Nhiệt độ giảm`,
+        s4ColdTitle: `Độ nhớt tăng → Sơn đặc hơn, khó chảy hơn`,
+        s4ColdDesc: `Khi nhiệt độ xưởng hạ thấp, sơn trở nên đặc hơn và số giây đo tăng cao. Nếu cố phun ở áp lực cũ mà không kiểm soát nhiệt độ hoặc điều chỉnh theo lưu trình, màng sơn dễ bị sần da cam và tắc súng phun.`,
+        s4aKicker: `MÔ PHỎNG BIẾN THIÊN NHIỆT ĐỘ`,
+        s4aTitle: `Thử thay đổi nhiệt độ xưởng và độ nhớt chuẩn`,
+        tempSliderLabel: `Nhiệt độ môi trường (°C):`,
+        targetViscLabel: `Độ nhớt mục tiêu tại 25°C (s):`,
+        s4aEstLabel: `Độ nhớt thực tế ước tính`,
+        s4bKicker: `BIỂU ĐỒ TƯƠNG QUAN`,
+        s4bTitle: `Đường cong Độ nhớt (s) theo Nhiệt độ (°C)`,
+
+        s5Kicker: `PHẦN 05 · CÁC LỖI THƯỜNG GẶP & KHẮC PHỤC`,
+        s5Title: `6 lỗi hoàn thiện điển hình do sai lệch độ nhớt`,
+        s5Lede: `Nhấp vào từng thẻ bên dưới để lật xem nguyên nhân gốc rễ và hướng xử lý, hoặc dùng bộ chẩn đoán triệu chứng để so sánh mặt cắt màng sơn.`,
+        s5bKicker: `BỘ CHẨN ĐOÁN TRIỆU CHỨNG`,
+        s5bTitle: `Chọn hiện tượng thực tế để xem mặt cắt màng sơn & hướng xử lý`,
+        visBadLabel: `MÀNG SƠN GẶP LỖI`,
+        visGoodLabel: `MÀNG SƠN ĐẠT CHUẨN`,
+        visGoodBadge: `Độ nhớt tối ưu`,
+
+        s6Kicker: `PHẦN 06 · HƯỚNG DẪN ĐỌC PDS & LƯU TRÌNH`,
+        s6Title: `Đọc hiểu Bảng Thông Tin Sản Phẩm (PDS) và Lưu Trình Sơn (System Sheet)`,
+        s6Lede: `Mỗi sản phẩm sơn và mỗi đơn hàng đều đi kèm tài liệu kỹ thuật quy định tỷ lệ pha, cốc đo, độ nhớt mục tiêu và chế độ sấy. Đọc đúng tài liệu là điều kiện tiên quyết để tránh sai hỏng hàng loạt.`,
+        pdsDiscTitle: `CẢNH BÁO VẬN HÀNH BẮT BUỘC: THÔNG SỐ BÊN DƯỚI CHỈ LÀ VÍ DỤ MINH HỌA`,
+        pdsDiscBody: `Bảng PDS mẫu (AkzoNobel Full Gloss PU Topcoat 822-HVN-139, cốc Zahn #2 @ 25°C, tỷ lệ pha 100:20, Pot life 4 giờ, độ dày khô tối đa 4 mil) và Lưu trình System Sheet hiển thị trong mục này <strong>CHỈ DÙNG ĐỂ MINH HỌA ĐÀO TẠO</strong>. Khi làm việc thực tế, người vận hành phải luôn tra cứu và tuân thủ tuyệt đối <strong>PDS và System Sheet hiện hành</strong> được cấp riêng cho đúng chuyền sản xuất và đúng lô hàng đang chạy!`,
+        pdsThField: `Trường thông tin PDS`,
+        pdsThExample: `Giá trị ví dụ (Chỉ minh họa)`,
+        pdsInspKicker: `GIẢI THÍCH THÔNG SỐ PDS`,
+        pdsInspTipLabel: `Lưu ý tại chuyền sản xuất`,
+        sysKicker: `LƯU TRÌNH SẢN XUẤT (SYSTEM SHEET — VÍ DỤ MINH HỌA)`,
+        sysTitle: `Nhấp vào từng cột để xem ý nghĩa thông số trên System Sheet`,
+        sysDemoTag: `Dữ liệu ví dụ · Không áp dụng thay lưu trình chuyền`,
+        mixKicker: `MÁY TÍNH MINH HỌA TỶ LỆ PHA 100 : 20 (VÍ DỤ)`,
+        mixPotlifeTag: `Pot Life ví dụ: 4 giờ`,
+        mixBaseLabel: `Lượng sơn gốc PU 822-HVN-139 (ml):`,
+        mixAreaLabel: `Diện tích cần phun ước tính (m²):`,
+        mixOutLabel: `Chất cứng 822-JVN-106 cần pha (20%)`,
+
+        s7Kicker: `PHẦN 07 · LƯU Ý TRONG QUÁ TRÌNH SẢN XUẤT`,
+        s7Title: `Kỷ luật kiểm soát trên chuyền giúp giữ chất lượng ổn định suốt ca làm việc`,
+        s7Lede: `Đo độ nhớt đầu ca là chưa đủ. Dung môi bay hơi liên tục, nhiệt độ xưởng biến động và cặn sơn tích tụ ở đầu béc phun đòi hỏi quy trình kiểm tra lặp lại mỗi 15–30 phút và vệ sinh thiết bị nghiêm ngặt.`,
+        chkKicker: `CHECKLIST KIỂM TRA TRÊN CHUYỀN`,
+        chkTitle: `Danh mục kiểm soát vận hành (Tự động lưu)`,
+        chkReset: `Đặt lại checklist`,
+        chkArm: `Nhấn lần nữa để xác nhận đặt lại`,
+        driftKicker: `MÔ PHỎNG KIỂM TRA ĐỊNH KỲ 15–30 PHÚT`,
+        driftTitle: `Tác động của tần suất kiểm tra đến độ ổn định độ nhớt trong 2 giờ`,
+        driftBtns: [`Kiểm tra mỗi 15 phút`, `Kiểm tra mỗi 30 phút`, `Không kiểm tra (120 phút)`],
+
+        s8Kicker: `PHẦN 08 · KIỂM TRA KIẾN THỨC VẬN HÀNH`,
+        s8Title: `Bài trắc nghiệm 5 tình huống thực tế (Quiz)`,
+        s8Lede: `Mỗi câu hỏi có 3 lựa chọn (1 đáp án đúng hoàn toàn và 2 phương án nhiễu bán đúng hoặc dễ nhầm). Hãy chọn đáp án để xem giải thích chi tiết riêng cho từng lựa chọn.`,
+        quizScoreLabel: `Điểm số:`,
+        quizPrev: `← Câu trước`,
+        quizNext: `Câu tiếp theo →`,
+        quizReset: `Làm lại bài kiểm tra`,
+        quizArm: `Nhấn lần nữa để làm lại`,
+        footerDev: `Developed by Zack Lu`,
+        footerSource: `Tài liệu tham khảo: Giáo trình đào tạo kỹ thuật “Viscosity and Relating Issues” (H.Nicholas – Technical Training). Các thông số PDS & System Sheet trong bài chỉ mang tính chất minh họa đào tạo.`
+      },
+      en: {
+        brandTitle: `Paint Viscosity Control`,
+        nav: [`1. Basics`, `2. Flow Cups`, `3. Video`, `4. Temperature`, `5. Defects`, `6. PDS & Sheet`, `7. Production`, `8. Quiz`],
+        scoreLabel: `Score:`,
+        heroKicker: `INDUSTRIAL FINISHING TECHNICAL TRAINING · H.NICHOLAS`,
+        heroTitle: `Viscosity and Related Issues in Industrial Finishing`,
+        heroLede: `A discrepancy of just a few seconds in a viscosity flow cup can mean the difference between a mirror-smooth finish and an entire batch rejected for sagging, orange peel, or peeling. Explore flow cup principles, temperature compensation, PDS/System Sheet reading, and shop-floor controls below.`,
+        kpi1Label: `Shop-Floor Unit`,
+        kpi1Val: `Seconds (s)`,
+        kpi1Desc: `Time required for paint to drain continuously through the cup orifice until the first stream break.`,
+        kpi2Label: `Line Check Cadence`,
+        kpi2Val: `15 – 30 min`,
+        kpi2Desc: `Periodic re-testing to catch solvent evaporation or ambient temperature shifts early.`,
+        kpi3Label: `Mandatory Pre-Step`,
+        kpi3Val: `Stir Thoroughly`,
+        kpi3Desc: `Always agitate the entire paint container uniformly before dipping the viscosity cup.`,
+
+        s1Kicker: `SECTION 01 · CORE CONCEPT`,
+        s1Title: `Viscosity measures paint thickness vs. fluidity in seconds of orifice flow`,
+        s1Lede: `In industrial coating, viscosity simply expresses how thick or thin a paint is—its resistance to flow. As paint drains through a precision orifice at the bottom of a cup, thicker paint flows slowly (more seconds, higher viscosity) while thinner paint drains rapidly (fewer seconds, lower viscosity).`,
+        sim1SliderLabel: `Adjust target viscosity (Seconds):`,
+        sim1Presets: [`Thin (11s)`, `PU Standard (16s)`, `Thick (32s)`],
+        sim1DiagTitle: `Flow Diagnosis`,
+        sim1Start: `Run Flow Drain Simulation`,
+        sim1Running: `Draining through orifice…`,
+        sim1Reset: `Reset Cup`,
+        sim1Ready: `Ready to simulate`,
+        sim1Done: `First break reached`,
+        s1bKicker: `STATE COMPARISON`,
+        s1bTitle: `Physical differences between Low, Optimal, and High Viscosity paint`,
+        s1bBtns: [`Low Viscosity (Thin)`, `Optimal Viscosity`, `High Viscosity (Thick)`],
+
+        s2Kicker: `SECTION 02 · INSTRUMENTS & PROCEDURE`,
+        s2Title: `Flow Cups and the precision technique of timing the first break`,
+        s2Lede: `Different coating suppliers and standards specify specific cups such as Iwata Cup NK-2, Zahn Cup #2, Ford Cup #4, or DIN Cup #4. Accurate readings require thorough stirring, complete immersion, vertical lift, and stopping the timer at the exact first break of the stream.`,
+        s2aKicker: `SELECT FLOW CUP`,
+        s2aChartKicker: `REFERENCE WORKING RANGE (SECONDS)`,
+        s2aChartTitle: `Standard operating ranges across common viscosity cups`,
+        s2bKicker: `5-STEP STANDARD PROCEDURE`,
+        s2bTitle: `Shop-floor measurement sequence`,
+        trainerKicker: `REACTION TIMING DRILL`,
+        trainerTitle: `Practice stopping the timer at the exact First Break`,
+        trainerDesc: `Click "Lift Cup & Start" to begin draining. Watch the stream below the orifice: the instant the continuous stream breaks into droplets for the first time, hit "Stop at First Break" to test your timing accuracy!`,
+        trainerStart: `Lift Cup & Start`,
+        trainerStop: `Stop at First Break`,
+        trainerIdle: `Ready to lift cup`,
+        trainerFlowing: `Continuous stream… watch closely!`,
+        trainerBreak: `FIRST BREAK! Click Stop now!`,
+
+        s3Kicker: `SECTION 03 · VIDEO DEMONSTRATION`,
+        s3Title: `Observe the real-world viscosity flow cup test procedure`,
+        s3Lede: `This video demonstrates thorough paint agitation, complete cup immersion, smooth vertical lifting, and recognizing the exact first stream break to record a repeatable second count.`,
+        s3Caption: `<strong>Technical Caption:</strong> During the flow cup test, lift the cup vertically in one smooth motion and start the stopwatch the moment the top rim clears the liquid surface. Always stop the timer at the <em>first break</em> of the stream rather than waiting for the final drips.`,
+        s3aKicker: `KEY OBSERVATION CHECKPOINTS`,
+        s3aTitle: `Check off critical steps while watching`,
+        s3bKicker: `OPERATOR ERROR SIMULATOR`,
+        s3bTitle: `What happens when technique goes wrong?`,
+        pitBtns: [`Skipped stirring`, `Waited for last drop`, `Residue in orifice`, `Trapped air bubbles`],
+
+        s4Kicker: `SECTION 04 · TEMPERATURE VS. VISCOSITY`,
+        s4Title: `Higher temperatures thin the paint; lower temperatures thicken it`,
+        s4Lede: `Viscosity has a strong inverse relationship with ambient temperature. Morning-to-afternoon temperature swings in the finishing shop can significantly alter cup drain time even when no thinner was added.`,
+        s4HotBadge: `Temperature Rises`,
+        s4HotTitle: `Viscosity drops → Paint becomes thinner & flows faster`,
+        s4HotDesc: `As temperature increases, intermolecular resistance drops and drain seconds decrease. Using the same thinner ratio mixed during a cooler shift risks over-thinning, sagging, and pinholes.`,
+        s4ColdBadge: `Temperature Drops`,
+        s4ColdTitle: `Viscosity rises → Paint becomes thicker & harder to flow`,
+        s4ColdDesc: `When shop temperatures fall, paint thickens and cup seconds climb. Spraying at unchanged gun pressure without controlling temperature or adjusting per the System Sheet causes orange peel and gun clogging.`,
+        s4aKicker: `TEMPERATURE SHIFT SIMULATOR`,
+        s4aTitle: `Test shop temperature and baseline viscosity shifts`,
+        tempSliderLabel: `Ambient shop temperature (°C):`,
+        targetViscLabel: `Target viscosity @ 25°C (s):`,
+        s4aEstLabel: `Estimated actual viscosity`,
+        s4bKicker: `CORRELATION CURVE`,
+        s4bTitle: `Viscosity (s) vs. Temperature (°C) curve`,
+
+        s5Kicker: `SECTION 05 · COMMON DEFECTS & REMEDIES`,
+        s5Title: `6 common finishing defects driven by incorrect viscosity`,
+        s5Lede: `Click any card below to flip and inspect root causes and shop-floor remedies, or use the symptom checker to compare defective vs. optimal wet-film cross-sections.`,
+        s5bKicker: `SYMPTOM CHECKER`,
+        s5bTitle: `Select an observed defect to inspect film cross-section & corrective action`,
+        visBadLabel: `DEFECTIVE FILM`,
+        visGoodLabel: `OPTIMAL FILM`,
+        visGoodBadge: `Target Viscosity`,
+
+        s6Kicker: `SECTION 06 · READING PDS & SYSTEM SHEETS`,
+        s6Title: `How to interpret Product Data Sheets (PDS) and Line System Sheets`,
+        s6Lede: `Every coating product and customer order carries technical documentation defining mixing ratios, flow cups, target viscosity, and bake schedules. Accurate interpretation prevents batch-wide failures.`,
+        pdsDiscTitle: `MANDATORY OPERATIONAL RULE: VALUES SHOWN BELOW ARE EXAMPLES ONLY`,
+        pdsDiscBody: `The sample PDS (AkzoNobel Full Gloss PU Topcoat 822-HVN-139, Zahn #2 @ 25°C, 100:20 mixing ratio, 4h pot life, max 4 dry mils) and System Sheet shown here are <strong>STRICTLY EDUCATIONAL EXAMPLES</strong>. On the production floor, operators must always refer to and strictly follow the <strong>live PDS and System Sheet</strong> assigned to their specific production line and active batch!`,
+        pdsThField: `PDS Parameter`,
+        pdsThExample: `Example Value (Demo Only)`,
+        pdsInspKicker: `PDS PARAMETER BREAKDOWN`,
+        pdsInspTipLabel: `Shop-floor significance`,
+        sysKicker: `PRODUCTION SYSTEM SHEET (EXAMPLE ONLY)`,
+        sysTitle: `Click any column pill to inspect how to read System Sheet fields`,
+        sysDemoTag: `Example Data · Always check your live line sheet`,
+        mixKicker: `DEMO MIXING RATIO CALCULATOR 100 : 20 (EXAMPLE)`,
+        mixPotlifeTag: `Example Pot Life: 4 hours`,
+        mixBaseLabel: `PU Base 822-HVN-139 volume (ml):`,
+        mixAreaLabel: `Estimated spray area (m²):`,
+        mixOutLabel: `PU Hardener 822-JVN-106 needed (20%)`,
+
+        s7Kicker: `SECTION 07 · PRODUCTION BEST PRACTICES`,
+        s7Title: `Line discipline keeps viscosity consistent across the entire shift`,
+        s7Lede: `Checking viscosity once at shift start is not enough. Continuous solvent flash-off, ambient swings, and tip buildup require scheduled 15–30 minute line checks and strict spray gun hygiene.`,
+        chkKicker: `LINE QUALITY CHECKLIST`,
+        chkTitle: `Operational control checklist (Auto-saved)`,
+        chkReset: `Reset Checklist`,
+        chkArm: `Click again to confirm reset`,
+        driftKicker: `15–30 MINUTE INTERVAL SIMULATOR`,
+        driftTitle: `Impact of check frequency on viscosity stability over a 2-hour window`,
+        driftBtns: [`Check every 15 min`, `Check every 30 min`, `No checks (120 min)`],
+
+        s8Kicker: `SECTION 08 · KNOWLEDGE CHECK`,
+        s8Title: `5-Question Operational Scenario Quiz`,
+        s8Lede: `Each question has 3 choices (1 completely accurate answer and 2 plausible/partially correct distractors). Select an option to read dedicated feedback explaining why each choice is right or incomplete.`,
+        quizScoreLabel: `Score:`,
+        quizPrev: `← Previous`,
+        quizNext: `Next →`,
+        quizReset: `Retake Quiz`,
+        quizArm: `Click again to reset`,
+        footerDev: `Developed by Zack Lu`,
+        footerSource: `Reference: Technical Training Presentation “Viscosity and Relating Issues” (H.Nicholas – Technical Training). Sample PDS & System Sheet data are strictly for educational demonstration.`
+      }
+    };
+
+    const CUPS_DATA = {
+      iwata: {
+        name: `Iwata Cup NK-2`,
+        origin: { vi: `Tiêu chuẩn Nhật Bản (Anest Iwata)`, en: `Japanese Standard (Anest Iwata)` },
+        orifice: `Ø 3.8 mm`,
+        range: [10, 35],
+        bestRange: `10 – 35 s`,
+        tempRef: `20 – 25 °C`,
+        desc: {
+          vi: `Loại cốc nhúng (dip cup) phổ biến nhất trong các xưởng sơn gỗ và hoàn thiện công nghiệp tại châu Á. Dễ thao tác trực tiếp tại thùng pha sơn, tối ưu cho sơn PU, NC và sơn lót có độ nhớt thấp đến trung bình.`,
+          en: `Widely used dip-type flow cup in Asian wood finishing and industrial lines. Easy to dip directly into mixing pots; ideal for low-to-medium viscosity PU, NC, and sealer coatings.`
+        }
+      },
+      zahn: {
+        name: `Zahn Cup #2`,
+        origin: { vi: `Tiêu chuẩn Mỹ (ASTM D4212)`, en: `US Standard (ASTM D4212)` },
+        orifice: `Ø 2.74 mm`,
+        range: [18, 60],
+        bestRange: `18 – 60 s`,
+        tempRef: `25 °C (77 °F)`,
+        desc: {
+          vi: `Cốc nhúng có tay cầm dài bằng thép không gỉ, thường được hãng sơn quốc tế (như ví dụ PDS AkzoNobel) quy định làm chuẩn đo tại 25°C cho sơn phủ PU và sơn hệ dung môi.`,
+          en: `Stainless-steel loop-handle dip cup frequently specified on international coating PDS sheets (such as the sample AkzoNobel PU Topcoat PDS) at 25°C.`
+        }
+      },
+      ford: {
+        name: `Ford Cup #4`,
+        origin: { vi: `Tiêu chuẩn Mỹ (ASTM D1200)`, en: `US Standard (ASTM D1200)` },
+        orifice: `Ø 4.1 mm`,
+        range: [20, 105],
+        bestRange: `20 – 105 s`,
+        tempRef: `25 °C`,
+        desc: {
+          vi: `Cốc đo dạng để bàn (bench/stand cup) dùng trong phòng QC: rót đầy sơn đến miệng tràn, gạt phẳng bằng tấm kính rồi mở ngón tay bịt lỗ đáy để bấm giờ. Độ lặp lại rất cao.`,
+          en: `Bench-mounted efflux cup used in QC labs: filled to the overflow rim, leveled with a glass plate, then released by finger. Provides high lab repeatability.`
+        }
+      },
+      din: {
+        name: `DIN Cup #4`,
+        origin: { vi: `Tiêu chuẩn Đức (DIN 53211)`, en: `German Standard (DIN 53211)` },
+        orifice: `Ø 4.0 mm`,
+        range: [25, 150],
+        bestRange: `25 – 150 s`,
+        tempRef: `20 °C / 23 °C`,
+        desc: {
+          vi: `Phổ biến tại các dây chuyền sử dụng sơn công nghệ châu Âu. Hình dáng côn chuẩn hóa giúp kiểm soát tốt các loại sơn độ nhớt trung bình đến cao như sơn lót hoặc UV.`,
+          en: `Common on European coating lines. Precision conical interior handles medium-to-high viscosity primers, fillers, and UV coatings reliably.`
+        }
+      }
+    };
+
+    const MEASURE_STEPS = {
+      vi: [
+        { title: `Khuấy đều sơn trước khi đo`, detail: `Khuấy từ đáy lên để phân tán đồng nhất nhựa, bột màu và dung môi. Sơn bị lắng sẽ cho kết quả đo giả tạo.` },
+        { title: `Kiểm tra sạch cốc & nhiệt độ`, detail: `Đảm bảo lỗ đáy không dính cặn sơn khô và nhiệt độ sơn đang ở mức chuẩn (ví dụ 25°C) hoặc ghi nhận nhiệt độ thực.` },
+        { title: `Nhúng ngập hoàn toàn cốc đo`, detail: `Nhúng cốc xuống dưới mặt sơn từ 15–30 giây để cốc cân bằng nhiệt và loại bỏ bọt khí bám thành cốc.` },
+        { title: `Nhấc thẳng đứng & Bấm giờ ngay`, detail: `Kéo cốc lên theo phương thẳng đứng mượt mà; bấm nút START ngay khoảnh khắc mép trên cốc vừa thoát khỏi mặt sơn.` },
+        { title: `Dừng đồng hồ tại điểm đứt đoạn đầu tiên`, detail: `Quan sát tia sơn bên dưới đáy cốc: bấm STOP ngay khi dòng chảy liên tục vừa đứt quãng thành giọt lần đầu tiên.` }
+      ],
+      en: [
+        { title: `Stir paint thoroughly before testing`, detail: `Agitate from the bottom up to homogenize resins, pigments, and solvents. Settled paint produces false readings.` },
+        { title: `Verify clean cup & temperature`, detail: `Confirm the orifice is free of dried residue and record paint temperature against the reference spec (e.g., 25°C).` },
+        { title: `Submerge cup completely`, detail: `Hold the cup submerged for 15–30 seconds to equalize temperature and let trapped air bubbles escape.` },
+        { title: `Lift vertically & start timer immediately`, detail: `Raise the cup straight up smoothly; press START the exact instant the top rim breaks the paint surface.` },
+        { title: `Stop at the first stream break`, detail: `Watch below the orifice and press STOP the instant the continuous stream first breaks into separate droplets.` }
+      ]
+    };
+
+    const VIDEO_CHECKPOINTS = {
+      vi: [
+        `1. Đã khuấy đều thùng sơn trước khi nhúng cốc`,
+        `2. Cốc nhúng ngập hoàn toàn để cân bằng nhiệt độ`,
+        `3. Nhấc cốc thẳng đứng và bấm giờ ngay khi thoát mặt sơn`,
+        `4. Bắt chính xác điểm đứt đoạn đầu tiên (không đợi giọt cuối)`
+      ],
+      en: [
+        `1. Paint stirred thoroughly before dipping the cup`,
+        `2. Cup fully submerged for thermal equilibrium`,
+        `3. Smooth vertical lift with timer started at surface break`,
+        `4. Timer stopped at the exact first break (not the last drop)`
+      ]
+    };
+
+    const PITFALLS = {
+      nostir: {
+        vi: { badge: `Sai số ±3 đến ±8 giây`, cls: `status-err`, text: `Nếu không khuấy đều, phần sơn loãng nổi phía trên cho số giây thấp giả tạo, trong khi phần đáy đặc lắng cặn sẽ phun ra lớp sơn sần da cam hoặc mất độ che phủ.` },
+        en: { badge: `Error ±3 to ±8 sec`, cls: `status-err`, text: `Without stirring, lighter solvent-rich paint on top gives a falsely low second count, while heavy settled solids at the bottom later cause orange peel or poor hiding.` }
+      },
+      late: {
+        vi: { badge: `Đọc cao giả tạo (+4 đến +10s)`, cls: `status-warn`, text: `Chờ đến giọt nhỏ cuối cùng sẽ cộng thêm phần sơn bám thành cốc chảy rỉ rả, khiến thợ tưởng sơn đặc và châm thêm quá nhiều dung môi — gây chảy sơn.` },
+        en: { badge: `Falsely high (+4 to +10s)`, cls: `status-warn`, text: `Waiting for the final trickle adds wall-clinging drip time, misleading operators into over-thinning the batch and causing severe sagging.` }
+      },
+      dirty: {
+        vi: { badge: `Đọc cao giả tạo (+2 đến +6s)`, cls: `status-warn`, text: `Một lớp màng sơn khô mỏng bám trong lỗ Ø2.7–3.8mm sẽ thu hẹp tiết diện dòng chảy đáng kể, làm tăng số giây đo dù sơn thực tế đang đạt chuẩn.` },
+        en: { badge: `Falsely high (+2 to +6s)`, cls: `status-warn`, text: `Even a thin film of dried paint inside a 2.7–3.8mm orifice shrinks cross-sectional area, artificially inflating drain seconds.` }
+      },
+      bubble: {
+        vi: { badge: `Dòng chảy ngắt quãng sớm`, cls: `status-err`, text: `Nhúng quá mạnh tạo bọt khí khiến tia sơn bị "nấc" và đứt đoạn giả sớm hơn thực tế, làm kết quả đo thiếu ổn định giữa các lần lặp.` },
+        en: { badge: `Premature false break`, cls: `status-err`, text: `Aggressive dipping traps air pockets that interrupt the stream prematurely, ruining repeatability between tests.` }
+      }
+    };
+
+    const DEFECTS_DATA = [
+      {
+        id: `sag`,
+        causeType: `low`,
+        title: { vi: `1. Chảy sơn (Sagging / Runs)`, en: `1. Sagging & Paint Runs` },
+        cause: { vi: `Nguyên nhân: Độ nhớt quá thấp`, en: `Cause: Viscosity too low` },
+        badgeCls: `status-err`,
+        frontDesc: {
+          vi: `Lớp sơn bị chảy hoặc rê trên mặt đứng, tạo giọt đọng hoặc vệt dày không đồng đều.`,
+          en: `Wet film slides or drips downward on vertical surfaces, forming teardrops and uneven streaks.`
+        },
+        backMechanism: {
+          vi: `<strong>Cơ chế:</strong> Lực chảy trọng lực thắng sức căng bề mặt và độ kháng chảy của sơn loãng.`,
+          en: `<strong>Mechanism:</strong> Gravity overcomes surface tension and internal flow resistance of over-thinned paint.`
+        },
+        backRemedy: {
+          vi: `<strong>Xử lý:</strong> Bổ sung sơn gốc chưa pha để nâng độ nhớt về chuẩn lưu trình; kiểm tra lại khoảng cách & áp lực súng.`,
+          en: `<strong>Remedy:</strong> Blend in unthinned base coating to raise viscosity back to spec; check gun distance and fluid pressure.`
+        }
+      },
+      {
+        id: `peel`,
+        causeType: `high`,
+        title: { vi: `2. Da cam & Kém san phẳng`, en: `2. Orange Peel & Poor Leveling` },
+        cause: { vi: `Nguyên nhân: Độ nhớt quá cao`, en: `Cause: Viscosity too high` },
+        badgeCls: `status-warn`,
+        frontDesc: {
+          vi: `Hạt sơn xé không mịn, màng sơn không tự san phẳng được dẫn đến bề mặt sần sùi giống vỏ cam.`,
+          en: `Poor atomization prevents the wet film from leveling out, leaving a bumpy orange-peel texture.`
+        },
+        backMechanism: {
+          vi: `<strong>Cơ chế:</strong> Độ nhớt cao làm giọt sơn phun ra quá lớn và bay hơi dung môi bề mặt trước khi kịp dàn đều.`,
+          en: `<strong>Mechanism:</strong> High viscosity creates coarse droplets that set before surface tension can pull them flat.`
+        },
+        backRemedy: {
+          vi: `<strong>Xử lý:</strong> Đo lại cốc và điều chỉnh dung môi đúng tỷ lệ trong System Sheet; kiểm tra nhiệt độ xưởng không quá lạnh.`,
+          en: `<strong>Remedy:</strong> Re-test with flow cup and adjust thinner per System Sheet; ensure ambient temperature is not too cold.`
+        }
+      },
+      {
+        id: `adhesion`,
+        causeType: `wrong`,
+        title: { vi: `3. Bám dính kém (Poor Adhesion)`, en: `3. Poor Adhesion / Peeling` },
+        cause: { vi: `Nguyên nhân: Độ nhớt không đúng`, en: `Cause: Incorrect viscosity` },
+        badgeCls: `status-err`,
+        frontDesc: {
+          vi: `Lớp sơn không thấm ướt và bám chắc vào bề mặt nền, dễ bong tróc hoặc lột mảng theo thời gian.`,
+          en: `Coating fails to wet and anchor into the substrate, leading to flaking or delamination over time.`
+        },
+        backMechanism: {
+          vi: `<strong>Cơ chế:</strong> Sơn quá đặc không thẩm thấu được vào thớ gỗ/nhám; sơn quá loãng thiếu hàm lượng nhựa liên kết.`,
+          en: `<strong>Mechanism:</strong> Too-thick paint cannot penetrate sanded pores; over-thinned paint lacks sufficient binder solids.`
+        },
+        backRemedy: {
+          vi: `<strong>Xử lý:</strong> Đảm bảo độ nhớt đúng chuẩn từng bước lót/phủ trên lưu trình và tuân thủ thời gian chà nhám.`,
+          en: `<strong>Remedy:</strong> Maintain exact viscosity for each sealer/topcoat step and adhere to sanding prep schedules.`
+        }
+      },
+      {
+        id: `bubble`,
+        causeType: `low`,
+        title: { vi: `4. Bong bóng & Bọt khí`, en: `4. Bubbles & Trapped Foam` },
+        cause: { vi: `Nguyên nhân: Độ nhớt thấp`, en: `Cause: Viscosity too low` },
+        badgeCls: `status-warn`,
+        frontDesc: {
+          vi: `Không khí bị cuốn kẹt trong quá trình khuấy hoặc phun, để lại bong bóng hoặc lỗ kim trong màng sơn khô.`,
+          en: `Air gets entrained during mixing or spraying, leaving bubbles, foam, or pinholes in the cured film.`
+        },
+        backMechanism: {
+          vi: `<strong>Cơ chế:</strong> Sơn quá loãng dễ tạo xoáy bọt khí khi khuấy nhanh hoặc áp lực khí nén phun quá cao.`,
+          en: `<strong>Mechanism:</strong> Low-viscosity paint traps air easily under rapid agitation or excessive atomizing air pressure.`
+        },
+        backRemedy: {
+          vi: `<strong>Xử lý:</strong> Nâng độ nhớt về dải chuẩn, để sơn nghỉ xả bọt sau khuấy và kiểm tra thời gian để ráo (flash-off) trước sấy.`,
+          en: `<strong>Remedy:</strong> Restore target viscosity, allow brief defoaming rest after mixing, and obey flash-off time before baking.`
+        }
+      },
+      {
+        id: `gun`,
+        causeType: `wrong`,
+        title: { vi: `5. Lỗi súng phun & Tắc béc`, en: `5. Spray Gun & Clogging Issues` },
+        cause: { vi: `Nguyên nhân: Quá cao hoặc quá thấp`, en: `Cause: Too high or too low` },
+        badgeCls: `status-err`,
+        frontDesc: {
+          vi: `Gây tắc nghẽn đầu béc, tia phun giật cục hoặc xòe quạt không đều làm bề mặt loang lổ.`,
+          en: `Causes nozzle clogging, sputtering fan patterns, or uneven atomization across the spray pass.`
+        },
+        backMechanism: {
+          vi: `<strong>Cơ chế:</strong> Độ nhớt quá cao gây nghẹt kim béc; quá thấp làm mất ổn định lưu lượng và bắn tia thô.`,
+          en: `<strong>Mechanism:</strong> Over-viscous paint chokes fluid passages; under-viscous paint destabilizes fluid delivery.`
+        },
+        backRemedy: {
+          vi: `<strong>Xử lý:</strong> Vệ sinh sạch súng/béc, kiểm tra độ mòn kim béc và đo lại độ nhớt mỗi 15–30 phút.`,
+          en: `<strong>Remedy:</strong> Clean gun/nozzle thoroughly, inspect needle wear, and check viscosity every 15–30 minutes.`
+        }
+      },
+      {
+        id: `waste`,
+        causeType: `wrong`,
+        title: { vi: `6. Hao phí nguyên liệu`, en: `6. Material Waste & Over-Use` },
+        cause: { vi: `Nguyên nhân: Quá cao / Quá thấp`, en: `Cause: Too high / Too low` },
+        badgeCls: `status-warn`,
+        frontDesc: {
+          vi: `Sơn quá đặc khó bơm phun dẫn đến nhỏ giọt, đổ tràn; sơn quá loãng khó kiểm soát gây tốn sơn vượt định mức.`,
+          en: `Too-thick paint stalls pumps causing spills; too-thin paint is hard to meter, driving excessive g/m² consumption.`
+        },
+        backMechanism: {
+          vi: `<strong>Cơ chế:</strong> Mất kiểm soát định mức Cons (g/m²) và tăng tỷ lệ hàng phải chà sửa lại (rework).`,
+          en: `<strong>Mechanism:</strong> Loss of Cons (g/m²) control plus higher rework and sanding-off costs.`
+        },
+        backRemedy: {
+          vi: `<strong>Xử lý:</strong> Giữ độ nhớt ổn định trong khung lưu trình và theo dõi sát định mức tiêu hao g/m².`,
+          en: `<strong>Remedy:</strong> Lock viscosity inside System Sheet limits and audit actual g/m² spray consumption.`
+        }
+      }
+    ];
+
+    const SYMPTOMS_DATA = [
+      {
+        label: { vi: `Sơn chảy giọt đứng`, en: `Vertical drips / runs` },
+        cause: { vi: `Độ nhớt quá thấp`, en: `Viscosity too low` },
+        cls: `status-err`,
+        path: `M 10 80 L 10 58 Q 55 58 75 72 Q 95 92 115 62 Q 160 55 205 76 Q 225 94 248 60 L 310 58 L 310 80 Z`,
+        color: `var(--paint-film-sag)`,
+        badDesc: {
+          vi: `Màng sơn không giữ được độ dày đồng đều trên bề mặt đứng, hình thành các bụng sơn dày và giọt chảy.`,
+          en: `Wet film slumps downward on vertical edges, forming thick curtains and tear-drop runs.`
+        },
+        remedy: {
+          vi: `Tăng độ nhớt bằng cách phối trộn thêm sơn gốc chưa pha, giảm áp suất cấp sơn và kiểm tra nhiệt độ xưởng.`,
+          en: `Raise viscosity with fresh unthinned base coat, reduce fluid delivery pressure, and check ambient heat.`
+        }
+      },
+      {
+        label: { vi: `Mặt sần vỏ cam`, en: `Bumpy orange peel` },
+        cause: { vi: `Độ nhớt quá cao`, en: `Viscosity too high` },
+        cls: `status-warn`,
+        path: `M 10 80 L 10 58 Q 25 50 40 58 Q 55 65 70 57 Q 85 49 100 58 Q 115 65 130 57 Q 145 50 160 58 Q 175 65 190 57 Q 205 50 220 58 Q 235 65 250 57 Q 265 50 280 58 Q 295 64 310 58 L 310 80 Z`,
+        color: `var(--paint-film-peel)`,
+        badDesc: {
+          vi: `Sơn quá đặc khiến tia phun xé hạt thô, các gợn sóng nhỏ không thể tự dàn phẳng trước khi se mặt.`,
+          en: `Over-viscous droplets land coarsely and freeze in wavy peaks before leveling smooth.`
+        },
+        remedy: {
+          vi: `Đo lại độ nhớt bằng cốc, điều chỉnh dung môi theo đúng System Sheet và đảm bảo xưởng không quá lạnh.`,
+          en: `Verify cup seconds, adjust thinner strictly per System Sheet, and verify shop temperature isn't too cold.`
+        }
+      },
+      {
+        label: { vi: `Bọt khí & Lỗ kim`, en: `Bubbles & pinholes` },
+        cause: { vi: `Độ nhớt thấp + Khuấy/Sấy`, en: `Low viscosity + Air/Flash` },
+        cls: `status-warn`,
+        path: `M 10 80 L 10 56 L 90 56 Q 98 68 106 56 L 195 56 Q 203 70 211 56 L 310 56 L 310 80 Z`,
+        color: `var(--data-3)`,
+        badDesc: {
+          vi: `Bọt khí kẹt dưới màng sơn loãng vỡ ra khi sấy lò, để lại các hố lõm li ti (pinholes).`,
+          en: `Trapped air pockets inside low-viscosity film burst during oven cure, leaving tiny craters.`
+        },
+        remedy: {
+          vi: `Khôi phục độ nhớt chuẩn, khuấy nhẹ đúng tốc độ, để ráo đủ 20 phút (theo ví dụ PDS) trước khi đưa vào lò sấy.`,
+          en: `Restore target viscosity, avoid whipping air during mixing, and allow full flash-off time before oven curing.`
+        }
+      },
+      {
+        label: { vi: `Bong tróc lớp sơn`, en: `Peeling / delamination` },
+        cause: { vi: `Độ nhớt sai chuẩn`, en: `Wrong viscosity` },
+        cls: `status-err`,
+        path: `M 10 80 L 10 58 L 130 58 L 155 46 L 175 58 L 310 58 L 310 80 Z`,
+        color: `var(--error)`,
+        badDesc: {
+          vi: `Màng sơn tách rời khỏi lớp nền bên dưới do độ thấm ướt kém hoặc tỷ lệ nhựa/dung môi bị phá vỡ.`,
+          en: `Coating lifts away from the substrate due to poor wetting or compromised resin-to-solvent balance.`
+        },
+        remedy: {
+          vi: `Tuân thủ độ nhớt chuẩn của từng lớp lót/phủ và kiểm soát tổng độ dày khô không vượt ngưỡng PDS.`,
+          en: `Adhere to exact sealer/topcoat viscosity specs and keep total dry film thickness within PDS maximums.`
+        }
+      }
+    ];
+
+    const PDS_FIELDS = [
+      {
+        field: { vi: `Tên sản phẩm & Mô tả`, en: `Product Name & Description` },
+        value: `Full Gloss PU Topcoat (PolyUrethane)`,
+        desc: {
+          vi: `Xác định đúng dòng sơn và công dụng: sơn phủ PU độ bóng cao dùng cho gỗ nội thất, có thể sấy lò hoặc khô ở nhiệt độ phòng.`,
+          en: `Identifies product identity and intended use: high-gloss PU topcoat for interior wood, oven-curable or air-dry.`
+        },
+        tip: {
+          vi: `Luôn đối chiếu đúng tên sản phẩm trên thùng sơn với System Sheet trước khi mở nắp pha.`,
+          en: `Always match the exact label on the drum against the line System Sheet before opening.`
+        }
+      },
+      {
+        field: { vi: `Mã sản phẩm (Product Code)`, en: `Product Code` },
+        value: `822-HVN-139 (Ví dụ minh họa)`,
+        desc: {
+          vi: `Mã định danh duy nhất của nguyên liệu gốc (A). Tránh nhầm lẫn giữa các mã sơn bóng, mờ hoặc lót cùng họ PU.`,
+          en: `Unique identifier for the base resin component (Part A), preventing mix-ups between gloss levels or sealers.`
+        },
+        tip: {
+          vi: `Kiểm tra cả mã chất cứng đi kèm (ví dụ 822-JVN-106) vì dùng sai chất cứng sẽ làm sơn không đóng rắn.`,
+          en: `Verify the matched hardener code (e.g., 822-JVN-106); wrong hardener prevents curing.`
+        }
+      },
+      {
+        field: { vi: `Loại sơn (Coating Type)`, en: `Coating Type` },
+        value: { vi: `Sơn phủ PU 2 thành phần (2K)`, en: `2-Component Polyurethane (2K)` },
+        desc: {
+          vi: `Sơn 2 thành phần đóng rắn bằng phản ứng hóa học khi trộn sơn gốc với chất cứng, nên có giới hạn thời gian sống (Pot life).`,
+          en: `Two-component system curing chemically once mixed with hardener, creating a strict pot-life window.`
+        },
+        tip: {
+          vi: `Không pha dư quá lượng sơn dùng hết trong khung Pot life.`,
+          en: `Never mix more material than the line can spray within the pot-life window.`
+        }
+      },
+      {
+        field: { vi: `Flash Point / Specific Gravity / Solids`, en: `Flash Point / Specific Gravity / Solids` },
+        value: { vi: `Tra mục Technical Data trên PDS thực tế`, en: `See Technical Data on live PDS` },
+        desc: {
+          vi: `Flash point (điểm chớp cháy) cảnh báo an toàn cháy nổ dung môi; Specific gravity (tỷ trọng g/ml) giúp quy đổi cân nặng – thể tích; Solids by weight (% chất rắn) quyết định độ dày màng khô còn lại sau bay hơi.`,
+          en: `Flash point defines solvent fire safety; Specific Gravity (g/ml) converts weight/volume mixing; Solids by weight (%) determines dry film build after evaporation.`
+        },
+        tip: {
+          vi: `Khi tỷ lệ pha theo thể tích nhưng xưởng dùng cân điện tử, bắt buộc quy đổi qua Specific Gravity trên PDS.`,
+          en: `When mixing by weight for a volume-specified ratio, convert using Specific Gravity on the live PDS.`
+        }
+      },
+      {
+        field: { vi: `Độ nhớt nguyên thùng & Cốc chuẩn`, en: `Virgin Viscosity & Standard Cup` },
+        value: `Zahn Cup #2 @ 25°C (Ví dụ minh họa)`,
+        desc: {
+          vi: `Cho biết độ nhớt gốc trong thùng trước khi pha dung môi và loại cốc chuẩn + nhiệt độ chuẩn mà nhà sản xuất dùng để kiểm chuẩn.`,
+          en: `States factory drum viscosity before thinning, alongside the exact reference flow cup and temperature.`
+        },
+        tip: {
+          vi: `Không dùng số giây của Zahn #2 áp máy móc cho cốc Iwata NK-2 nếu chưa quy đổi theo System Sheet của chuyền.`,
+          en: `Never apply Zahn #2 second targets directly to an Iwata NK-2 cup without your line System Sheet spec.`
+        }
+      },
+      {
+        field: { vi: `Tỷ lệ pha trộn (Mixing Ratio)`, en: `Mixing Ratio` },
+        value: { vi: `100 phần sơn 822-HVN-139 : 20.0 phần chất cứng 822-JVN-106 (theo thể tích)`, en: `100 vol. parts 822-HVN-139 : 20.0 vol. parts 822-JVN-106` },
+        desc: {
+          vi: `Tỷ lệ bắt buộc giữa thành phần A và B để đạt độ bóng, độ cứng và kháng hóa chất tối ưu.`,
+          en: `Mandatory Part A to Part B ratio to achieve full gloss, hardness, and chemical resistance.`
+        },
+        tip: {
+          vi: `Ghi nhớ: đây là ví dụ 100:20; mỗi hệ sơn khác nhau sẽ có tỷ lệ pha khác nhau trên PDS thực tế.`,
+          en: `Remember: 100:20 is an example only; always check the live PDS for each batch.`
+        }
+      },
+      {
+        field: { vi: `Thời gian sử dụng sau pha (Pot Life)`, en: `Pot Life` },
+        value: { vi: `Khoảng 4 giờ (Ví dụ minh họa)`, en: `Approx. 4 hours (Example)` },
+        desc: {
+          vi: `Khoảng thời gian tối đa sau khi trộn chất cứng mà hỗn hợp còn giữ được độ nhớt và tính chất phun đạt chuẩn.`,
+          en: `Maximum usable window after hardener addition before cross-linking thickens and degrades the paint.`
+        },
+        tip: {
+          vi: `Ghi nhãn giờ pha lên thùng. Sơn quá Pot life sẽ đặc nhanh, mất độ bám và tạo bọt — tuyệt đối không cố pha loãng lại để phun.`,
+          en: `Label mixing timestamps on every pot. Expired paint thickens rapidly—never re-thin expired 2K paint.`
+        }
+      },
+      {
+        field: { vi: `Ứng dụng & Lịch sấy (Application & Dry)`, en: `Application & Dry Schedule` },
+        value: { vi: `Phun · Để ráo 20' · Sấy 25' @ 50°C · Nguội 20' trước chà nhám`, en: `Spray · 20' flash · 25' bake @ 50°C · 20' cool before sanding` },
+        desc: {
+          vi: `Quy định thiết bị thi công (Phun), thời gian để ráo dung môi trước khi vào lò (flash-off), nhiệt độ & thời gian sấy, và thời gian làm nguội.`,
+          en: `Specifies spray application, solvent flash-off before heat, oven temperature/duration, and cooling time prior to sanding.`
+        },
+        tip: {
+          vi: `Bỏ qua bước để ráo 20' trước khi vào lò 50°C sẽ làm dung môi sôi trong màng sơn, gây bọt khí và phồng rộp.`,
+          en: `Skipping the 20' flash-off before entering a 50°C oven causes solvent boil and blistering.`
+        }
+      },
+      {
+        field: { vi: `Độ dày màng sơn & Lưu trữ`, en: `Film Thickness & Shelf Life` },
+        value: { vi: `Tối đa 4 dry mils (kể cả sửa hàng) · Lưu trữ 12 tháng`, en: `Max 4 dry mils total (incl. repair) · 12 months shelf life` },
+        desc: {
+          vi: `Giới hạn tổng độ dày màng sơn khô toàn quy trình (bao gồm cả sửa hàng) không quá 4 mil để tránh nứt gãy hoặc giòn màng.`,
+          en: `Caps total cumulative dry film thickness (including rework) at 4 mils to prevent cracking or brittleness.`
+        },
+        tip: {
+          vi: `Luôn khuấy đều sơn phủ PU trước khi dùng và kiểm tra hạn sử dụng 12 tháng trong thùng kín.`,
+          en: `Always stir PU topcoat well before use and verify the 12-month sealed-container shelf life.`
+        }
+      }
+    ];
+
+    const SYSTEM_SHEET_COLS = [
+      { key: `No.`, desc: { vi: `Số thứ tự công đoạn trong quy trình hoàn thiện (bước 1, 2, 3…).`, en: `Sequential step number in the finishing process (Step 1, 2, 3…).` } },
+      { key: `Step`, desc: { vi: `Tên bước thực hiện (ví dụ: Sơn lót / Sealer, Chà nhám, Sơn phủ bóng / Topcoat).`, en: `Operation name (e.g., Sealer, Sanding, Full Gloss Topcoat).` } },
+      { key: `Material Code`, desc: { vi: `Mã nguyên liệu chính xác từ kho và nhà cung cấp cho bước đó.`, en: `Exact inventory/supplier material code assigned to that step.` } },
+      { key: `Description`, desc: { vi: `Tên gọi mô tả sản phẩm sơn, chất cứng hoặc dung môi sử dụng.`, en: `Descriptive name of the coating, hardener, or thinner.` } },
+      { key: `Gram`, desc: { vi: `Định lượng khối lượng từng thành phần cần cân khi pha một mẻ sơn.`, en: `Target weight (grams) of each component for a mixed batch.` } },
+      { key: `Mixing Ratio`, desc: { vi: `Tỷ lệ pha trộn quy đổi theo mốc 100% của sơn gốc (Sơn : Cứng : Dung môi).`, en: `Mixing ratio normalized to 100% base coat (Base : Hardener : Thinner).` } },
+      { key: `Cons (g/m²)`, desc: { vi: `Định mức tiêu hao sơn phun trên mỗi mét vuông bề mặt sản phẩm (gram/m²).`, en: `Target spray consumption in grams per square meter (g/m²).` } },
+      { key: `Viscosity`, desc: { vi: `Độ nhớt mục tiêu tính bằng giây (theo đúng cốc đo quy định) cho từng bước phun.`, en: `Target viscosity in seconds (for the specified flow cup) at each spray step.` } },
+      { key: `Application Details`, desc: { vi: `Diễn giải chi tiết cách phun, áp lực, thời gian để ráo, nhiệt độ sấy và thời gian chà nhám.`, en: `Detailed instructions on spray method, flash-off, oven temperature, and sanding intervals.` } }
+    ];
+
+    const SYSTEM_SHEET_ROWS = [
+      {
+        no: `1`,
+        step: { vi: `Sơn lót PU (Ví dụ)`, en: `PU Sealer (Example)` },
+        code: `812-HVN-010`,
+        desc: `PU Clear Sealer`,
+        gram: `1000 / 500 / 350`,
+        ratio: `100 : 50 : 35`,
+        cons: `110 g/m²`,
+        visc: `14 – 16 s (NK-2)`,
+        details: { vi: `Phun 2 lượt ướt, ráo 15', sấy 45°C x 20'`, en: `2 wet passes, 15' flash, bake 45°C x 20'` }
+      },
+      {
+        no: `2`,
+        step: { vi: `Sơn phủ bóng PU (Ví dụ)`, en: `Full Gloss PU Topcoat (Example)` },
+        code: `822-HVN-139`,
+        desc: `Full Gloss PU Topcoat`,
+        gram: `1000 / 200 / 250`,
+        ratio: `100 : 20 : 25`,
+        cons: `90 g/m²`,
+        visc: `15 – 17 s (NK-2)`,
+        details: { vi: `Phun mịn, ráo 20', sấy 50°C x 25', nguội 20'`, en: `Fine spray, 20' flash, bake 50°C x 25', 20' cool` }
+      }
+    ];
+
+    const CHECKLIST_ITEMS = {
+      vi: [
+        `Khuấy đều toàn bộ thùng sơn từ đáy trước khi lấy mẫu đo độ nhớt`,
+        `Đo và ghi nhận độ nhớt vào Checklist định kỳ mỗi 15 – 30 phút/lần`,
+        `Đối chiếu đúng mã sản phẩm, tỷ lệ pha và số giây trên PDS / System Sheet hiện hành của chuyền`,
+        `Ghi giờ pha sơn 2K và kiểm soát chặt thời gian sử dụng (Pot life)`,
+        `Tránh đặt thùng sơn gần nguồn nhiệt quá nóng hoặc luồng gió quá lạnh`,
+        `Kiểm soát độ ẩm xưởng và bật thông gió ổn định giúp sơn bay hơi đều`,
+        `Vệ sinh sạch cốc đo, súng phun và kiểm tra béc phun không bị tắc hay mòn`
+      ],
+      en: [
+        `Stir paint thoroughly from bottom to top before sampling for viscosity`,
+        `Measure and log viscosity on the line checklist every 15 – 30 minutes`,
+        `Verify material code, mixing ratio, and seconds against the live line PDS & System Sheet`,
+        `Timestamp 2K mixtures and enforce strict Pot Life limits`,
+        `Keep paint containers away from excessive heat or cold drafts`,
+        `Control shop humidity and maintain proper ventilation for uniform flash-off`,
+        `Clean flow cups and spray guns thoroughly; inspect nozzles for clogs or wear`
+      ]
+    };
+
+    const QUIZ_DATA = [
+      {
+        q: {
+          vi: `Câu 1: Khi thực hiện đo độ nhớt bằng cốc Iwata NK-2 trên chuyền, thao tác nào quyết định trực tiếp đến độ chính xác của số giây đọc được?`,
+          en: `Q1: When measuring viscosity with an Iwata NK-2 flow cup on the line, which action directly determines the accuracy of the recorded second count?`
+        },
+        options: [
+          {
+            label: {
+              vi: `A. Khuấy đều sơn trước khi nhúng cốc, nhấc thẳng đứng và bấm dừng đồng hồ ngay tại điểm dòng chảy đứt đoạn đầu tiên.`,
+              en: `A. Stir paint thoroughly before dipping, lift vertically, and stop the timer at the exact first break of the stream.`
+            },
+            correct: true,
+            feedback: {
+              vi: `Chính xác hoàn toàn! Khuấy đều đảm bảo tính đồng nhất của mẫu sơn, còn dừng đồng hồ tại điểm đứt đoạn đầu tiên (first break) là chuẩn quốc tế để loại bỏ sai số giọt rỉ cuối cùng.`,
+              en: `Completely correct! Thorough agitation ensures sample homogeneity, and stopping at the first stream break is the standard endpoint that eliminates final-drip error.`
+            }
+          },
+          {
+            label: {
+              vi: `B. Khuấy đều sơn trước khi đo, nhấc thẳng đứng và chờ cho đến khi giọt sơn cuối cùng nhỏ hết mới bấm dừng đồng hồ.`,
+              en: `B. Stir paint before testing, lift vertically, and wait until the very last drop leaves the cup before stopping the timer.`
+            },
+            correct: false,
+            feedback: {
+              vi: `Bán đúng nhưng sai điểm kết thúc! Phần đầu (khuấy đều và nhấc thẳng) là đúng, nhưng chờ giọt cuối cùng sẽ cộng thêm phần sơn bám thành cốc chảy chậm, làm kết quả cao giả tạo và dễ dẫn đến pha loãng quá mức.`,
+              en: `Partially right, wrong endpoint! Stirring and lifting vertically are right, but waiting for the last drop adds wall-clinging drainage, inflating the reading and leading to over-thinning.`
+            }
+          },
+          {
+            label: {
+              vi: `C. Nhúng nhẹ phần đáy cốc vào bề mặt sơn để tránh bọt khí, sau đó bấm giờ từ lúc dòng sơn bắt đầu chảy ra lỗ đáy.`,
+              en: `C. Dip only the lower half of the cup to avoid air bubbles, then start timing when paint begins exiting the bottom hole.`
+            },
+            correct: false,
+            feedback: {
+              vi: `Chưa đúng! Cốc phải được nhúng ngập hoàn toàn để cân bằng nhiệt độ và chứa đầy đúng dung tích chuẩn, đồng thời bấm giờ phải bắt đầu ngay khi mép trên cốc rời khỏi mặt sơn.`,
+              en: `Incorrect! The cup must be submerged completely for thermal equilibrium and full standard volume, and timing starts the instant the top rim clears the surface.`
+            }
+          }
+        ]
+      },
+      {
+        q: {
+          vi: `Câu 2: Vào buổi trưa khi nhiệt độ phòng sơn tăng cao từ 22°C lên 34°C, điều gì xảy ra với độ nhớt của sơn và nguy cơ lỗi bề mặt nào dễ xuất hiện nhất nếu vẫn phun theo cách cũ?`,
+          en: `Q2: At midday when finishing shop temperature rises from 22°C to 34°C, what happens to paint viscosity and which defect risk spikes if spraying unchanged?`
+        },
+        options: [
+          {
+            label: {
+              vi: `A. Độ nhớt tăng lên làm sơn đặc hơn, dễ gây hiện tượng sần da cam và tắc béc súng phun.`,
+              en: `A. Viscosity rises so the paint thickens, causing orange peel and spray gun clogging.`
+            },
+            correct: false,
+            feedback: {
+              vi: `Ngược chiều vật lý! Nhiệt độ giảm mới làm độ nhớt tăng (sơn đặc lại). Khi nhiệt độ tăng lên 34°C, sơn sẽ loãng đi chứ không đặc hơn.`,
+              en: `Backwards! Falling temperatures thicken paint. A temperature rise to 34°C lowers viscosity rather than raising it.`
+            }
+          },
+          {
+            label: {
+              vi: `B. Độ nhớt giảm đi (sơn loãng hơn), làm tăng nguy cơ chảy sơn (sagging) và kẹt bọt khí nếu không đo lại.`,
+              en: `B. Viscosity drops (paint becomes thinner), raising the risk of sagging and trapped bubbles if not re-checked.`
+            },
+            correct: true,
+            feedback: {
+              vi: `Chính xác! Nhiệt độ tăng làm giảm độ nhớt (số giây chảy thấp hơn), khiến sơn loãng hơn và dễ chảy rê trên mặt đứng hoặc cuốn bọt khí.`,
+              en: `Correct! Higher temperatures reduce viscosity (lower cup seconds), making the paint thinner and prone to vertical sagging or entrained bubbles.`
+            }
+          },
+          {
+            label: {
+              vi: `C. Độ nhớt giảm đi nhẹ nhưng không cần đo lại cốc vì dung môi trong thùng kín không bị bay hơi.`,
+              en: `C. Viscosity drops slightly, but re-measuring isn't needed as long as the main drum stays sealed.`
+            },
+            correct: false,
+            feedback: {
+              vi: `Chưa đầy đủ và nguy hiểm! Ngay cả khi dung môi chưa bay hơi, bản thân sự tăng nhiệt đã trực tiếp làm giảm độ nhớt của nhựa sơn, bắt buộc phải đo lại mỗi 15–30 phút để hiệu chỉnh.`,
+              en: `Incomplete and risky! Even without evaporation, thermal energy directly lowers resin viscosity—15–30 minute cup checks remain mandatory.`
+            }
+          }
+        ]
+      },
+      {
+        q: {
+          vi: `Câu 3: Một lô hàng sau khi phun xuất hiện bề mặt thô ráp lồi lõm như vỏ cam (Orange Peel) kèm theo hiện tượng súng phun hay bị nghẹt. Nguyên nhân độ nhớt và hướng xử lý nào đúng nhất?`,
+          en: `Q3: A sprayed batch exhibits rough orange-peel texture alongside frequent gun nozzle clogging. Which root cause and corrective action is best?`
+        },
+        options: [
+          {
+            label: {
+              vi: `A. Do độ nhớt quá cao (sơn quá đặc); cần đo lại bằng cốc, kiểm tra nhiệt độ và điều chỉnh dung môi theo đúng System Sheet.`,
+              en: `A. Viscosity is too high (paint too thick); re-measure with the flow cup, check temperature, and adjust thinner per the System Sheet.`
+            },
+            correct: true,
+            feedback: {
+              vi: `Chính xác! Sơn quá đặc không thể xé hạt mịn và tự san phẳng, gây vỏ cam và tắc béc. Mọi điều chỉnh dung môi phải bám sát giới hạn trên System Sheet.`,
+              en: `Correct! Over-viscous paint cannot atomize finely or level smooth, creating orange peel and clogging. Adjustments must follow the System Sheet.`
+            }
+          },
+          {
+            label: {
+              vi: `B. Do độ nhớt quá cao; nên lập tức đổ thêm thật nhiều dung môi trực tiếp vào bình súng để sơn chảy loãng ngay.`,
+              en: `B. Viscosity is too high; immediately pour extra thinner directly into the gun cup by eye until it looks watery.`
+            },
+            correct: false,
+            feedback: {
+              vi: `Nhận diện đúng nguyên nhân nhưng sai cách xử lý! Pha dung môi theo cảm tính không đo cốc sẽ phá vỡ độ nhớt chuẩn, dẫn ngay đến lỗi chảy sơn và giảm độ bám dính.`,
+              en: `Right root cause, wrong fix! Thinning by eye without flow-cup verification easily overshoots into sagging and poor adhesion.`
+            }
+          },
+          {
+            label: {
+              vi: `C. Do độ nhớt quá thấp khiến các hạt sơn văng mạnh tạo rỗ bề mặt; cần pha thêm sơn gốc.`,
+              en: `C. Viscosity is too low causing violent splatter marks; add more unthinned base coat.`
+            },
+            correct: false,
+            feedback: {
+              vi: `Nhầm lẫn triệu chứng! Độ nhớt quá thấp gây chảy sơn và bọt khí, còn vỏ cam kém san phẳng và tắc béc do sơn đặc là đặc trưng của độ nhớt quá cao.`,
+              en: `Symptom mix-up! Low viscosity causes sagging and foam; poor leveling (orange peel) and thick clogging indicate high viscosity.`
+            }
+          }
+        ]
+      },
+      {
+        q: {
+          vi: `Câu 4: Khi đọc thông số trên bảng PDS ví dụ (Full Gloss PU Topcoat 822-HVN-139, Zahn #2 @ 25°C, tỷ lệ 100:20, Pot life 4h), người vận hành phải tuân thủ nguyên tắc nào tại chuyền sản xuất thực tế?`,
+          en: `Q4: When reading a sample PDS (Full Gloss PU Topcoat 822-HVN-139, Zahn #2 @ 25°C, 100:20 ratio, 4h pot life), what rule must operators follow on a live production line?`
+        },
+        options: [
+          {
+            label: {
+              vi: `A. Ghi nhớ tỷ lệ 100:20 làm chuẩn chung cho mọi loại sơn phủ PU trong xưởng để thao tác nhanh hơn.`,
+              en: `A. Memorize 100:20 as the universal ratio for all PU topcoats in the factory to speed up mixing.`
+            },
+            correct: false,
+            feedback: {
+              vi: `Rất nguy hiểm! 100:20 và Zahn #2 @ 25°C chỉ là ví dụ cho một mã cụ thể; mỗi dòng sơn và mỗi lô hàng có tỷ lệ pha và cốc đo riêng.`,
+              en: `Dangerous mistake! 100:20 and Zahn #2 @ 25°C are strictly illustrative for one code; different products and batches specify distinct ratios and cups.`
+            }
+          },
+          {
+            label: {
+              vi: `B. Chỉ dùng PDS mẫu để biết khái niệm các trường dữ liệu, còn khi sản xuất luôn phải tra cứu và tuân thủ tuyệt đối PDS và System Sheet hiện hành của đúng chuyền và lô hàng đó.`,
+              en: `B. Treat the sample PDS strictly as an educational reference, and always follow the live PDS and System Sheet assigned to the specific line and batch.`
+            },
+            correct: true,
+            feedback: {
+              vi: `Tuyệt đối chính xác! Đây là nguyên tắc an toàn chất lượng cốt lõi: tài liệu đào tạo chỉ là ví dụ, sản xuất thực tế bắt buộc tuân thủ PDS và System Sheet hiện hành tại chuyền.`,
+              en: `Spot on! Training figures are examples only—live production must strictly follow the active PDS and System Sheet for that exact line and batch.`
+            }
+          },
+          {
+            label: {
+              vi: `C. Tuân theo System Sheet tại chuyền nhưng có thể dùng sơn PU đã pha quá 4 giờ nếu châm thêm dung môi cho đạt lại số giây cũ.`,
+              en: `C. Follow the live System Sheet, but 2K paint older than 4 hours can still be sprayed if thinned back to the target second count.`
+            },
+            correct: false,
+            feedback: {
+              vi: `Sai quy định Pot Life! Sơn 2K đã quá Pot life đã bắt đầu phản ứng đóng rắn hóa học; thêm dung môi chỉ đánh lừa cốc đo chứ không phục hồi được độ bám dính và độ bền màng sơn.`,
+              en: `Pot-life violation! Once 2K paint exceeds pot life, chemical cross-linking is underway—adding thinner fools the cup without restoring film integrity.`
+            }
+          }
+        ]
+      },
+      {
+        q: {
+          vi: `Câu 5: Tại sao quy trình sản xuất yêu cầu phải đo lại độ nhớt định kỳ mỗi 15–30 phút/lần ngay cả khi hỗn hợp sơn đã được pha đúng chuẩn từ đầu ca?`,
+          en: `Q5: Why do production best practices require re-measuring viscosity every 15–30 minutes even when the batch was mixed accurately at shift start?`
+        },
+        options: [
+          {
+            label: {
+              vi: `A. Để kiểm tra xem thợ pha sơn đầu ca có cân đúng lượng Gram ghi trên System Sheet hay không.`,
+              en: `A. Solely to double-check whether the mixing operator weighed the exact grams on the System Sheet.`
+            },
+            correct: false,
+            feedback: {
+              vi: `Chưa đủ! Kiểm tra đầu ca chỉ phát hiện sai sót cân đong ban đầu, không giải thích được lý do phải lặp lại mỗi 15–30 phút trong suốt ca.`,
+              en: `Insufficient! A shift-start check catches weighing errors, not why checks must repeat every 15–30 minutes.`
+            }
+          },
+          {
+            label: {
+              vi: `B. Vì dung môi bay hơi liên tục, nhiệt độ/độ ẩm xưởng thay đổi và phản ứng hóa học trong sơn 2K làm độ nhớt trôi dần theo thời gian.`,
+              en: `B. Because continuous solvent evaporation, shop temperature/humidity shifts, and 2K curing cause viscosity to drift over time.`
+            },
+            correct: true,
+            feedback: {
+              vi: `Chính xác hoàn toàn! Kiểm tra mỗi 15–30 phút giúp bắt kịp sự trôi độ nhớt do bay hơi dung môi, biến động nhiệt độ/độ ẩm và tiến trình Pot life trước khi phát sinh lỗi hàng loạt.`,
+              en: `Completely accurate! Checking every 15–30 minutes catches viscosity drift from solvent flash-off, ambient shifts, and pot-life progression before defects occur.`
+            }
+          },
+          {
+            label: {
+              vi: `C. Để làm sạch cặn sơn bám trong lỗ cốc đo và giúp khuấy trộn lại thùng sơn tự động.`,
+              en: `C. Mainly to rinse residue out of the flow cup orifice and keep the paint drum agitated.`
+            },
+            correct: false,
+            feedback: {
+              vi: `Sai mục đích! Cốc đo phải được vệ sinh bằng dung môi chuyên dụng sau mỗi lần đo chứ không dùng sơn đang sản xuất để rửa cốc.`,
+              en: `Wrong purpose! Flow cups must be cleaned with proper solvent after each check, not rinsed by dipping into production paint.`
+            }
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // CHART INSTANCES
+    // =========================================================================
+    let cupRangeChart = null;
+    let tempViscChart = null;
+    let driftChart = null;
+    let sim1AnimId = null;
+    let trainerIntervalId = null;
+    let trainerState = 'idle'; // idle | running | break | done
+    let trainerStartMs = 0;
+    let trainerBreakMs = 3400;
+
+    // =========================================================================
+    // INITIALIZATION & STATE SHIM
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.lang === 'vi' || saved.lang === 'en') appState.lang = saved.lang;
+            if (typeof saved.sim1Target === 'number') appState.sim1Target = saved.sim1Target;
+            if (typeof saved.tempC === 'number') appState.tempC = saved.tempC;
+            if (typeof saved.targetVisc25 === 'number') appState.targetVisc25 = saved.targetVisc25;
+            if (Array.isArray(saved.checklist) && saved.checklist.length === 7) appState.checklist = saved.checklist;
+            if (Array.isArray(saved.checkpoints) && saved.checkpoints.length === 4) appState.checkpoints = saved.checkpoints;
+            if (Array.isArray(saved.quizAnswers) && saved.quizAnswers.length === 5) appState.quizAnswers = saved.quizAnswers;
+            if (typeof saved.quizIdx === 'number') appState.quizIdx = Math.min(4, Math.max(0, saved.quizIdx));
+            if (typeof saved.checkInterval === 'number') appState.checkInterval = saved.checkInterval;
+          }
+        }
+      } catch (e) {
+        // Ignore host shim errors gracefully in local preview
+      }
+
+      const simSlider = document.getElementById('sim1-slider');
+      if (simSlider) simSlider.value = appState.sim1Target;
+      const tSlider = document.getElementById('temp-slider');
+      if (tSlider) tSlider.value = appState.tempC;
+      const tvSlider = document.getElementById('target-visc-slider');
+      if (tvSlider) tvSlider.value = appState.targetVisc25;
+
+      applyLanguage();
+      setupScrollProgress();
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (e) {}
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState({
+            lang: appState.lang,
+            sim1Target: appState.sim1Target,
+            tempC: appState.tempC,
+            targetVisc25: appState.targetVisc25,
+            checklist: appState.checklist,
+            checkpoints: appState.checkpoints,
+            quizAnswers: appState.quizAnswers,
+            quizIdx: appState.quizIdx,
+            checkInterval: appState.checkInterval
+          });
+        }
+      } catch (e) {}
+    }
+
+    function setLanguage(lang) {
+      appState.lang = lang === 'en' ? 'en' : 'vi';
+      applyLanguage();
+      persistState();
+    }
+
+    function setElText(id, txt) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    }
+
+    function setElHtml(id, html) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    }
+
+    function applyLanguage() {
+      const L = I18N[appState.lang];
+      document.documentElement.lang = appState.lang;
+
+      const btnVi = document.getElementById('btn-lang-vi');
+      const btnEn = document.getElementById('btn-lang-en');
+      if (btnVi) btnVi.classList.toggle('active', appState.lang === 'vi');
+      if (btnEn) btnEn.classList.toggle('active', appState.lang === 'en');
+
+      setElText('brand-title', L.brandTitle);
+      L.nav.forEach((txt, idx) => setElText(`nav-${idx + 1}`, txt));
+      setElText('nav-score-label', L.scoreLabel);
+
+      setElText('hero-kicker', L.heroKicker);
+      setElText('hero-title', L.heroTitle);
+      setElText('hero-lede', L.heroLede);
+      setElText('kpi1-label', L.kpi1Label);
+      setElText('kpi1-val', L.kpi1Val);
+      setElText('kpi1-desc', L.kpi1Desc);
+      setElText('kpi2-label', L.kpi2Label);
+      setElText('kpi2-val', L.kpi2Val);
+      setElText('kpi2-desc', L.kpi2Desc);
+      setElText('kpi3-label', L.kpi3Label);
+      setElText('kpi3-val', L.kpi3Val);
+      setElText('kpi3-desc', L.kpi3Desc);
+
+      // Section 1
+      setElText('s1-kicker', L.s1Kicker);
+      setElText('s1-title', L.s1Title);
+      setElText('s1-lede', L.s1Lede);
+      setElText('sim1-slider-label', L.sim1SliderLabel);
+      setElText('sim1-p-low', L.sim1Presets[0]);
+      setElText('sim1-p-opt', L.sim1Presets[1]);
+      setElText('sim1-p-high', L.sim1Presets[2]);
+      setElText('sim1-diag-title', L.sim1DiagTitle);
+      setElText('sim1-start-btn', L.sim1Start);
+      setElText('sim1-reset-btn', L.sim1Reset);
+      setElText('sim1-phase-label', L.sim1Ready);
+      setElText('s1b-kicker', L.s1bKicker);
+      setElText('s1b-title', L.s1bTitle);
+      setElText('state-btn-low', L.s1bBtns[0]);
+      setElText('state-btn-opt', L.s1bBtns[1]);
+      setElText('state-btn-high', L.s1bBtns[2]);
+
+      // Section 2
+      setElText('s2-kicker', L.s2Kicker);
+      setElText('s2-title', L.s2Title);
+      setElText('s2-lede', L.s2Lede);
+      setElText('s2a-kicker', L.s2aKicker);
+      setElText('s2a-chart-kicker', L.s2aChartKicker);
+      setElText('s2a-chart-title', L.s2aChartTitle);
+      setElText('s2b-kicker', L.s2bKicker);
+      setElText('s2b-title', L.s2bTitle);
+      setElText('trainer-kicker', L.trainerKicker);
+      setElText('trainer-title', L.trainerTitle);
+      setElText('trainer-desc', L.trainerDesc);
+      setElText('trainer-start-btn', L.trainerStart);
+      setElText('trainer-stop-btn', L.trainerStop);
+      if (trainerState === 'idle') setElText('trainer-feedback', L.trainerIdle);
+
+      // Section 3
+      setElText('s3-kicker', L.s3Kicker);
+      setElText('s3-title', L.s3Title);
+      setElText('s3-lede', L.s3Lede);
+      setElHtml('s3-video-caption', L.s3Caption);
+      setElText('s3a-kicker', L.s3aKicker);
+      setElText('s3a-title', L.s3aTitle);
+      setElText('s3b-kicker', L.s3bKicker);
+      setElText('s3b-title', L.s3bTitle);
+      setElText('pit-nostir', L.pitBtns[0]);
+      setElText('pit-late', L.pitBtns[1]);
+      setElText('pit-dirty', L.pitBtns[2]);
+      setElText('pit-bubble', L.pitBtns[3]);
+
+      // Section 4
+      setElText('s4-kicker', L.s4Kicker);
+      setElText('s4-title', L.s4Title);
+      setElText('s4-lede', L.s4Lede);
+      setElText('s4-hot-badge', L.s4HotBadge);
+      setElText('s4-hot-title', L.s4HotTitle);
+      setElText('s4-hot-desc', L.s4HotDesc);
+      setElText('s4-cold-badge', L.s4ColdBadge);
+      setElText('s4-cold-title', L.s4ColdTitle);
+      setElText('s4-cold-desc', L.s4ColdDesc);
+      setElText('s4a-kicker', L.s4aKicker);
+      setElText('s4a-title', L.s4aTitle);
+      setElText('temp-slider-label', L.tempSliderLabel);
+      setElText('target-visc-label', L.targetViscLabel);
+      setElText('s4a-est-label', L.s4aEstLabel);
+      setElText('s4b-kicker', L.s4bKicker);
+      setElText('s4b-title', L.s4bTitle);
+
+      // Section 5
+      setElText('s5-kicker', L.s5Kicker);
+      setElText('s5-title', L.s5Title);
+      setElText('s5-lede', L.s5Lede);
+      setElText('s5b-kicker', L.s5bKicker);
+      setElText('s5b-title', L.s5bTitle);
+      setElText('vis-bad-label', L.visBadLabel);
+      setElText('vis-good-label', L.visGoodLabel);
+      setElText('vis-good-badge', L.visGoodBadge);
+
+      // Section 6
+      setElText('s6-kicker', L.s6Kicker);
+      setElText('s6-title', L.s6Title);
+      setElText('s6-lede', L.s6Lede);
+      setElText('pds-disclaimer-title', L.pdsDiscTitle);
+      setElHtml('pds-disclaimer-body', L.pdsDiscBody);
+      setElText('pds-th-field', L.pdsThField);
+      setElText('pds-th-example', L.pdsThExample);
+      setElText('pds-insp-kicker', L.pdsInspKicker);
+      setElText('pds-insp-tip-label', L.pdsInspTipLabel);
+      setElText('sys-kicker', L.sysKicker);
+      setElText('sys-title', L.sysTitle);
+      setElText('sys-demo-tag', L.sysDemoTag);
+      setElText('mix-kicker', L.mixKicker);
+      setElText('mix-potlife-tag', L.mixPotlifeTag);
+      setElText('mix-base-label', L.mixBaseLabel);
+      setElText('mix-area-label', L.mixAreaLabel);
+      setElText('mix-out-label', L.mixOutLabel);
+
+      // Section 7
+      setElText('s7-kicker', L.s7Kicker);
+      setElText('s7-title', L.s7Title);
+      setElText('s7-lede', L.s7Lede);
+      setElText('chk-kicker', L.chkKicker);
+      setElText('chk-title', L.chkTitle);
+      setElText('chk-reset-btn', L.chkReset);
+      setElText('drift-kicker', L.driftKicker);
+      setElText('drift-title', L.driftTitle);
+      setElText('int-btn-15', L.driftBtns[0]);
+      setElText('int-btn-30', L.driftBtns[1]);
+      setElText('int-btn-120', L.driftBtns[2]);
+
+      // Section 8 & Footer
+      setElText('s8-kicker', L.s8Kicker);
+      setElText('s8-title', L.s8Title);
+      setElText('s8-lede', L.s8Lede);
+      setElText('quiz-score-label', L.quizScoreLabel);
+      setElText('quiz-prev-btn', L.quizPrev);
+      setElText('quiz-next-btn', L.quizNext);
+      setElText('quiz-reset-btn', L.quizReset);
+      setElText('footer-dev', L.footerDev);
+      setElText('footer-source', L.footerSource);
+
+      // Re-render all interactive blocks
+      updateSim1Diagnosis();
+      renderViscosityStateCards();
+      renderCupDetails();
+      renderCupRangeChart();
+      renderMeasureSteps();
+      renderCheckpoints();
+      renderPitfall();
+      updateTempSim();
+      renderDefectCards();
+      renderSymptomSection();
+      renderPdsExplorer();
+      renderSystemSheet();
+      calcDemoMix();
+      renderChecklist();
+      renderDriftChart();
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // SECTION 1: FLOW CUP DRAIN SIMULATOR & STATE EXPLORER
+    // =========================================================================
+    function onSim1Slider(val) {
+      appState.sim1Target = Number(val);
+      updateSim1Diagnosis();
+      persistState();
+    }
+
+    function setSim1Preset(val) {
+      appState.sim1Target = val;
+      const sl = document.getElementById('sim1-slider');
+      if (sl) sl.value = val;
+      updateSim1Diagnosis();
+      persistState();
+    }
+
+    function updateSim1Diagnosis() {
+      const s = appState.sim1Target;
+      const vi = appState.lang === 'vi';
+      setElText('sim1-val-badge', `${s} s`);
+
+      const pLow = document.getElementById('sim1-p-low');
+      const pOpt = document.getElementById('sim1-p-opt');
+      const pHigh = document.getElementById('sim1-p-high');
+      if (pLow) pLow.classList.toggle('active', s < 14);
+      if (pOpt) pOpt.classList.toggle('active', s >= 14 && s <= 20);
+      if (pHigh) pHigh.classList.toggle('active', s > 20);
+
+      const badge = document.getElementById('sim1-status-badge');
+      const diag = document.getElementById('sim1-diag-text');
+      if (!badge || !diag) return;
+
+      if (s < 14) {
+        badge.className = 'status-badge status-err';
+        badge.textContent = vi ? `Độ nhớt thấp (Loãng)` : `Low Viscosity (Thin)`;
+        diag.textContent = vi
+          ? `Thời gian chảy ${s} giây rất nhanh: sơn quá loãng, dễ bị chảy sơn (sagging), kẹt bọt khí và hao hụt lượng phun.`
+          : `${s} seconds is too fast: paint is over-thinned, risking vertical sagging, trapped bubbles, and excessive overspray waste.`;
+      } else if (s <= 20) {
+        badge.className = 'status-badge status-ok';
+        badge.textContent = vi ? `Độ nhớt chuẩn phun mịn` : `Optimal Spray Range`;
+        diag.textContent = vi
+          ? `Thời gian chảy ${s} giây cho thấy độ nhớt cân bằng: tia sơn tơi mịn qua súng phun và tự san phẳng đều trên bề mặt gỗ.`
+          : `${s} seconds reflects balanced viscosity: paint atomizes cleanly through the gun and levels smoothly on the wood substrate.`;
+      } else {
+        badge.className = 'status-badge status-warn';
+        badge.textContent = vi ? `Độ nhớt cao (Đặc)` : `High Viscosity (Thick)`;
+        diag.textContent = vi
+          ? `Thời gian chảy ${s} giây kéo dài: sơn quá đặc, khó xé hạt, dễ gây sần da cam (orange peel) và tắc đầu béc phun.`
+          : `${s} seconds is sluggish: paint is too thick, causing poor leveling (orange peel) and spray nozzle clogging.`;
+      }
+    }
+
+    function resetSim1Drain() {
+      if (sim1AnimId) cancelAnimationFrame(sim1AnimId);
+      sim1AnimId = null;
+      const paintFill = document.getElementById('svg-paint-fill');
+      const stream = document.getElementById('svg-stream');
+      const d1 = document.getElementById('svg-drop-1');
+      const d2 = document.getElementById('svg-drop-2');
+      const beaker = document.getElementById('svg-beaker-fill');
+      if (paintFill) paintFill.setAttribute('y', '44');
+      if (stream) {
+        stream.setAttribute('opacity', '0');
+        stream.setAttribute('d', 'M 90 130 L 90 130');
+      }
+      if (d1) d1.setAttribute('r', '0');
+      if (d2) d2.setAttribute('r', '0');
+      if (beaker) { beaker.setAttribute('y', '210'); beaker.setAttribute('height', '0'); }
+      setElText('sim1-timer', `00.0 s`);
+      setElText('sim1-phase-label', I18N[appState.lang].sim1Ready);
+    }
+
+    function runSim1Drain() {
+      resetSim1Drain();
+      const targetSec = appState.sim1Target;
+      // Visual playback compresses real seconds slightly so 35s takes ~4.5s real time while digital readout counts up accurately to targetSec
+      const visualDurMs = Math.min(5200, Math.max(1800, targetSec * 145));
+      const startTime = performance.now();
+      setElText('sim1-phase-label', I18N[appState.lang].sim1Running);
+
+      const paintFill = document.getElementById('svg-paint-fill');
+      const stream = document.getElementById('svg-stream');
+      const d1 = document.getElementById('svg-drop-1');
+      const d2 = document.getElementById('svg-drop-2');
+      const beaker = document.getElementById('svg-beaker-fill');
+      const streamW = targetSec < 14 ? 5 : targetSec <= 20 ? 3.8 : 2.5;
+
+      function frame(now) {
+        const p = Math.min(1, (now - startTime) / visualDurMs);
+        const simulatedSec = p * targetSec;
+        setElText('sim1-timer', `${simulatedSec.toFixed(1).padStart(4, '0')} s`);
+
+        if (paintFill) {
+          const yPos = 44 + p * 74;
+          paintFill.setAttribute('y', yPos.toFixed(1));
+        }
+        if (beaker) {
+          const bh = p * 26;
+          beaker.setAttribute('y', (210 - bh).toFixed(1));
+          beaker.setAttribute('height', bh.toFixed(1));
+        }
+        if (stream) {
+          stream.setAttribute('stroke-width', String(streamW));
+          if (p < 0.94) {
+            stream.setAttribute('opacity', '0.92');
+            stream.setAttribute('d', `M 90 130 L 90 198`);
+          } else {
+            stream.setAttribute('opacity', '0.85');
+            stream.setAttribute('d', `M 90 130 L 90 154`);
+            if (d1) d1.setAttribute('r', '3.5');
+            if (d2) d2.setAttribute('r', '3');
+          }
+        }
+
+        if (p < 1) {
+          sim1AnimId = requestAnimationFrame(frame);
+        } else {
+          setElText('sim1-timer', `${targetSec.toFixed(1)} s`);
+          setElText('sim1-phase-label', I18N[appState.lang].sim1Done);
+          sim1AnimId = null;
+        }
+      }
+      sim1AnimId = requestAnimationFrame(frame);
+    }
+
+    function selectViscosityState(st) {
+      appState.viscosityState = st;
+      renderViscosityStateCards();
+    }
+
+    function renderViscosityStateCards() {
+      const st = appState.viscosityState;
+      const vi = appState.lang === 'vi';
+      ['low', 'opt', 'high'].forEach(k => {
+        const b = document.getElementById(`state-btn-${k}`);
+        if (b) b.classList.toggle('active', k === st);
+      });
+      const container = document.getElementById('s1b-cards');
+      if (!container) return;
+
+      const map = {
+        low: [
+          { k: vi ? `Tốc độ qua lỗ cốc` : `Cup Drain Speed`, v: vi ? `Chảy rất nhanh · Số giây thấp` : `Drains fast · Low second count` },
+          { k: vi ? `Hành vi tia phun` : `Atomization Behavior`, v: vi ? `Tia xòe ướt đẫm, dễ cuốn bọt khí` : `Over-wet spray, traps air easily` },
+          { k: vi ? `Hậu quả trên sản phẩm` : `Finish Outcome`, v: vi ? `Chảy sơn, vệt giọt, hao phí sơn` : `Sagging, drips, excessive waste` }
+        ],
+        opt: [
+          { k: vi ? `Tốc độ qua lỗ cốc` : `Cup Drain Speed`, v: vi ? `Chảy liên tục, đứt đúng dải chuẩn` : `Steady flow within System Sheet spec` },
+          { k: vi ? `Hành vi tia phun` : `Atomization Behavior`, v: vi ? `Hạt sương mịn, phủ đều` : `Fine uniform mist, clean overlap` },
+          { k: vi ? `Hậu quả trên sản phẩm` : `Finish Outcome`, v: vi ? `Tự san phẳng, bám dính và bóng đẹp` : `Smooth leveling, strong adhesion & gloss` }
+        ],
+        high: [
+          { k: vi ? `Tốc độ qua lỗ cốc` : `Cup Drain Speed`, v: vi ? `Chảy chậm · Số giây cao` : `Drains slowly · High second count` },
+          { k: vi ? `Hành vi tia phun` : `Atomization Behavior`, v: vi ? `Hạt sơn to, dễ tắc nghẽn đầu béc` : `Coarse droplets, clogs gun tip` },
+          { k: vi ? `Hậu quả trên sản phẩm` : `Finish Outcome`, v: vi ? `Sần da cam, để vết, khó bơm phun` : `Orange peel, brush/gun marks, poor flow` }
+        ]
+      };
+      container.innerHTML = map[st].map(item => `
+        <div class="nested-card-low">
+          <span class="micro-label">${item.k}</span>
+          <div style="font-weight: 600; margin-top: 6px; color: var(--on-surface);">${item.v}</div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // SECTION 2: FLOW CUPS, RANGE CHART & FIRST-BREAK TRAINER
+    // =========================================================================
+    function selectCup(cupKey) {
+      appState.activeCup = cupKey;
+      renderCupDetails();
+      renderCupRangeChart();
+    }
+
+    function renderCupDetails() {
+      const k = appState.activeCup;
+      const cup = CUPS_DATA[k];
+      const lang = appState.lang;
+      ['iwata', 'zahn', 'ford', 'din'].forEach(key => {
+        const el = document.getElementById(`cup-tab-${key}`);
+        if (el) el.classList.toggle('active', key === k);
+      });
+      const panel = document.getElementById('cup-detail-panel');
+      if (!panel || !cup) return;
+      panel.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong style="font-size:1.05rem; color:var(--primary);">${cup.name}</strong>
+          <span class="status-badge status-info">${cup.origin[lang]}</span>
+        </div>
+        <div class="grid-3" style="margin-top:4px;">
+          <div>
+            <span class="micro-label">${lang === 'vi' ? `Đường kính lỗ` : `Orifice`}</span>
+            <div class="mono-num" style="font-weight:700;">${cup.orifice}</div>
+          </div>
+          <div>
+            <span class="micro-label">${lang === 'vi' ? `Dải đo chuẩn` : `Range`}</span>
+            <div class="mono-num" style="font-weight:700;">${cup.bestRange}</div>
+          </div>
+          <div>
+            <span class="micro-label">${lang === 'vi' ? `Nhiệt tham chiếu` : `Ref. Temp`}</span>
+            <div class="mono-num" style="font-weight:700;">${cup.tempRef}</div>
+          </div>
+        </div>
+        <p class="prose" style="margin-top:4px;">${cup.desc[lang]}</p>
+      `;
+    }
+
+    function renderCupRangeChart() {
+      const canvas = document.getElementById('cup-range-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const ctx = canvas.getContext('2d');
+      const styles = getComputedStyle(document.documentElement);
+      const c1 = styles.getPropertyValue('--data-1').trim();
+      const c2 = styles.getPropertyValue('--data-4').trim();
+      const c3 = styles.getPropertyValue('--data-3').trim();
+      const c4 = styles.getPropertyValue('--data-2').trim();
+      const textCol = styles.getPropertyValue('--on-surface-variant').trim();
+      const gridCol = styles.getPropertyValue('--border-hairline').trim();
+
+      const keys = ['iwata', 'zahn', 'ford', 'din'];
+      const colors = [c1, c2, c3, c4];
+      const bgColors = keys.map((key, idx) => key === appState.activeCup ? colors[idx] : styles.getPropertyValue('--data-context').trim());
+
+      if (cupRangeChart) cupRangeChart.destroy();
+      cupRangeChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: keys.map(k => CUPS_DATA[k].name),
+          datasets: [{
+            label: appState.lang === 'vi' ? `Dải đo chuẩn (Giây)` : `Standard Range (Seconds)`,
+            data: keys.map(k => CUPS_DATA[k].range),
+            backgroundColor: bgColors,
+            borderRadius: 6,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 160,
+              grid: { color: gridCol },
+              ticks: { color: textCol, callback: v => `${v}s` }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: textCol, font: { weight: '600' } }
+            }
+          }
+        }
+      });
+    }
+
+    function selectMeasureStep(idx) {
+      appState.activeStep = idx;
+      renderMeasureSteps();
+    }
+
+    function renderMeasureSteps() {
+      const list = document.getElementById('measure-steps-list');
+      if (!list) return;
+      const steps = MEASURE_STEPS[appState.lang];
+      list.innerHTML = steps.map((st, idx) => `
+        <button type="button" class="step-item ${idx === appState.activeStep ? 'active' : ''}" onclick="selectMeasureStep(${idx})">
+          <span class="step-num">${idx + 1}</span>
+          <div>
+            <div style="font-weight:600; color:var(--on-surface);">${st.title}</div>
+            <div class="prose" style="font-size:0.8rem; margin-top:2px;">${st.detail}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function startFirstBreakTrainer() {
+      if (trainerIntervalId) clearInterval(trainerIntervalId);
+      trainerState = 'running';
+      trainerStartMs = performance.now();
+      trainerBreakMs = 2600 + Math.floor(Math.random() * 1400); // 2.6s to 4.0s
+
+      const startBtn = document.getElementById('trainer-start-btn');
+      const stopBtn = document.getElementById('trainer-stop-btn');
+      const fb = document.getElementById('trainer-feedback');
+      if (startBtn) startBtn.disabled = true;
+      if (stopBtn) stopBtn.disabled = false;
+      if (fb) {
+        fb.className = 'status-badge status-info';
+        fb.textContent = I18N[appState.lang].trainerFlowing;
+      }
+
+      const streamPath = document.getElementById('trainer-stream-path');
+      const da = document.getElementById('trainer-drop-a');
+      const db = document.getElementById('trainer-drop-b');
+
+      trainerIntervalId = setInterval(() => {
+        const elapsed = performance.now() - trainerStartMs;
+        setElText('trainer-timer', `${(elapsed / 1000).toFixed(2).padStart(5, '0')} s`);
+
+        if (elapsed < trainerBreakMs) {
+          if (streamPath) {
+            streamPath.setAttribute('opacity', '0.92');
+            streamPath.setAttribute('d', 'M 90 45 L 90 108');
+          }
+          if (da) da.setAttribute('r', '0');
+          if (db) db.setAttribute('r', '0');
+        } else {
+          if (trainerState === 'running') {
+            trainerState = 'break';
+            if (fb) {
+              fb.className = 'status-badge status-warn';
+              fb.textContent = I18N[appState.lang].trainerBreak;
+            }
+          }
+          if (streamPath) {
+            streamPath.setAttribute('opacity', '0.8');
+            streamPath.setAttribute('d', 'M 90 45 L 90 62');
+          }
+          if (da) da.setAttribute('r', '3.6');
+          if (db) db.setAttribute('r', '3.2');
+        }
+      }, 30);
+    }
+
+    function stopFirstBreakTrainer() {
+      if (trainerIntervalId) clearInterval(trainerIntervalId);
+      trainerIntervalId = null;
+      const elapsed = performance.now() - trainerStartMs;
+      const diff = (elapsed - trainerBreakMs) / 1000;
+      trainerState = 'done';
+
+      const startBtn = document.getElementById('trainer-start-btn');
+      const stopBtn = document.getElementById('trainer-stop-btn');
+      const fb = document.getElementById('trainer-feedback');
+      if (startBtn) startBtn.disabled = false;
+      if (stopBtn) stopBtn.disabled = true;
+
+      const vi = appState.lang === 'vi';
+      if (fb) {
+        if (diff < -0.15) {
+          fb.className = 'status-badge status-err';
+          fb.textContent = vi
+            ? `Quá sớm (${diff.toFixed(2)}s trước điểm đứt) — Dòng sơn vẫn đang chảy liên tục!`
+            : `Too early (${diff.toFixed(2)}s before break) — Stream was still continuous!`;
+        } else if (diff <= 0.55) {
+          fb.className = 'status-badge status-ok';
+          fb.textContent = vi
+            ? `Xuất sắc! Sai số chỉ +${diff.toFixed(2)}s tại điểm đứt đoạn đầu tiên.`
+            : `Excellent! Only +${diff.toFixed(2)}s after the exact first break.`;
+        } else {
+          fb.className = 'status-badge status-warn';
+          fb.textContent = vi
+            ? `Hơi trễ (+${diff.toFixed(2)}s) — Hãy bấm ngay khi tia sơn vừa đứt nhịp đầu tiên.`
+            : `Slightly late (+${diff.toFixed(2)}s) — Stop immediately on the first droplet separation.`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // SECTION 3: VIDEO CHECKPOINTS & PITFALLS
+    // =========================================================================
+    function toggleCheckpoint(idx) {
+      appState.checkpoints[idx] = !appState.checkpoints[idx];
+      renderCheckpoints();
+      persistState();
+    }
+
+    function renderCheckpoints() {
+      const wrap = document.getElementById('video-checkpoints');
+      if (!wrap) return;
+      const items = VIDEO_CHECKPOINTS[appState.lang];
+      wrap.innerHTML = items.map((label, idx) => `
+        <label class="check-row ${appState.checkpoints[idx] ? 'checked' : ''}">
+          <input type="checkbox" ${appState.checkpoints[idx] ? 'checked' : ''} onchange="toggleCheckpoint(${idx})">
+          <span style="font-weight:500;">${label}</span>
+        </label>
+      `).join('');
+    }
+
+    function selectPitfall(key) {
+      appState.activePitfall = key;
+      renderPitfall();
+    }
+
+    function renderPitfall() {
+      const k = appState.activePitfall;
+      ['nostir', 'late', 'dirty', 'bubble'].forEach(id => {
+        const b = document.getElementById(`pit-${id}`);
+        if (b) b.classList.toggle('active', id === k);
+      });
+      const panel = document.getElementById('pitfall-result');
+      if (!panel) return;
+      const data = PITFALLS[k][appState.lang];
+      panel.innerHTML = `
+        <span class="status-badge ${data.cls}" style="margin-bottom:8px;">${data.badge}</span>
+        <p class="prose">${data.text}</p>
+      `;
+    }
+
+    // =========================================================================
+    // SECTION 4: TEMPERATURE VS VISCOSITY SIMULATOR & CURVE
+    // =========================================================================
+    function calcViscAtTemp(temp, base25) {
+      // Empirical Arrhenius-like coating cup decay (~2.8% change per °C around 25°C)
+      return base25 * Math.exp(-0.028 * (temp - 25));
+    }
+
+    function onTempSlider(val) {
+      appState.tempC = Number(val);
+      updateTempSim();
+      persistState();
+    }
+
+    function onTargetViscSlider(val) {
+      appState.targetVisc25 = Number(val);
+      updateTempSim();
+      persistState();
+    }
+
+    function updateTempSim() {
+      const t = appState.tempC;
+      const b = appState.targetVisc25;
+      const actual = calcViscAtTemp(t, b);
+      const delta = actual - b;
+      const vi = appState.lang === 'vi';
+
+      setElText('temp-readout', t === 25
+        ? `25 °C (${vi ? `Chuẩn tham chiếu` : `Reference`})`
+        : `${t} °C`);
+      setElText('target-visc-readout', `${b.toFixed(1)} s`);
+      setElText('s4a-actual-visc', `${actual.toFixed(1)} s (${delta >= 0 ? '+' : ''}${delta.toFixed(1)} s)`);
+
+      const status = document.getElementById('s4a-status');
+      const rem = document.getElementById('s4a-remedy');
+      if (status && rem) {
+        if (actual < b - 1.5) {
+          status.className = 'status-badge status-err';
+          status.textContent = vi ? `Quá loãng do nhiệt cao` : `Too thin from heat`;
+          rem.innerHTML = vi
+            ? `<strong>Biện pháp xử lý:</strong> Nhiệt độ ${t}°C làm sơn loãng hơn ${(b - actual).toFixed(1)}s. Cần làm mát khu vực pha sơn, giảm lượng dung môi pha loãng theo lưu trình và đo lại mỗi 15 phút.`
+            : `<strong>Action:</strong> ${t}°C thins paint by ${(b - actual).toFixed(1)}s. Cool mixing storage, reduce thinner addition within System Sheet rules, and check every 15 min.`;
+        } else if (actual > b + 1.8) {
+          status.className = 'status-badge status-warn';
+          status.textContent = vi ? `Quá đặc do nhiệt thấp` : `Too thick from cold`;
+          rem.innerHTML = vi
+            ? `<strong>Biện pháp xử lý:</strong> Nhiệt độ ${t}°C làm sơn đặc thêm ${(actual - b).toFixed(1)}s. Tránh để thùng sơn nơi quá lạnh; ổn định nhiệt độ sơn trước khi điều chỉnh nhẹ dung môi theo lưu trình.`
+            : `<strong>Action:</strong> ${t}°C thickens paint by ${(actual - b).toFixed(1)}s. Move drums out of cold drafts and stabilize paint temperature before adjusting thinner per System Sheet.`;
+        } else {
+          status.className = 'status-badge status-ok';
+          status.textContent = vi ? `Trong dải ổn định` : `Within stable band`;
+          rem.innerHTML = vi
+            ? `<strong>Biện pháp xử lý:</strong> Độ nhớt vẫn bám sát mục tiêu ${b}s. Duy trì thông gió ổn định và kiểm tra lại mỗi 15–30 phút.`
+            : `<strong>Action:</strong> Viscosity tracks near the ${b}s target. Keep ventilation steady and re-check every 15–30 minutes.`;
+        }
+      }
+
+      renderTempViscChart();
+    }
+
+    function renderTempViscChart() {
+      const canvas = document.getElementById('temp-visc-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const ctx = canvas.getContext('2d');
+      const styles = getComputedStyle(document.documentElement);
+      const cCurve = styles.getPropertyValue('--data-1').trim();
+      const cFill = styles.getPropertyValue('--data-1-fill').trim();
+      const cPoint = styles.getPropertyValue('--data-2').trim();
+      const cTarget = styles.getPropertyValue('--data-4').trim();
+      const textCol = styles.getPropertyValue('--on-surface-variant').trim();
+      const gridCol = styles.getPropertyValue('--border-hairline').trim();
+
+      const temps = [];
+      const curvePts = [];
+      const targetLine = [];
+      const livePt = [];
+      for (let x = 15; x <= 38; x++) {
+        temps.push(`${x}°C`);
+        curvePts.push(Number(calcViscAtTemp(x, appState.targetVisc25).toFixed(2)));
+        targetLine.push(appState.targetVisc25);
+        livePt.push(x === appState.tempC ? Number(calcViscAtTemp(x, appState.targetVisc25).toFixed(2)) : null);
+      }
+
+      if (tempViscChart) tempViscChart.destroy();
+      tempViscChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: temps,
+          datasets: [
+            {
+              label: appState.lang === 'vi' ? `Điểm hiện tại (${appState.tempC}°C)` : `Current (${appState.tempC}°C)`,
+              data: livePt,
+              borderColor: cPoint,
+              backgroundColor: cPoint,
+              pointRadius: 7,
+              pointHoverRadius: 9,
+              showLine: false
+            },
+            {
+              label: appState.lang === 'vi' ? `Độ nhớt thực tế (s)` : `Actual Viscosity (s)`,
+              data: curvePts,
+              borderColor: cCurve,
+              backgroundColor: cFill,
+              fill: true,
+              tension: 0.3,
+              pointRadius: 0,
+              borderWidth: 2.5
+            },
+            {
+              label: appState.lang === 'vi' ? `Mục tiêu @ 25°C` : `Target @ 25°C`,
+              data: targetLine,
+              borderColor: cTarget,
+              borderDash: [5, 5],
+              pointRadius: 0,
+              borderWidth: 1.5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: textCol, boxWidth: 12 } }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: textCol, maxTicksLimit: 8 }
+            },
+            y: {
+              grid: { color: gridCol },
+              ticks: { color: textCol, callback: v => `${v}s` }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // SECTION 5: DEFECT FLIP CARDS & SYMPTOM VISUALIZER
+    // =========================================================================
+    function toggleDefectFlip(id) {
+      appState.flippedDefects[id] = !appState.flippedDefects[id];
+      const card = document.getElementById(`flip-${id}`);
+      if (card) card.classList.toggle('flipped', !!appState.flippedDefects[id]);
+    }
+
+    function renderDefectCards() {
+      const grid = document.getElementById('defect-flip-grid');
+      if (!grid) return;
+      const lang = appState.lang;
+      const flipPrompt = lang === 'vi' ? `Nhấp để lật xem giải pháp →` : `Click to flip for remedy →`;
+      const backPrompt = lang === 'vi' ? `← Quay lại mặt trước` : `← Flip back`;
+
+      grid.innerHTML = DEFECTS_DATA.map(d => `
+        <button type="button" class="flip-card ${appState.flippedDefects[d.id] ? 'flipped' : ''}" id="flip-${d.id}" onclick="toggleDefectFlip('${d.id}')">
+          <div class="flip-card-inner">
+            <div class="flip-face">
+              <div style="display:grid; gap:8px;">
+                <span class="status-badge ${d.badgeCls}" style="width:fit-content;">${d.cause[lang]}</span>
+                <h3 class="sub-title">${d.title[lang]}</h3>
+                <p class="prose">${d.frontDesc[lang]}</p>
+              </div>
+              <span class="micro-label" style="color:var(--primary);">${flipPrompt}</span>
+            </div>
+            <div class="flip-face flip-back">
+              <div style="display:grid; gap:8px;">
+                <h3 class="sub-title" style="color:var(--primary);">${d.title[lang]}</h3>
+                <p class="prose">${d.backMechanism[lang]}</p>
+                <p class="prose">${d.backRemedy[lang]}</p>
+              </div>
+              <span class="micro-label" style="color:var(--primary);">${backPrompt}</span>
+            </div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function selectSymptom(idx) {
+      appState.activeSymptom = idx;
+      renderSymptomSection();
+    }
+
+    function renderSymptomSection() {
+      const lang = appState.lang;
+      const pills = document.getElementById('symptom-pills');
+      if (pills) {
+        pills.innerHTML = SYMPTOMS_DATA.map((s, idx) => `
+          <button type="button" class="pill-btn ${idx === appState.activeSymptom ? 'active' : ''}" onclick="selectSymptom(${idx})">${s.label[lang]}</button>
+        `).join('');
+      }
+      const cur = SYMPTOMS_DATA[appState.activeSymptom];
+      if (!cur) return;
+      const causeBadge = document.getElementById('vis-cause-badge');
+      const badFilm = document.getElementById('svg-bad-film');
+      if (causeBadge) {
+        causeBadge.className = `status-badge ${cur.cls}`;
+        causeBadge.textContent = cur.cause[lang];
+      }
+      if (badFilm) {
+        badFilm.setAttribute('d', cur.path);
+        badFilm.setAttribute('fill', cur.color);
+      }
+      setElText('vis-bad-desc', cur.badDesc[lang]);
+      setElText('vis-remedy-desc', cur.remedy[lang]);
+    }
+
+    // =========================================================================
+    // SECTION 6: PDS EXPLORER, SYSTEM SHEET & DEMO MIXING CALCULATOR
+    // =========================================================================
+    function selectPdsRow(idx) {
+      appState.selectedPdsIdx = idx;
+      renderPdsExplorer();
+    }
+
+    function renderPdsExplorer() {
+      const lang = appState.lang;
+      const tbody = document.getElementById('pds-tbody');
+      if (tbody) {
+        tbody.innerHTML = PDS_FIELDS.map((row, idx) => {
+          const val = typeof row.value === 'string' ? row.value : row.value[lang];
+          return `
+            <tr class="${idx === appState.selectedPdsIdx ? 'selected' : ''}" onclick="selectPdsRow(${idx})">
+              <td style="font-weight:600;">${row.field[lang]}</td>
+              <td class="mono-num">${val}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+      const cur = PDS_FIELDS[appState.selectedPdsIdx];
+      if (cur) {
+        const val = typeof cur.value === 'string' ? cur.value : cur.value[lang];
+        setElText('pds-insp-title', cur.field[lang]);
+        setElText('pds-insp-badge', val);
+        setElText('pds-insp-desc', cur.desc[lang]);
+        setElText('pds-insp-tip', cur.tip[lang]);
+      }
+    }
+
+    function selectSysCol(idx) {
+      appState.selectedSysCol = idx;
+      renderSystemSheet();
+    }
+
+    function renderSystemSheet() {
+      const lang = appState.lang;
+      const pills = document.getElementById('sys-col-pills');
+      if (pills) {
+        pills.innerHTML = SYSTEM_SHEET_COLS.map((c, idx) => `
+          <button type="button" class="pill-btn ${idx === appState.selectedSysCol ? 'active' : ''}" onclick="selectSysCol(${idx})">${c.key}</button>
+        `).join('');
+      }
+      const detail = document.getElementById('sys-col-detail');
+      const curCol = SYSTEM_SHEET_COLS[appState.selectedSysCol];
+      if (detail && curCol) {
+        detail.innerHTML = `<strong>${curCol.key}:</strong> <span class="prose">${curCol.desc[lang]}</span>`;
+      }
+      const tbody = document.getElementById('sys-tbody');
+      if (tbody) {
+        tbody.innerHTML = SYSTEM_SHEET_ROWS.map(r => `
+          <tr>
+            <td class="mono-num">${r.no}</td>
+            <td>${r.step[lang]}</td>
+            <td class="mono-num">${r.code}</td>
+            <td>${r.desc}</td>
+            <td class="mono-num">${r.gram}</td>
+            <td class="mono-num">${r.ratio}</td>
+            <td class="mono-num">${r.cons}</td>
+            <td class="mono-num">${r.visc}</td>
+            <td>${r.details[lang]}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function calcDemoMix() {
+      const baseEl = document.getElementById('mix-base-input');
+      const areaEl = document.getElementById('mix-area-input');
+      if (!baseEl || !areaEl) return;
+      const base = Math.max(0, Number(baseEl.value) || 0);
+      const area = Math.max(0, Number(areaEl.value) || 0);
+      const hardener = base * 0.20;
+      const totalVol = base + hardener;
+      const estGrams = area * 90;
+      const vi = appState.lang === 'vi';
+
+      setElText('mix-hardener-out', `${hardener.toFixed(1)} ml`);
+      setElText('mix-cons-out', vi
+        ? `Tổng A+B: ${totalVol.toLocaleString('vi-VN')} ml · Định mức mẫu 90 g/m² ≈ ${estGrams.toLocaleString('vi-VN')} g (Ví dụ minh họa)`
+        : `Total A+B: ${totalVol.toLocaleString('en-US')} ml · Sample Cons 90 g/m² ≈ ${estGrams.toLocaleString('en-US')} g (Example only)`);
+    }
+
+    // =========================================================================
+    // SECTION 7: CHECKLIST & 15-30 MIN DRIFT SIMULATOR
+    // =========================================================================
+    function toggleChecklistItem(idx) {
+      appState.checklist[idx] = !appState.checklist[idx];
+      renderChecklist();
+      persistState();
+    }
+
+    function resetChecklist(btn) {
+      const L = I18N[appState.lang];
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = L.chkArm;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = L.chkReset;
+      }
+      appState.checklist = [false, false, false, false, false, false, false];
+      renderChecklist();
+      persistState();
+    }
+
+    function renderChecklist() {
+      const wrap = document.getElementById('checklist-items');
+      if (!wrap) return;
+      const items = CHECKLIST_ITEMS[appState.lang];
+      const done = appState.checklist.filter(Boolean).length;
+      setElText('chk-progress-badge', `${done} / ${items.length}`);
+
+      wrap.innerHTML = items.map((text, idx) => `
+        <label class="check-row ${appState.checklist[idx] ? 'checked' : ''}">
+          <input type="checkbox" ${appState.checklist[idx] ? 'checked' : ''} onchange="toggleChecklistItem(${idx})">
+          <span style="font-weight:500;">${text}</span>
+        </label>
+      `).join('');
+    }
+
+    function setCheckInterval(mins) {
+      appState.checkInterval = mins;
+      renderDriftChart();
+      persistState();
+    }
+
+    function renderDriftChart() {
+      const mins = appState.checkInterval;
+      [15, 30, 120].forEach(m => {
+        const b = document.getElementById(`int-btn-${m}`);
+        if (b) b.classList.toggle('active', m === mins);
+      });
+
+      const labels = [];
+      const values = [];
+      const upper = [];
+      const lower = [];
+      let v = 16.0;
+      for (let t = 0; t <= 120; t += 15) {
+        labels.push(`${t}'`);
+        if (t > 0) {
+          // Simulate evaporation/pot-life drift (~0.85s per 15 min)
+          v += 0.85;
+          if (mins === 15 && t < 120) v = 16.2;
+          if (mins === 30 && t % 30 === 0 && t < 120) v = 16.3;
+        }
+        values.push(Number(v.toFixed(1)));
+        upper.push(17.5);
+        lower.push(14.5);
+      }
+
+      const vi = appState.lang === 'vi';
+      if (mins === 15) {
+        setElText('drift-summary', vi
+          ? `Kiểm tra mỗi 15 phút: độ nhớt luôn được giữ sát 16.0–17.0s trong ngưỡng cho phép (14.5–17.5s), loại bỏ nguy cơ sần da cam.`
+          : `15-minute checks: viscosity remains tightly bounded (16.0–17.0s) inside the tolerance band, preventing orange peel.`);
+      } else if (mins === 30) {
+        setElText('drift-summary', vi
+          ? `Kiểm tra mỗi 30 phút: độ nhớt có dao động nhẹ chạm mép 17.7s trước khi được hiệu chỉnh lại, vẫn kiểm soát được chất lượng chuyền.`
+          : `30-minute checks: viscosity peaks slightly near 17.7s before correction, still maintaining acceptable line control.`);
+      } else {
+        setElText('drift-summary', vi
+          ? `Không kiểm tra suốt 2 giờ: độ nhớt tăng vọt lên ~22.8s do bay hơi dung môi và phản ứng 2K, gây sần da cam nghiêm trọng và tắc béc.`
+          : `No checks for 2 hours: viscosity climbs unchecked to ~22.8s from evaporation and curing, triggering severe orange peel and clogging.`);
+      }
+
+      const canvas = document.getElementById('drift-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const ctx = canvas.getContext('2d');
+      const styles = getComputedStyle(document.documentElement);
+      const cLine = mins === 120 ? styles.getPropertyValue('--data-2').trim() : styles.getPropertyValue('--data-1').trim();
+      const cLimit = styles.getPropertyValue('--data-4').trim();
+      const textCol = styles.getPropertyValue('--on-surface-variant').trim();
+      const gridCol = styles.getPropertyValue('--border-hairline').trim();
+
+      if (driftChart) driftChart.destroy();
+      driftChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: vi ? `Độ nhớt đo được (s)` : `Measured Viscosity (s)`,
+              data: values,
+              borderColor: cLine,
+              backgroundColor: cLine,
+              tension: 0.25,
+              borderWidth: 2.5,
+              pointRadius: 4
+            },
+            {
+              label: vi ? `Giới hạn trên (17.5s)` : `Upper Spec (17.5s)`,
+              data: upper,
+              borderColor: cLimit,
+              borderDash: [4, 4],
+              pointRadius: 0,
+              borderWidth: 1.5
+            },
+            {
+              label: vi ? `Giới hạn dưới (14.5s)` : `Lower Spec (14.5s)`,
+              data: lower,
+              borderColor: cLimit,
+              borderDash: [4, 4],
+              pointRadius: 0,
+              borderWidth: 1.5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: textCol, boxWidth: 12 } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: textCol } },
+            y: { min: 13, max: 24, grid: { color: gridCol }, ticks: { color: textCol, callback: val => `${val}s` } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // SECTION 8: 5-QUESTION QUIZ (ONE AT A TIME, DETAILED OPTION FEEDBACK)
+    // =========================================================================
+    function answerQuiz(optIdx) {
+      appState.quizAnswers[appState.quizIdx] = optIdx;
+      renderQuiz();
+      persistState();
+    }
+
+    function prevQuizQuestion() {
+      if (appState.quizIdx > 0) {
+        appState.quizIdx--;
+        renderQuiz();
+        persistState();
+      }
+    }
+
+    function nextQuizQuestion() {
+      if (appState.quizIdx < QUIZ_DATA.length - 1) {
+        appState.quizIdx++;
+        renderQuiz();
+        persistState();
+      }
+    }
+
+    function jumpQuizQuestion(idx) {
+      appState.quizIdx = idx;
+      renderQuiz();
+      persistState();
+    }
+
+    function resetQuiz(btn) {
+      const L = I18N[appState.lang];
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = L.quizArm;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = L.quizReset;
+      }
+      appState.quizAnswers = [null, null, null, null, null];
+      appState.quizIdx = 0;
+      renderQuiz();
+      persistState();
+    }
+
+    function renderQuiz() {
+      const lang = appState.lang;
+      const idx = appState.quizIdx;
+      const qObj = QUIZ_DATA[idx];
+      const chosen = appState.quizAnswers[idx];
+
+      // Calculate live score
+      let score = 0;
+      QUIZ_DATA.forEach((item, qI) => {
+        const ans = appState.quizAnswers[qI];
+        if (ans !== null && item.options[ans] && item.options[ans].correct) score++;
+      });
+      setElText('quiz-score-val', `${score}/${QUIZ_DATA.length}`);
+      setElText('nav-score-val', `${score}/${QUIZ_DATA.length}`);
+
+      setElText('quiz-q-counter', lang === 'vi' ? `CÂU HỎI ${idx + 1} / ${QUIZ_DATA.length}` : `QUESTION ${idx + 1} / ${QUIZ_DATA.length}`);
+      setElText('quiz-question-text', qObj.q[lang]);
+
+      // Dots
+      const dots = document.getElementById('quiz-dots');
+      if (dots) {
+        dots.innerHTML = QUIZ_DATA.map((item, qI) => {
+          const ans = appState.quizAnswers[qI];
+          let cls = '';
+          if (qI === idx) cls = 'current';
+          else if (ans !== null) cls = item.options[ans].correct ? 'done-ok' : 'done-err';
+          return `<button type="button" class="quiz-dot ${cls}" aria-label="Question ${qI + 1}" onclick="jumpQuizQuestion(${qI})"></button>`;
+        }).join('');
+      }
+
+      // Options with dedicated feedback per option when answered
+      const optWrap = document.getElementById('quiz-options-list');
+      if (optWrap) {
+        optWrap.innerHTML = qObj.options.map((opt, oI) => {
+          let cls = '';
+          let showFeedback = false;
+          if (chosen !== null) {
+            showFeedback = true;
+            if (opt.correct) cls = 'opt-correct';
+            else if (chosen === oI) cls = 'opt-wrong';
+          }
+          const badge = chosen !== null
+            ? (opt.correct
+                ? `<span class="status-badge status-ok">${lang === 'vi' ? `Đáp án đúng` : `Correct`}</span>`
+                : (chosen === oI
+                    ? `<span class="status-badge status-err">${lang === 'vi' ? `Bạn đã chọn (Chưa chính xác)` : `Your choice (Incorrect)`}</span>`
+                    : `<span class="status-badge status-warn">${lang === 'vi' ? `Phương án nhiễu` : `Distractor`}</span>`))
+            : '';
+
+          return `
+            <button type="button" class="quiz-option ${cls}" onclick="answerQuiz(${oI})">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; width:100%;">
+                <span style="font-weight:600; color:var(--on-surface);">${opt.label[lang]}</span>
+                ${badge}
+              </div>
+              ${showFeedback ? `<div class="quiz-feedback">${opt.feedback[lang]}</div>` : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      const prevBtn = document.getElementById('quiz-prev-btn');
+      const nextBtn = document.getElementById('quiz-next-btn');
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === QUIZ_DATA.length - 1;
+    }
+
+    // =========================================================================
+    // SCROLL PROGRESS BAR
+    // =========================================================================
+    function setupScrollProgress() {
+      const bar = document.getElementById('scroll-progress');
+      const update = () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
